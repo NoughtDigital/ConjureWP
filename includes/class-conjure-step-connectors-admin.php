@@ -297,6 +297,96 @@ class Conjure_Step_Connectors_Admin {
 			check_admin_referer( 'conjurewp_import_steps' );
 			$this->import_json();
 		}
+
+		if ( ! empty( $_POST['conjurewp_purge_batch'] ) ) {
+			check_admin_referer( 'conjurewp_purge_batch' );
+			$batch_id = isset( $_POST['batch_id'] ) ? sanitize_text_field( wp_unslash( $_POST['batch_id'] ) ) : '';
+			if ( $batch_id && class_exists( 'Conjure_Import_Batch' ) ) {
+				$result = Conjure_Import_Batch::purge( $batch_id );
+				set_transient(
+					'conjurewp_steps_admin_notice',
+					array(
+						'type'    => 'success',
+						'message' => sprintf(
+							/* translators: 1: posts, 2: terms */
+							__( 'Removed %1$d posts and %2$d terms from the demo batch.', 'ConjureWP' ),
+							$result['posts'],
+							$result['terms']
+						),
+					),
+					30
+				);
+			}
+		}
+
+		if ( ! empty( $_POST['conjurewp_save_agency'] ) ) {
+			check_admin_referer( 'conjurewp_save_agency' );
+			if ( class_exists( 'Conjure_Agency' ) ) {
+				Conjure_Agency::update_white_label(
+					array(
+						'enabled'     => ! empty( $_POST['white_label_enabled'] ),
+						'brand_name'  => isset( $_POST['white_label_brand'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_brand'] ) ) : '',
+						'menu_label'  => isset( $_POST['white_label_menu'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_menu'] ) ) : '',
+					)
+				);
+			}
+			if ( class_exists( 'Conjure_Webhooks' ) ) {
+				Conjure_Webhooks::update_settings(
+					array(
+						'enabled' => ! empty( $_POST['webhook_enabled'] ),
+						'url'     => isset( $_POST['webhook_url'] ) ? esc_url_raw( wp_unslash( $_POST['webhook_url'] ) ) : '',
+						'secret'  => isset( $_POST['webhook_secret'] ) ? sanitize_text_field( wp_unslash( $_POST['webhook_secret'] ) ) : '',
+					)
+				);
+			}
+			if ( class_exists( 'Conjure_Partner' ) ) {
+				Conjure_Partner::update_settings(
+					array(
+						'telemetry_opt_in' => ! empty( $_POST['telemetry_opt_in'] ),
+					)
+				);
+			}
+			set_transient(
+				'conjurewp_steps_admin_notice',
+				array(
+					'type'    => 'success',
+					'message' => __( 'Agency settings saved.', 'ConjureWP' ),
+				),
+				30
+			);
+		}
+
+		if ( ! empty( $_POST['conjurewp_save_blueprint'] ) ) {
+			check_admin_referer( 'conjurewp_save_blueprint' );
+			$name = isset( $_POST['blueprint_name'] ) ? sanitize_text_field( wp_unslash( $_POST['blueprint_name'] ) ) : '';
+			if ( $name && class_exists( 'Conjure_Agency' ) ) {
+				$result = Conjure_Agency::save_blueprint( $name );
+				set_transient(
+					'conjurewp_steps_admin_notice',
+					array(
+						'type'    => is_wp_error( $result ) ? 'error' : 'success',
+						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint saved.', 'ConjureWP' ),
+					),
+					30
+				);
+			}
+		}
+
+		if ( ! empty( $_POST['conjurewp_apply_blueprint'] ) ) {
+			check_admin_referer( 'conjurewp_apply_blueprint' );
+			$id = isset( $_POST['blueprint_id'] ) ? sanitize_text_field( wp_unslash( $_POST['blueprint_id'] ) ) : '';
+			if ( $id && class_exists( 'Conjure_Agency' ) ) {
+				$result = Conjure_Agency::apply_blueprint( $id );
+				set_transient(
+					'conjurewp_steps_admin_notice',
+					array(
+						'type'    => is_wp_error( $result ) ? 'error' : 'success',
+						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint applied.', 'ConjureWP' ),
+					),
+					30
+				);
+			}
+		}
 	}
 
 	/**
@@ -447,6 +537,277 @@ class Conjure_Step_Connectors_Admin {
 								</p>
 							</div>
 						</div>
+
+						<?php
+						$sync_reports   = class_exists( 'Conjure_Connector_Native_Sync' ) ? Conjure_Connector_Native_Sync::get_reports() : array();
+						$import_reports = function_exists( 'conjurewp_get_import_reports' ) ? conjurewp_get_import_reports( 5 ) : array();
+						$manual_total   = 0;
+						foreach ( $sync_reports as $sync_report ) {
+							if ( ! empty( $sync_report['summary']['manual_count'] ) ) {
+								$manual_total += (int) $sync_report['summary']['manual_count'];
+							}
+						}
+						?>
+
+						<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
+							<div class="conjure-admin-panel-header">
+								<div>
+									<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Setup health', 'ConjureWP' ); ?></h2>
+									<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Recent connector sync verification and import activity for this site.', 'ConjureWP' ); ?></p>
+								</div>
+							</div>
+
+							<?php if ( empty( $sync_reports ) && empty( $import_reports ) ) : ?>
+								<div class="conjure-admin-empty-state">
+									<p><?php esc_html_e( 'No sync or import reports yet. Run the wizard or a connector step to generate them.', 'ConjureWP' ); ?></p>
+								</div>
+							<?php else : ?>
+								<?php if ( ! empty( $sync_reports ) ) : ?>
+									<p class="conjure-admin-panel-copy">
+										<?php
+										printf(
+											/* translators: 1: connectors with reports, 2: manual follow-ups */
+											esc_html__( '%1$d connector(s) have sync reports. %2$d item(s) still need manual action (OAuth, SMTP, paid plans, etc.).', 'ConjureWP' ),
+											count( $sync_reports ),
+											$manual_total
+										);
+										?>
+									</p>
+									<ul class="conjure-admin-setting-list">
+										<?php foreach ( $sync_reports as $connector_id => $sync_report ) : ?>
+											<li class="conjure-admin-setting-row">
+												<div class="conjure-admin-setting-copy">
+													<h4 class="conjure-admin-feature-title"><?php echo esc_html( $connector_id ); ?></h4>
+													<p class="conjure-admin-card-copy">
+														<?php
+														printf(
+															/* translators: 1: synced count, 2: manual count */
+															esc_html__( '%1$d syncable fields mapped · %2$d manual follow-up(s)', 'ConjureWP' ),
+															isset( $sync_report['summary']['synced_count'] ) ? (int) $sync_report['summary']['synced_count'] : 0,
+															isset( $sync_report['summary']['manual_count'] ) ? (int) $sync_report['summary']['manual_count'] : 0
+														);
+														?>
+													</p>
+													<?php if ( ! empty( $sync_report['manual'] ) ) : ?>
+														<ul style="margin: 0.5em 0 0; padding-left: 1.25em;">
+															<?php foreach ( $sync_report['manual'] as $manual_item ) : ?>
+																<li><?php echo esc_html( isset( $manual_item['label'] ) ? $manual_item['label'] : $manual_item['key'] ); ?></li>
+															<?php endforeach; ?>
+														</ul>
+													<?php endif; ?>
+												</div>
+												<span class="conjure-admin-badge <?php echo ! empty( $sync_report['manual'] ) ? 'conjure-admin-badge--warning' : 'conjure-admin-badge--success'; ?>">
+													<?php echo ! empty( $sync_report['manual'] ) ? esc_html__( 'Action needed', 'ConjureWP' ) : esc_html__( 'Synced', 'ConjureWP' ); ?>
+												</span>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+
+								<?php if ( ! empty( $import_reports ) ) : ?>
+									<h3 class="conjure-admin-panel-title" style="margin-top: 1.5rem; font-size: 1rem;"><?php esc_html_e( 'Recent imports', 'ConjureWP' ); ?></h3>
+									<ul class="conjure-admin-setting-list">
+										<?php foreach ( $import_reports as $import_report ) : ?>
+											<li class="conjure-admin-setting-row">
+												<div class="conjure-admin-setting-copy">
+													<p class="conjure-admin-card-copy" style="margin: 0;">
+														<?php echo esc_html( isset( $import_report['message'] ) ? $import_report['message'] : '' ); ?>
+													</p>
+													<p class="conjure-admin-card-meta" style="margin: 0.25em 0 0;">
+														<?php
+														if ( ! empty( $import_report['created'] ) ) {
+															echo esc_html( date_i18n( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ), (int) $import_report['created'] ) );
+														}
+														?>
+													</p>
+												</div>
+												<span class="conjure-admin-badge <?php echo ! empty( $import_report['has_failures'] ) ? 'conjure-admin-badge--danger' : 'conjure-admin-badge--success'; ?>">
+													<?php echo ! empty( $import_report['has_failures'] ) ? esc_html__( 'Partial', 'ConjureWP' ) : esc_html__( 'OK', 'ConjureWP' ); ?>
+												</span>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+							<?php endif; ?>
+						</div>
+
+						<?php if ( ! empty( $reconciliation['marketing_only'] ) ) : ?>
+							<div class="conjure-admin-notice conjure-admin-notice--warning" style="margin-top: 1.5rem;">
+								<p>
+									<?php esc_html_e( 'Some connectors mentioned in older marketing materials (PDF, Code Snippets, Custom Posts, MemberPress, ShortPixel) are not shipped in this build. Only connectors listed under the Connectors tab are available.', 'ConjureWP' ); ?>
+								</p>
+							</div>
+						<?php endif; ?>
+
+						<?php
+						$scorecard   = class_exists( 'Conjure_Setup_Scorecard' ) ? Conjure_Setup_Scorecard::evaluate() : null;
+						$batches     = class_exists( 'Conjure_Import_Batch' ) ? Conjure_Import_Batch::get_batches() : array();
+						$blueprints  = class_exists( 'Conjure_Agency' ) ? Conjure_Agency::get_blueprints() : array();
+						$webhooks    = class_exists( 'Conjure_Webhooks' ) ? Conjure_Webhooks::get_settings() : array();
+						$partner     = class_exists( 'Conjure_Partner' ) ? Conjure_Partner::get_settings() : array();
+						$white_label = class_exists( 'Conjure_Agency' ) ? Conjure_Agency::get_white_label() : array();
+						$diagnosis   = class_exists( 'Conjure_Import_Diagnostics' ) ? Conjure_Import_Diagnostics::diagnose_latest_report() : null;
+						$quality     = class_exists( 'Conjure_Partner' ) ? Conjure_Partner::demo_quality_summary() : array();
+						?>
+
+						<?php if ( $scorecard ) : ?>
+							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
+								<div class="conjure-admin-panel-header">
+									<div>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Scorecard', 'ConjureWP' ); ?></h2>
+										<p class="conjure-admin-panel-copy">
+											<?php
+											printf(
+												/* translators: %d: percentage */
+												esc_html__( 'Setup health score: %d%%', 'ConjureWP' ),
+												(int) $scorecard['percentage']
+											);
+											?>
+										</p>
+									</div>
+								</div>
+								<ul class="conjure-admin-setting-list">
+									<?php foreach ( $scorecard['checks'] as $check_id => $check ) : ?>
+										<li class="conjure-admin-setting-row">
+											<div class="conjure-admin-setting-copy">
+												<h4 class="conjure-admin-feature-title"><?php echo esc_html( $check['label'] ); ?></h4>
+												<?php if ( empty( $check['pass'] ) && ! empty( $check['fix'] ) ) : ?>
+													<p class="conjure-admin-card-copy"><?php echo esc_html( $check['fix'] ); ?></p>
+												<?php elseif ( ! empty( $check['info'] ) ) : ?>
+													<p class="conjure-admin-card-copy"><?php echo esc_html( $check['info'] ); ?></p>
+												<?php endif; ?>
+											</div>
+											<span class="conjure-admin-badge <?php echo ! empty( $check['pass'] ) ? 'conjure-admin-badge--success' : 'conjure-admin-badge--warning'; ?>">
+												<?php echo ! empty( $check['pass'] ) ? esc_html__( 'Pass', 'ConjureWP' ) : esc_html__( 'Needs attention', 'ConjureWP' ); ?>
+											</span>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+								<?php if ( ! empty( $scorecard['drift'] ) ) : ?>
+									<p class="conjure-admin-panel-copy" style="margin-top: 1rem;"><strong><?php esc_html_e( 'Drift since setup snapshot:', 'ConjureWP' ); ?></strong></p>
+									<ul style="padding-left: 1.25em;">
+										<?php foreach ( $scorecard['drift'] as $drift_item ) : ?>
+											<li><?php echo esc_html( $drift_item ); ?></li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+							</div>
+						<?php endif; ?>
+
+						<?php if ( $diagnosis ) : ?>
+							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
+								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Latest import diagnosis', 'ConjureWP' ); ?></h2>
+								<p class="conjure-admin-panel-copy"><strong><?php echo esc_html( $diagnosis['title'] ); ?></strong></p>
+								<ol style="padding-left: 1.25em;">
+									<?php foreach ( (array) $diagnosis['steps'] as $step ) : ?>
+										<li><?php echo esc_html( $step ); ?></li>
+									<?php endforeach; ?>
+								</ol>
+							</div>
+						<?php endif; ?>
+
+						<?php if ( ! empty( $batches ) ) : ?>
+							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
+								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Demo import batches', 'ConjureWP' ); ?></h2>
+								<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Remove tagged demo content without wiping the whole site.', 'ConjureWP' ); ?></p>
+								<ul class="conjure-admin-setting-list">
+									<?php foreach ( $batches as $batch ) : ?>
+										<li class="conjure-admin-setting-row">
+											<div class="conjure-admin-setting-copy">
+												<h4 class="conjure-admin-feature-title"><?php echo esc_html( isset( $batch['label'] ) ? $batch['label'] : $batch['id'] ); ?></h4>
+												<p class="conjure-admin-card-copy">
+													<?php
+													printf(
+														/* translators: 1: status, 2: posts, 3: terms */
+														esc_html__( 'Status: %1$s · %2$d posts · %3$d terms', 'ConjureWP' ),
+														isset( $batch['status'] ) ? $batch['status'] : '',
+														isset( $batch['post_count'] ) ? (int) $batch['post_count'] : 0,
+														isset( $batch['term_count'] ) ? (int) $batch['term_count'] : 0
+													);
+													?>
+												</p>
+												<code style="font-size: 11px;"><?php echo esc_html( $batch['id'] ); ?></code>
+											</div>
+											<?php if ( isset( $batch['status'] ) && 'purged' !== $batch['status'] ) : ?>
+												<form method="post" action="<?php echo esc_url( $form_action ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Permanently delete this demo batch?', 'ConjureWP' ) ); ?>');">
+													<?php wp_nonce_field( 'conjurewp_purge_batch' ); ?>
+													<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
+													<input type="hidden" name="conjurewp_purge_batch" value="1">
+													<input type="hidden" name="batch_id" value="<?php echo esc_attr( $batch['id'] ); ?>">
+													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Remove demo', 'ConjureWP' ); ?></button>
+												</form>
+											<?php else : ?>
+												<span class="conjure-admin-badge conjure-admin-badge--muted"><?php esc_html_e( 'Purged', 'ConjureWP' ); ?></span>
+											<?php endif; ?>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+							</div>
+						<?php endif; ?>
+
+						<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
+							<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Agency & integrations', 'ConjureWP' ); ?></h2>
+							<form method="post" action="<?php echo esc_url( $form_action ); ?>">
+								<?php wp_nonce_field( 'conjurewp_save_agency' ); ?>
+								<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
+								<input type="hidden" name="conjurewp_save_agency" value="1">
+
+								<p><label><input type="checkbox" name="white_label_enabled" value="1" <?php checked( ! empty( $white_label['enabled'] ) ); ?>> <?php esc_html_e( 'Enable white-label wizard branding', 'ConjureWP' ); ?></label></p>
+								<p><label><?php esc_html_e( 'Brand name', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="white_label_brand" value="<?php echo esc_attr( isset( $white_label['brand_name'] ) ? $white_label['brand_name'] : '' ); ?>"></label></p>
+								<p><label><?php esc_html_e( 'Menu label', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="white_label_menu" value="<?php echo esc_attr( isset( $white_label['menu_label'] ) ? $white_label['menu_label'] : '' ); ?>"></label></p>
+
+								<hr>
+								<p><label><input type="checkbox" name="webhook_enabled" value="1" <?php checked( ! empty( $webhooks['enabled'] ) ); ?>> <?php esc_html_e( 'Enable host/agency webhooks', 'ConjureWP' ); ?></label></p>
+								<p><label><?php esc_html_e( 'Webhook URL', 'ConjureWP' ); ?><br><input type="url" class="regular-text" name="webhook_url" value="<?php echo esc_attr( isset( $webhooks['url'] ) ? $webhooks['url'] : '' ); ?>"></label></p>
+								<p><label><?php esc_html_e( 'Webhook HMAC secret', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="webhook_secret" value="<?php echo esc_attr( isset( $webhooks['secret'] ) ? $webhooks['secret'] : '' ); ?>"></label></p>
+
+								<hr>
+								<p><label><input type="checkbox" name="telemetry_opt_in" value="1" <?php checked( ! empty( $partner['telemetry_opt_in'] ) ); ?>> <?php esc_html_e( 'Opt in to anonymised partner telemetry (no personal data)', 'ConjureWP' ); ?></label></p>
+								<?php if ( ! empty( $quality ) ) : ?>
+									<p class="conjure-admin-panel-copy">
+										<?php
+										printf(
+											/* translators: 1: completed, 2: purged, 3: keep rate */
+											esc_html__( 'Local demo quality: %1$d completed, %2$d purged, keep rate %3$d%%.', 'ConjureWP' ),
+											(int) ( $quality['imports_completed'] ?? 0 ),
+											(int) ( $quality['imports_purged'] ?? 0 ),
+											(int) ( $quality['keep_rate'] ?? 0 )
+										);
+										?>
+									</p>
+								<?php endif; ?>
+
+								<p><button type="submit" class="conjure-admin-button conjure-admin-button--primary"><?php esc_html_e( 'Save agency settings', 'ConjureWP' ); ?></button></p>
+							</form>
+
+							<?php if ( class_exists( 'Conjure_Agency' ) ) : ?>
+								<form method="post" action="<?php echo esc_url( $form_action ); ?>" style="margin-top: 1rem;">
+									<?php wp_nonce_field( 'conjurewp_save_blueprint' ); ?>
+									<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
+									<input type="hidden" name="conjurewp_save_blueprint" value="1">
+									<p><label><?php esc_html_e( 'Save current connectors as blueprint', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="blueprint_name" placeholder="<?php esc_attr_e( 'e.g. UK Woo agency starter', 'ConjureWP' ); ?>"></label></p>
+									<p><button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Save blueprint', 'ConjureWP' ); ?></button></p>
+								</form>
+								<?php if ( ! empty( $blueprints ) ) : ?>
+									<ul class="conjure-admin-setting-list" style="margin-top: 1rem;">
+										<?php foreach ( $blueprints as $blueprint ) : ?>
+											<li class="conjure-admin-setting-row">
+												<div class="conjure-admin-setting-copy">
+													<h4 class="conjure-admin-feature-title"><?php echo esc_html( $blueprint['name'] ); ?></h4>
+												</div>
+												<form method="post" action="<?php echo esc_url( $form_action ); ?>">
+													<?php wp_nonce_field( 'conjurewp_apply_blueprint' ); ?>
+													<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
+													<input type="hidden" name="conjurewp_apply_blueprint" value="1">
+													<input type="hidden" name="blueprint_id" value="<?php echo esc_attr( $blueprint['id'] ); ?>">
+													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Apply', 'ConjureWP' ); ?></button>
+												</form>
+											</li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+							<?php endif; ?>
+						</div>
 					</section>
 
 					<form method="post" action="<?php echo esc_url( $form_action ); ?>" class="conjure-admin-form" id="conjure-admin-settings-form">
@@ -526,7 +887,11 @@ class Conjure_Step_Connectors_Admin {
 														<?php endif; ?>
 														<?php if ( ! $connector['readiness']['native_sync_ready'] && 'preferences' === $connector['integration_tier'] ) : ?>
 															<p class="conjure-admin-card-warning">
-																<?php esc_html_e( 'Not offered as a full-setup product yet — native sync is still in progress.', 'ConjureWP' ); ?>
+																<?php esc_html_e( 'Preferences-only connector — settings are stored for the wizard and may need a follow-up in the plugin itself.', 'ConjureWP' ); ?>
+															</p>
+														<?php elseif ( 'partial' === $connector['integration_tier'] ) : ?>
+															<p class="conjure-admin-card-meta">
+																<?php esc_html_e( 'Partial native sync: some items (for example OAuth or paid plans) may still need manual action after the wizard.', 'ConjureWP' ); ?>
 															</p>
 														<?php endif; ?>
 													</div>

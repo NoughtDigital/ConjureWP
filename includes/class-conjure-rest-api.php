@@ -136,6 +136,98 @@ class Conjure_REST_API {
 				),
 			)
 		);
+
+		$this->register_route(
+			'/scorecard',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'get_scorecard' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+			)
+		);
+
+		$this->register_route(
+			'/batches',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'list_batches' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+			)
+		);
+
+		$this->register_route(
+			'/batches/purge',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'purge_batch' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+					'args'                => array(
+						'batch_id' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
+
+		$this->register_route(
+			'/staging',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'get_staging' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+			)
+		);
+
+		$this->register_route(
+			'/diagnose',
+			array(
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'diagnose_import' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+					'args'                => array(
+						'message' => array(
+							'type'              => 'string',
+							'required'          => false,
+							'sanitize_callback' => 'sanitize_textarea_field',
+						),
+					),
+				),
+			)
+		);
+
+		$this->register_route(
+			'/blueprints',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( $this, 'list_blueprints' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( $this, 'save_blueprint' ),
+					'permission_callback' => array( $this, 'check_permission' ),
+					'args'                => array(
+						'name' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
+				),
+			)
+		);
 	}
 
 	/**
@@ -399,5 +491,103 @@ class Conjure_REST_API {
 		$status_code = 'completed' === $job['status'] ? 200 : ( 'failed' === $job['status'] ? 500 : 202 );
 
 		return new WP_REST_Response( $response, $status_code );
+	}
+
+	/**
+	 * Setup scorecard endpoint.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function get_scorecard( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		if ( ! class_exists( 'Conjure_Setup_Scorecard' ) ) {
+			return new WP_REST_Response( array( 'error' => 'unavailable' ), 501 );
+		}
+		return new WP_REST_Response( Conjure_Setup_Scorecard::evaluate(), 200 );
+	}
+
+	/**
+	 * List import batches.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function list_batches( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		$batches = class_exists( 'Conjure_Import_Batch' ) ? array_values( Conjure_Import_Batch::get_batches() ) : array();
+		return new WP_REST_Response( array( 'batches' => $batches ), 200 );
+	}
+
+	/**
+	 * Purge a batch.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function purge_batch( $request ) {
+		if ( ! class_exists( 'Conjure_Import_Batch' ) ) {
+			return new WP_Error( 'unavailable', __( 'Batch module unavailable.', 'ConjureWP' ), array( 'status' => 501 ) );
+		}
+		$result = Conjure_Import_Batch::purge( $request->get_param( 'batch_id' ) );
+		return new WP_REST_Response( $result, 200 );
+	}
+
+	/**
+	 * Staging detection.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function get_staging( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		$detect = class_exists( 'Conjure_Staging' ) ? Conjure_Staging::detect() : array( 'is_staging' => false );
+		if ( class_exists( 'Conjure_Staging' ) ) {
+			$detect['advisory'] = Conjure_Staging::advisory_message();
+		}
+		return new WP_REST_Response( $detect, 200 );
+	}
+
+	/**
+	 * Diagnose an import failure message.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function diagnose_import( $request ) {
+		$message = $request->get_param( 'message' );
+		if ( ! $message && class_exists( 'Conjure_Import_Diagnostics' ) ) {
+			$latest = Conjure_Import_Diagnostics::diagnose_latest_report();
+			return new WP_REST_Response( $latest ? $latest : array( 'code' => 'none' ), 200 );
+		}
+		$diagnosis = class_exists( 'Conjure_Import_Diagnostics' )
+			? Conjure_Import_Diagnostics::diagnose( (string) $message )
+			: array( 'code' => 'unavailable' );
+		return new WP_REST_Response( $diagnosis, 200 );
+	}
+
+	/**
+	 * List agency blueprints.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response
+	 */
+	public function list_blueprints( $request ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
+		$blueprints = class_exists( 'Conjure_Agency' ) ? array_values( Conjure_Agency::get_blueprints() ) : array();
+		return new WP_REST_Response( array( 'blueprints' => $blueprints ), 200 );
+	}
+
+	/**
+	 * Save agency blueprint.
+	 *
+	 * @param WP_REST_Request $request Request.
+	 * @return WP_REST_Response|WP_Error
+	 */
+	public function save_blueprint( $request ) {
+		if ( ! class_exists( 'Conjure_Agency' ) ) {
+			return new WP_Error( 'unavailable', __( 'Agency module unavailable.', 'ConjureWP' ), array( 'status' => 501 ) );
+		}
+		$result = Conjure_Agency::save_blueprint( $request->get_param( 'name' ) );
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		return new WP_REST_Response( $result, 201 );
 	}
 }

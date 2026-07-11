@@ -90,8 +90,8 @@ class Conjure_Connector_Catalog {
 			'smoke_native_keys' => array( 'show_on_front', 'page_on_front' ),
 		),
 		'whippet'         => array(
-			'integration_tier'  => self::TIER_PREFERENCES,
-			'smoke_native_keys' => array(),
+			'integration_tier'  => self::TIER_PARTIAL,
+			'smoke_native_keys' => array( 'whippet_optimisations' ),
 		),
 		'yoast-seo'       => array(
 			'integration_tier'  => self::TIER_PARTIAL,

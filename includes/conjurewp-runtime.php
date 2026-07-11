@@ -921,3 +921,77 @@ if ( ! function_exists( 'conjurewp_get_conjure' ) ) {
 			: null;
 	}
 }
+
+if ( ! function_exists( 'conjurewp_import_reports_option_key' ) ) {
+	/**
+	 * Option key for persisted import reports.
+	 *
+	 * @return string
+	 */
+	function conjurewp_import_reports_option_key() {
+		return 'conjurewp_import_reports';
+	}
+}
+
+if ( ! function_exists( 'conjurewp_store_import_report' ) ) {
+	/**
+	 * Persist an import report (keeps the last 10).
+	 *
+	 * @param array $report Report payload.
+	 * @return void
+	 */
+	function conjurewp_store_import_report( array $report ) {
+		$key     = conjurewp_import_reports_option_key();
+		$reports = get_option( $key, array() );
+		if ( ! is_array( $reports ) ) {
+			$reports = array();
+		}
+
+		$report = wp_parse_args(
+			$report,
+			array(
+				'id'           => function_exists( 'wp_generate_uuid4' ) ? wp_generate_uuid4() : uniqid( 'import_', true ),
+				'created'      => time(),
+				'user_id'      => get_current_user_id(),
+				'has_failures' => false,
+				'status'       => 'completed',
+				'message'      => '',
+				'demo_index'   => null,
+			)
+		);
+
+		array_unshift( $reports, $report );
+		$reports = array_slice( $reports, 0, 10 );
+		update_option( $key, $reports, false );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_get_import_reports' ) ) {
+	/**
+	 * Get persisted import reports.
+	 *
+	 * @param int $limit Max reports to return.
+	 * @return array
+	 */
+	function conjurewp_get_import_reports( $limit = 10 ) {
+		$reports = get_option( conjurewp_import_reports_option_key(), array() );
+		if ( ! is_array( $reports ) ) {
+			return array();
+		}
+		return array_slice( $reports, 0, max( 1, absint( $limit ) ) );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_maybe_disable_cf7_autop' ) ) {
+	/**
+	 * Persist CF7 autop disable across requests when configured by the connector.
+	 *
+	 * @return void
+	 */
+	function conjurewp_maybe_disable_cf7_autop() {
+		if ( get_option( 'conjure_cf7_autop_disabled' ) ) {
+			add_filter( 'wpcf7_autop_or_not', '__return_false' );
+		}
+	}
+	add_action( 'init', 'conjurewp_maybe_disable_cf7_autop', 20 );
+}

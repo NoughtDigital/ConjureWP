@@ -28,6 +28,36 @@ var Conjure = (function ($) {
 		},
 	};
 
+	function conjure_show_notice( message, type ) {
+		type = type || "error";
+		var $existing = $( ".js-conjure-inline-notice" );
+		if ( $existing.length ) {
+			$existing.remove();
+		}
+		var $notice = $(
+			'<div class="js-conjure-inline-notice conjure__inline-notice conjure__inline-notice--' +
+				type +
+				'" role="alert" aria-live="assertive" style="background:#fcf0f1;border-left:4px solid #d63638;padding:12px 15px;margin:12px 0;border-radius:4px;text-align:left;color:#1d2327;"></div>'
+		);
+		if ( type === "success" ) {
+			$notice.css( {
+				background: "#edfaef",
+				borderLeftColor: "#00a32a",
+			} );
+		}
+		$notice.text( message );
+		var $target = $( ".conjure__content--transition" ).first();
+		if ( ! $target.length ) {
+			$target = $( ".conjure__content" ).first();
+		}
+		if ( $target.length ) {
+			$target.prepend( $notice );
+			$notice[0].scrollIntoView( { behavior: "smooth", block: "nearest" } );
+		} else {
+			window.alert( message );
+		}
+	}
+
 	function window_loaded() {
 		var body = $( ".conjure__body" ),
 			body_loading = $( ".conjure__body--loading" ),
@@ -271,7 +301,7 @@ var Conjure = (function ($) {
 								);
 							}
 						} else {
-							alert( conjure_params.texts.something_went_wrong );
+							conjure_show_notice( conjure_params.texts.something_went_wrong );
 						}
 
 						$( ".js-conjure-select-spinner" ).hide();
@@ -279,7 +309,7 @@ var Conjure = (function ($) {
 				).fail(
 					function () {
 						$( ".js-conjure-select-spinner" ).hide();
-						alert( conjure_params.texts.something_went_wrong );
+						conjure_show_notice( conjure_params.texts.something_went_wrong );
 					}
 				);
 			}
@@ -314,12 +344,12 @@ var Conjure = (function ($) {
 							// Reload the page to show filtered plugins.
 							window.location.reload();
 						} else {
-							alert( conjure_params.texts.something_went_wrong );
+							conjure_show_notice( conjure_params.texts.something_went_wrong );
 						}
 					}
 				).fail(
 					function () {
-						alert( conjure_params.texts.something_went_wrong );
+						conjure_show_notice( conjure_params.texts.something_went_wrong );
 					}
 				);
 			}
@@ -943,8 +973,10 @@ var Conjure = (function ($) {
 						$( ".conjure__drawer--import-content" )
 							.find( "input" )
 							.prop( "disabled", false );
-						window.alert(
-							"Some import steps failed. The content step was not marked complete. Review the log and try again."
+						conjure_show_notice(
+							( conjure_params.texts && conjure_params.texts.import_partial_failure )
+								? conjure_params.texts.import_partial_failure
+								: "Some import steps failed. The content step was not marked complete. Review the log and try again."
 						);
 						return;
 					}

@@ -109,6 +109,7 @@ class Conjure_Wizard_Controller {
 
 		$texts = array(
 			'something_went_wrong' => esc_html__( 'Something went wrong. Please refresh the page and try again!', 'ConjureWP' ),
+			'import_partial_failure' => esc_html__( 'Some import steps failed. The content step was not marked complete. Review the log and try again.', 'ConjureWP' ),
 		);
 
 		// Localise the javascript.
@@ -713,6 +714,25 @@ class Conjure_Wizard_Controller {
 		<h1><?php echo esc_html( $header ); ?></h1>
 
 		<p><?php echo esc_html( $paragraph ); ?></p>
+
+		<?php if ( $this->conjure->is_possible_upgrade() ) : ?>
+			<div class="conjure__notice conjure__notice--warning" style="background: #fff8e5; border-left: 4px solid #dba617; padding: 15px; margin: 20px 0; border-radius: 4px; text-align: left;">
+				<p style="margin: 0 0 0.5em; font-weight: 600;">
+					<?php esc_html_e( 'This site already has content', 'ConjureWP' ); ?>
+				</p>
+				<p style="margin: 0; font-size: 14px; line-height: 1.6;">
+					<?php esc_html_e( 'Importing a demo can add pages, posts, menus, and media. Take a backup first. Import options below default to a more cautious selection so existing content is less likely to be overwritten.', 'ConjureWP' ); ?>
+				</p>
+			</div>
+		<?php endif; ?>
+
+		<?php if ( class_exists( 'Conjure_Staging' ) ) : ?>
+			<div class="conjure__notice" style="background: <?php echo Conjure_Staging::prefer_import_here() ? '#edfaef' : '#f0f6fc'; ?>; border-left: 4px solid <?php echo Conjure_Staging::prefer_import_here() ? '#00a32a' : '#0073aa'; ?>; padding: 15px; margin: 20px 0; border-radius: 4px; text-align: left;">
+				<p style="margin: 0; font-size: 14px; line-height: 1.6;">
+					<?php echo esc_html( Conjure_Staging::advisory_message() ); ?>
+				</p>
+			</div>
+		<?php endif; ?>
 		
 		<?php
 		// @freemius:premium-start
@@ -925,6 +945,9 @@ class Conjure_Wizard_Controller {
 		);
 
 		update_option( 'conjure_' . $this->conjure->slug . '_completed', time() );
+
+		$steps_url = admin_url( 'tools.php?page=ConjureWP-steps' );
+		$logs_url  = admin_url( 'tools.php?page=ConjureWP-logs' );
 		?>
 
 		<div class="conjure__content--transition">
@@ -935,11 +958,36 @@ class Conjure_Wizard_Controller {
 
 			<p><?php echo wp_kses( $paragraph, $allowed_html_array ); ?></p>
 
+			<div class="conjure__ready-next-steps" style="margin-top: 1.5em; text-align: left; max-width: 36em; margin-left: auto; margin-right: auto;">
+				<p style="font-weight: 600; margin-bottom: 0.5em;"><?php esc_html_e( 'Recommended next steps', 'ConjureWP' ); ?></p>
+				<ul style="margin: 0 0 1em; padding-left: 1.25em; line-height: 1.6;">
+					<li>
+						<a href="<?php echo esc_url( $steps_url ); ?>">
+							<?php esc_html_e( 'Open the Connector Control Centre', 'ConjureWP' ); ?>
+						</a>
+						— <?php esc_html_e( 'review sync status, reorder steps, and export settings.', 'ConjureWP' ); ?>
+					</li>
+					<li>
+						<a href="<?php echo esc_url( $logs_url ); ?>">
+							<?php esc_html_e( 'Review setup logs', 'ConjureWP' ); ?>
+						</a>
+						— <?php esc_html_e( 'useful if anything failed during import.', 'ConjureWP' ); ?>
+					</li>
+					<li>
+						<?php esc_html_e( 'Back up your site before making major content changes.', 'ConjureWP' ); ?>
+					</li>
+				</ul>
+			</div>
+
 		</div>
 
 		<footer class="conjure__content__footer conjure__content__footer--fullwidth <?php echo esc_attr( $links_class ); ?>">
 
 			<a href="<?php echo esc_url( $this->conjure->ready_big_button_url ); ?>" class="conjure__button conjure__button--blue conjure__button--fullwidth conjure__button--popin"><?php echo esc_html( $big_btn ); ?></a>
+
+			<a href="<?php echo esc_url( $steps_url ); ?>" class="conjure__button conjure__button--knockout" style="margin-top: 0.75em;">
+				<?php esc_html_e( 'Manage connectors', 'ConjureWP' ); ?>
+			</a>
 
 			<?php if ( ! empty( $links ) ) : ?>
 				<a id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></a>

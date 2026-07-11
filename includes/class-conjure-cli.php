@@ -412,4 +412,91 @@ class Conjure_CLI {
 
 		WP_CLI\Utils\format_items( 'table', $rows, array( 'ID', 'Tier', 'Pro', 'Plugin', 'Sync', 'Smoke', 'Readiness' ) );
 	}
+
+	/**
+	 * Purge a tagged demo import batch.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --batch=<id>
+	 * : Batch ID to purge.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp conjure purge-batch --batch=uuid
+	 *
+	 * @when after_wp_load
+	 */
+	public function purge_batch( $args, $assoc_args ) {
+		$batch = WP_CLI\Utils\get_flag_value( $assoc_args, 'batch', '' );
+		if ( ! $batch ) {
+			WP_CLI::error( 'Provide --batch=<id>.' );
+		}
+		if ( ! class_exists( 'Conjure_Import_Batch' ) ) {
+			WP_CLI::error( 'Import batch module is not loaded.' );
+		}
+		$result = Conjure_Import_Batch::purge( $batch );
+		WP_CLI::success( sprintf( 'Purged %d posts and %d terms.', $result['posts'], $result['terms'] ) );
+	}
+
+	/**
+	 * Export a Conjure demo pack from the current site.
+	 *
+	 * ## OPTIONS
+	 *
+	 * --path=<dir>
+	 * : Destination directory.
+	 *
+	 * [--name=<name>]
+	 * : Demo display name.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp conjure export-pack --path=/tmp/my-demo --name="Agency Home"
+	 *
+	 * @when after_wp_load
+	 */
+	public function export_pack( $args, $assoc_args ) {
+		$path = WP_CLI\Utils\get_flag_value( $assoc_args, 'path', '' );
+		$name = WP_CLI\Utils\get_flag_value( $assoc_args, 'name', get_bloginfo( 'name' ) . ' Demo' );
+		if ( ! $path ) {
+			WP_CLI::error( 'Provide --path=<directory>.' );
+		}
+		if ( ! class_exists( 'Conjure_Demo_Packager' ) ) {
+			WP_CLI::error( 'Demo packager module is not loaded.' );
+		}
+		$result = Conjure_Demo_Packager::export( $path, array( 'name' => $name ) );
+		if ( is_wp_error( $result ) ) {
+			WP_CLI::error( $result->get_error_message() );
+		}
+		WP_CLI::success( sprintf( 'Demo pack exported to %s', $path ) );
+		WP_CLI::line( wp_json_encode( $result ) );
+	}
+
+	/**
+	 * Print the setup health scorecard.
+	 *
+	 * ## EXAMPLES
+	 *
+	 *     wp conjure scorecard
+	 *
+	 * @when after_wp_load
+	 */
+	public function scorecard( $args, $assoc_args ) {
+		if ( ! class_exists( 'Conjure_Setup_Scorecard' ) ) {
+			WP_CLI::error( 'Scorecard module is not loaded.' );
+		}
+		$card = Conjure_Setup_Scorecard::evaluate();
+		WP_CLI::line( sprintf( 'Score: %d/%d (%d%%)', $card['score'], $card['max'], $card['percentage'] ) );
+		foreach ( $card['checks'] as $id => $check ) {
+			$status = ! empty( $check['pass'] ) ? 'PASS' : 'FAIL';
+			WP_CLI::line( sprintf( '  [%s] %s — %s', $status, $id, $check['label'] ) );
+		}
+		if ( ! empty( $card['drift'] ) ) {
+			WP_CLI::warning( 'Drift:' );
+			foreach ( $card['drift'] as $item ) {
+				WP_CLI::line( '  - ' . $item );
+			}
+		}
+	}
 }

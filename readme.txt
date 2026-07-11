@@ -14,11 +14,10 @@ A powerful WordPress onboarding wizard that helps users set up themes, install p
 
 ConjureWP is a comprehensive WordPress setup wizard that streamlines the theme installation process. Perfect for theme developers who want to provide their users with an effortless onboarding experience.
 
-= All Features (100% Free) =
+= Free Features =
 
 * **Setup Wizard** - Step-by-step guided installation with progress tracking and visual feedback
 * **Child Theme Generator** - Automatically creates child themes for safe customisation
-* **Automatic Plugin Installer** - Built-in installer for WordPress.org and custom plugins with one-click installation
 * **Content Import** - Import demo pages, posts, categories, tags, and media with self-contained importer
 * **Widget Import** - Automatically configure widgets and sidebars
 * **Customiser Import** - Apply theme settings and customisations
@@ -36,7 +35,16 @@ ConjureWP is a comprehensive WordPress setup wizard that streamlines the theme i
 * **Security Hardened** - Nonce verification, capability checks, and protected directories
 * **Update-Safe Storage** - Store demos outside plugin directory to prevent loss during updates
 
-**All features are completely free with no premium upsells or limitations.**
+= ConjureWP Pro (optional) =
+
+Available via ConjureWP.com / Freemius when using the Pro distribution:
+
+* **Automatic Plugin Installer** - One-click install for WordPress.org and theme-bundled plugins
+* **Step Connectors** - Guided setup for WooCommerce, Elementor, SEO, security, forms, and related plugins
+* **Connector Control Centre** - Enable features, reorder wizard steps, and export/import connector settings
+* **Native Settings Sync** - Applies wizard choices to supported third-party plugin options, with verification for items that need manual action (OAuth, SMTP, paid plans)
+
+The WordPress.org build focuses on free onboarding tools. Pro connectors and automatic plugin installation require an active ConjureWP Pro licence.
 
 = For Theme Developers =
 

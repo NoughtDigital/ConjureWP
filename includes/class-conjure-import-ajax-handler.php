@@ -1100,6 +1100,23 @@ class Conjure_Import_Ajax_Handler {
 				$this->conjure->mark_step_completed( 'content' );
 			}
 
+			if ( function_exists( 'conjurewp_store_import_report' ) ) {
+				$demo_index = isset( $_POST['selected_index'] ) ? absint( $_POST['selected_index'] ) : null;
+				$report     = array(
+					'has_failures' => (bool) $has_failures,
+					'status'       => $has_failures ? 'partial' : 'completed',
+					'message'      => $has_failures
+						? __( 'Import finished with one or more failures.', 'ConjureWP' )
+						: __( 'Import finished successfully.', 'ConjureWP' ),
+					'demo_index'   => $demo_index,
+					'base_name'    => is_string( $base_name ) ? $base_name : '',
+				);
+				if ( $has_failures && class_exists( 'Conjure_Import_Diagnostics' ) ) {
+					$report['diagnosis'] = Conjure_Import_Diagnostics::diagnose( $report['message'] );
+				}
+				conjurewp_store_import_report( $report );
+			}
+
 			// Clean any buffered output before sending JSON.
 			$buffered_output = ob_get_clean();
 			if ( ! empty( $buffered_output ) ) {
@@ -1109,7 +1126,14 @@ class Conjure_Import_Ajax_Handler {
 				);
 			}
 
-			wp_send_json_success();
+			wp_send_json_success(
+				array(
+					'has_failures' => (bool) $has_failures,
+					'message'      => $has_failures
+						? __( 'Import finished with failures. Review the logs for details.', 'ConjureWP' )
+						: __( 'Import finished successfully.', 'ConjureWP' ),
+				)
+			);
 
 		} catch ( \Exception $e ) {
 			if ( ob_get_level() > 0 ) {

@@ -741,14 +741,40 @@ class Conjure {
 	}
 
 	/**
-	 * Determine if the user already has theme content installed.
-	 * This can happen if swapping from a previous theme or updated the current theme.
-	 * We change the UI a bit when updating / swapping to a new theme.
+	 * Determine if the user already has site content that import might affect.
+	 * Used to default import checkboxes cautiously on non-empty sites.
 	 *
-	 * @access public
+	 * @return bool
 	 */
-	protected function is_possible_upgrade() {
-		return false;
+	public function is_possible_upgrade() {
+		$cached = apply_filters( 'conjure_is_possible_upgrade', null, $this );
+		if ( null !== $cached ) {
+			return (bool) $cached;
+		}
+
+		$counts = wp_count_posts( 'page' );
+		$page_count = isset( $counts->publish ) ? (int) $counts->publish : 0;
+
+		$post_counts = wp_count_posts( 'post' );
+		$post_count  = isset( $post_counts->publish ) ? (int) $post_counts->publish : 0;
+
+		$nav_menus = wp_get_nav_menus();
+		$menu_count = is_array( $nav_menus ) ? count( $nav_menus ) : 0;
+
+		$has_content = ( $page_count > 1 ) || ( $post_count > 1 ) || ( $menu_count > 0 );
+
+		if ( ! $has_content && post_type_exists( 'product' ) ) {
+			$products = wp_count_posts( 'product' );
+			$has_content = isset( $products->publish ) && (int) $products->publish > 0;
+		}
+
+		/**
+		 * Filter whether the wizard treats this site as an upgrade / non-empty install.
+		 *
+		 * @param bool    $has_content Whether existing content was detected.
+		 * @param Conjure $conjure     Conjure instance.
+		 */
+		return (bool) apply_filters( 'conjure_detected_existing_content', $has_content, $this );
 	}
 
 	/**
@@ -1441,6 +1467,9 @@ class Conjure {
 		WP_CLI::add_command( 'conjure list-theme-plugins', array( $cli, 'list_theme_plugins' ) );
 		WP_CLI::add_command( 'conjure test-plugin-download', array( $cli, 'test_plugin_download' ) );
 		WP_CLI::add_command( 'conjure connectors-smoke', array( $cli, 'connectors_smoke' ) );
+		WP_CLI::add_command( 'conjure purge-batch', array( $cli, 'purge_batch' ) );
+		WP_CLI::add_command( 'conjure export-pack', array( $cli, 'export_pack' ) );
+		WP_CLI::add_command( 'conjure scorecard', array( $cli, 'scorecard' ) );
 	}
 
 	/**

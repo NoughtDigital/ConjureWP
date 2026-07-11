@@ -32,11 +32,21 @@ global $wpdb;
 // - conjure_{theme_slug}_completed
 // - conjure_{theme_slug}_child
 // - conjure_{theme_slug}_step_completion
+// - conjure_connector_sync_reports
 // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
 $wpdb->query(
 	$wpdb->prepare(
 		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
 		$wpdb->esc_like( 'conjure_' ) . '%'
+	)
+);
+
+// Delete options that start with 'conjurewp_' (import reports, etc.).
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like( 'conjurewp_' ) . '%'
 	)
 );
 
@@ -116,6 +126,24 @@ if ( $wp_filesystem->exists( $conjurewp_uploads_dir ) ) {
 
 // Note: We do NOT delete /wp-content/uploads/ConjureWP-demos/ as this may
 // contain user-provided demo content that should persist even after plugin removal.
+
+// Delete post/term meta used for tagged import batches.
+// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+$wpdb->query(
+	$wpdb->prepare(
+		"DELETE FROM {$wpdb->postmeta} WHERE meta_key = %s",
+		'_conjure_import_batch_id'
+	)
+);
+if ( ! empty( $wpdb->termmeta ) ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->termmeta} WHERE meta_key = %s",
+			'_conjure_import_batch_id'
+		)
+	);
+}
 
 // ============================================================================
 // CLEAR OBJECT CACHE

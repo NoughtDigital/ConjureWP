@@ -175,6 +175,7 @@ if (!function_exists('wp_get_theme')) {
     function wp_get_theme($stylesheet = null, $theme_root = null) {
         return new class() {
             public function get_stylesheet() { return 'test-theme'; }
+            public function get_template() { return 'test-theme'; }
             public function get($key) { return $key === 'Name' ? 'Test Theme' : ''; }
             public function get_stylesheet_directory() { return get_stylesheet_directory(); }
         };
@@ -352,4 +353,62 @@ if (!defined('WP_CONTENT_DIR')) {
 }
 if (!defined('WP_PLUGIN_DIR')) {
     define('WP_PLUGIN_DIR', '/tmp/wordpress/wp-content/plugins');
+}
+
+if ( ! function_exists( 'home_url' ) ) {
+	function home_url( $path = '', $scheme = null ) {
+		return 'https://example.com' . $path;
+	}
+}
+if ( ! function_exists( 'is_ssl' ) ) {
+	function is_ssl() {
+		return true;
+	}
+}
+if ( ! function_exists( 'esc_url_raw' ) ) {
+	function esc_url_raw( $url ) {
+		return filter_var( (string) $url, FILTER_SANITIZE_URL );
+	}
+}
+if ( ! function_exists( 'delete_option' ) ) {
+	function delete_option( $option ) {
+		unset( $GLOBALS['conjurewp_test_options'][ $option ] );
+		return true;
+	}
+}
+if ( ! function_exists( 'wp_get_nav_menus' ) ) {
+	function wp_get_nav_menus() {
+		return array();
+	}
+}
+if ( ! function_exists( 'set_transient' ) ) {
+	function set_transient( $transient, $value, $expiration = 0 ) {
+		$GLOBALS['conjurewp_test_transients'][ $transient ] = $value;
+		return true;
+	}
+}
+if ( ! function_exists( 'wp_generate_uuid4' ) ) {
+	function wp_generate_uuid4() {
+		return sprintf(
+			'%04x%04x-%04x-%04x-%04x-%04x%04x%04x',
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0x0fff ) | 0x4000,
+			mt_rand( 0, 0x3fff ) | 0x8000,
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff ),
+			mt_rand( 0, 0xffff )
+		);
+	}
+}
+if ( ! function_exists( 'current_user_can' ) ) {
+	function current_user_can( $capability ) {
+		return true;
+	}
+}
+if ( ! function_exists( 'get_bloginfo' ) ) {
+	function get_bloginfo( $show = '' ) {
+		return 'Test Site';
+	}
 }

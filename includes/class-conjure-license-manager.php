@@ -70,6 +70,15 @@ class Conjure_License_Manager {
 			);
 		}
 
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_send_json(
+				array(
+					'success' => false,
+					'message' => esc_html__( 'You do not have permission to activate licences.', 'ConjureWP' ),
+				)
+			);
+		}
+
 		if ( empty( $_POST['license_key'] ) ) {
 			wp_send_json(
 				array(
@@ -116,7 +125,12 @@ class Conjure_License_Manager {
 			$result = $this->edd_activate_license( $license_key );
 		}
 
-		$this->logger->debug( __( 'The license activation was performed with the following results', 'ConjureWP' ), $result );
+		$log_result = is_array( $result ) ? $result : array();
+		if ( isset( $log_result['license_key'] ) ) {
+			$log_result['license_key'] = '***';
+		}
+		unset( $log_result['raw'], $log_result['response'], $log_result['body'] );
+		$this->logger->debug( __( 'The license activation was performed with the following results', 'ConjureWP' ), $log_result );
 
 		// If activation succeeded, re-evaluate steps and provide the correct next step URL.
 		// This is needed because activating a license may unlock new steps (e.g. 'plugins').
@@ -482,7 +496,7 @@ class Conjure_License_Manager {
 			$this->conjure->edd_remote_api_url,
 			array(
 				'timeout'   => 15,
-				'sslverify' => false,
+				'sslverify' => true,
 				'body'      => $api_params,
 			)
 		);

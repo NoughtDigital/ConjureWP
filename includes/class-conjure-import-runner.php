@@ -217,6 +217,11 @@ class Conjure_Import_Runner {
 			);
 		}
 
+		$lock = conjurewp_acquire_import_lock();
+		if ( is_wp_error( $lock ) ) {
+			return $lock;
+		}
+
 		$job_id = wp_generate_uuid4();
 		$job    = array(
 			'status'         => 'pending',
@@ -226,6 +231,8 @@ class Conjure_Import_Runner {
 			'import_options' => $import_options,
 			'result'         => null,
 			'error'          => null,
+			'retry_count'    => 0,
+			'started_at'     => null,
 		);
 
 		set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
@@ -235,11 +242,16 @@ class Conjure_Import_Runner {
 
 		if ( ! wp_next_scheduled( self::JOB_HOOK, array( $job_id ) ) ) {
 			delete_transient( self::job_transient_key( $job_id ) );
+			conjurewp_release_import_lock( true );
 			return new WP_Error(
 				'rest_import_async_failed',
 				__( 'Unable to schedule background import.', 'ConjureWP' ),
 				array( 'status' => 500 )
 			);
+		}
+
+		if ( function_exists( 'spawn_cron' ) ) {
+			spawn_cron();
 		}
 
 		return $job_id;
@@ -254,7 +266,21 @@ class Conjure_Import_Runner {
 	public function get_job_status( $job_id ) {
 		$job = get_transient( self::job_transient_key( $job_id ) );
 
-		return is_array( $job ) ? $job : false;
+		if ( ! is_array( $job ) ) {
+			return false;
+		}
+
+		$stale_after = (int) apply_filters( 'conjurewp_import_job_stale_after', 30 * MINUTE_IN_SECONDS );
+		$reference   = ! empty( $job['started_at'] ) ? (int) $job['started_at'] : (int) $job['created'];
+
+		if ( in_array( $job['status'], array( 'pending', 'running' ), true ) && ( time() - $reference ) > $stale_after ) {
+			$job['status'] = 'stale';
+			$job['error']  = __( 'Import job appears stuck. Please start a new import.', 'ConjureWP' );
+			set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
+			conjurewp_release_import_lock( true );
+		}
+
+		return $job;
 	}
 
 	/**
@@ -269,26 +295,37 @@ class Conjure_Import_Runner {
 			return;
 		}
 
+		if ( in_array( $job['status'], array( 'completed', 'failed', 'stale' ), true ) ) {
+			return;
+		}
+
 		$conjure = function_exists( 'conjurewp_get_conjure' ) ? conjurewp_get_conjure() : null;
 
-		if ( ! $conjure instanceof Conjure ) {
+		if ( ! $conjure instanceof \Conjure ) {
 			$job['status'] = 'failed';
 			$job['error']  = __( 'ConjureWP is not available.', 'ConjureWP' );
 			set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
+			conjurewp_release_import_lock( true );
 			return;
 		}
 
 		$runner = new self( $conjure );
-		$job['status'] = 'running';
+		$job['status']     = 'running';
+		$job['started_at'] = time();
 		set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
 
 		try {
-			$paths  = $runner->get_import_files_paths( $job['selected_index'] );
+			$paths = $runner->get_import_files_paths( $job['selected_index'] );
+
+			if ( is_wp_error( $paths ) ) {
+				throw new \Exception( $paths->get_error_message() );
+			}
+
 			$result = $runner->execute_import( $paths, $job['import_options'], $job['selected_index'] );
 
 			$job['status'] = 'completed';
-			$job['result'] = $result;
-		} catch ( Exception $e ) {
+			$job['result'] = self::summarise_import_result( $result );
+		} catch ( \Exception $e ) {
 			$runner->logger->error(
 				'Background REST import failed',
 				array(
@@ -297,11 +334,52 @@ class Conjure_Import_Runner {
 				)
 			);
 
+			$retry_count = isset( $job['retry_count'] ) ? (int) $job['retry_count'] : 0;
+			$max_retries = (int) apply_filters( 'conjurewp_import_job_max_retries', 3 );
+
+			if ( $retry_count < $max_retries ) {
+				$job['retry_count'] = $retry_count + 1;
+				$job['status']      = 'pending';
+				$job['error']       = null;
+				set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
+				$delay = (int) pow( 2, $retry_count + 1 );
+				wp_schedule_single_event( time() + $delay, self::JOB_HOOK, array( $job_id ) );
+				return;
+			}
+
 			$job['status'] = 'failed';
 			$job['error']  = conjurewp_safe_error_message( $e );
 		}
 
 		set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
+		conjurewp_release_import_lock( true );
+	}
+
+	/**
+	 * Shrink large import result payloads for transient storage.
+	 *
+	 * @param array $result Full import result.
+	 * @return array
+	 */
+	private static function summarise_import_result( $result ) {
+		if ( ! is_array( $result ) ) {
+			return array();
+		}
+
+		$summary = array();
+		foreach ( $result as $key => $value ) {
+			if ( ! is_array( $value ) ) {
+				$summary[ $key ] = $value;
+				continue;
+			}
+			$summary[ $key ] = array(
+				'success' => isset( $value['success'] ) ? (bool) $value['success'] : null,
+				'message' => isset( $value['message'] ) ? $value['message'] : null,
+				'skipped' => ! empty( $value['skipped'] ),
+			);
+		}
+
+		return $summary;
 	}
 
 	/**

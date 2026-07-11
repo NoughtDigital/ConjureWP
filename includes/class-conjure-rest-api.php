@@ -108,6 +108,11 @@ class Conjure_REST_API {
 							'type'        => 'boolean',
 							'default'     => false,
 						),
+						'force_health' => array(
+							'description' => 'Override soft server health gate.',
+							'type'        => 'boolean',
+							'default'     => false,
+						),
 					),
 				),
 			)
@@ -232,6 +237,16 @@ class Conjure_REST_API {
 				return $rate_limit;
 			}
 
+			$force_health = (bool) $request->get_param( 'force_health' );
+			$health       = $this->conjure->get_server_health();
+			if ( ! $force_health && $health && $health->is_enabled() && ! $health->meets_requirements() ) {
+				return new WP_Error(
+					'rest_server_health',
+					__( 'Server resources are below the recommended levels for importing. Pass force_health=1 to override.', 'ConjureWP' ),
+					array( 'status' => 412 )
+				);
+			}
+
 			$import_files = $this->runner->get_import_files();
 
 			if ( empty( $import_files ) ) {
@@ -286,14 +301,29 @@ class Conjure_REST_API {
 						'async'   => true,
 						'job'     => $job_id,
 						'status'  => 'pending',
-						'message' => __( 'Import queued. Poll /import/status with the job ID.', 'ConjureWP' ),
+						'message' => __( 'Import queued. Poll /import/status with the job ID. Large demos are more reliable via the wizard AJAX importer.', 'ConjureWP' ),
 					),
 					202
 				);
 			}
 
-			$import_file_paths = $this->runner->get_import_files_paths( $selected_index );
-			$import_result     = $this->runner->execute_import( $import_file_paths, $import_options, $selected_index );
+			$lock = conjurewp_acquire_import_lock();
+			if ( is_wp_error( $lock ) ) {
+				return $lock;
+			}
+
+			try {
+				$import_file_paths = $this->runner->get_import_files_paths( $selected_index );
+
+				if ( is_wp_error( $import_file_paths ) ) {
+					conjurewp_release_import_lock();
+					return $import_file_paths;
+				}
+
+				$import_result = $this->runner->execute_import( $import_file_paths, $import_options, $selected_index );
+			} finally {
+				conjurewp_release_import_lock();
+			}
 
 			return new WP_REST_Response(
 				array(
@@ -306,6 +336,7 @@ class Conjure_REST_API {
 					),
 					'options' => $import_options,
 					'result'  => $import_result,
+					'note'    => __( 'For large demos, prefer the wizard importer or async=1; synchronous REST imports are not time-chunked.', 'ConjureWP' ),
 				),
 				200
 			);

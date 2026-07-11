@@ -193,6 +193,31 @@ class Conjure_File_Upload_Handler {
 			);
 		}
 
+		// Reject double extensions such as evil.php.xml.
+		$name_without_ext = substr( $file['name'], 0, - ( strlen( $file_extension ) + 1 ) );
+		if ( false !== strpos( $name_without_ext, '.' ) ) {
+			$inner_ext = strtolower( pathinfo( $name_without_ext, PATHINFO_EXTENSION ) );
+			if ( in_array( $inner_ext, array( 'php', 'phtml', 'phar', 'php5', 'php7', 'cgi', 'pl' ), true ) ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Invalid file name.', 'ConjureWP' ) ) );
+			}
+		}
+
+		$checked = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'] );
+		if ( empty( $checked['ext'] ) || ! in_array( strtolower( $checked['ext'] ), $allowed_types[ $file_type ], true ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'File content does not match the declared type.', 'ConjureWP' ) ) );
+		}
+
+		if ( 'zip' === $file_extension ) {
+			$handle = fopen( $file['tmp_name'], 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+			$magic  = $handle ? fread( $handle, 4 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fread
+			if ( $handle ) {
+				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+			}
+			if ( 'PK' . "\x03\x04" !== $magic && 'PK' . "\x05\x06" !== $magic ) {
+				wp_send_json_error( array( 'message' => esc_html__( 'Invalid ZIP archive.', 'ConjureWP' ) ) );
+			}
+		}
+
 		// Check for upload errors.
 		if ( $file['error'] !== UPLOAD_ERR_OK ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'File upload error.', 'ConjureWP' ) ) );
@@ -224,9 +249,11 @@ class Conjure_File_Upload_Handler {
 			wp_send_json_error( array( 'message' => esc_html__( 'Failed to save uploaded file.', 'ConjureWP' ) ) );
 		}
 
-		// Store file info in transient.
-		$uploaded_files = get_transient( 'conjure_uploaded_files' );
-		if ( ! $uploaded_files ) {
+		// Store file info in transient (per-user).
+		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
+			? conjurewp_get_uploaded_files()
+			: get_transient( 'conjure_uploaded_files' );
+		if ( ! is_array( $uploaded_files ) ) {
 			$uploaded_files = array();
 		}
 
@@ -237,7 +264,11 @@ class Conjure_File_Upload_Handler {
 			'time' => time(),
 		);
 
-		set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+		if ( function_exists( 'conjurewp_set_uploaded_files' ) ) {
+			conjurewp_set_uploaded_files( $uploaded_files );
+		} else {
+			set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+		}
 
 		$this->logger->info(
 			__( 'File uploaded successfully', 'ConjureWP' ),
@@ -344,8 +375,10 @@ class Conjure_File_Upload_Handler {
 		$file_name = basename( get_attached_file( $attachment_id ) );
 
 		// Store file info in transient.
-		$uploaded_files = get_transient( 'conjure_uploaded_files' );
-		if ( ! $uploaded_files ) {
+		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
+			? conjurewp_get_uploaded_files()
+			: get_transient( 'conjure_uploaded_files' );
+		if ( ! is_array( $uploaded_files ) ) {
 			$uploaded_files = array();
 		}
 
@@ -356,7 +389,11 @@ class Conjure_File_Upload_Handler {
 			'time' => time(),
 		);
 
-		set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+		if ( function_exists( 'conjurewp_set_uploaded_files' ) ) {
+			conjurewp_set_uploaded_files( $uploaded_files );
+		} else {
+			set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+		}
 
 		$this->logger->info(
 			__( 'File copied from media library successfully', 'ConjureWP' ),
@@ -394,7 +431,9 @@ class Conjure_File_Upload_Handler {
 			wp_send_json_error( array( 'message' => esc_html__( 'No file type specified.', 'ConjureWP' ) ) );
 		}
 
-		$uploaded_files = get_transient( 'conjure_uploaded_files' );
+		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
+			? conjurewp_get_uploaded_files()
+			: get_transient( 'conjure_uploaded_files' );
 
 		if ( ! empty( $uploaded_files[ $file_type ] ) ) {
 			$file_path = $uploaded_files[ $file_type ]['path'];
@@ -404,7 +443,11 @@ class Conjure_File_Upload_Handler {
 			}
 
 			unset( $uploaded_files[ $file_type ] );
-			set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+			if ( function_exists( 'conjurewp_set_uploaded_files' ) ) {
+				conjurewp_set_uploaded_files( $uploaded_files );
+			} else {
+				set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
+			}
 
 			$this->logger->info( __( 'Uploaded file deleted', 'ConjureWP' ), array( 'type' => $file_type ) );
 		}
@@ -416,7 +459,9 @@ class Conjure_File_Upload_Handler {
 	 * Cleanup all uploaded files.
 	 */
 	public function cleanup_uploaded_files() {
-		$uploaded_files = get_transient( 'conjure_uploaded_files' );
+		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
+			? conjurewp_get_uploaded_files()
+			: get_transient( 'conjure_uploaded_files' );
 
 		if ( ! empty( $uploaded_files ) && is_array( $uploaded_files ) ) {
 			foreach ( $uploaded_files as $file_data ) {
@@ -425,7 +470,11 @@ class Conjure_File_Upload_Handler {
 				}
 			}
 
-			delete_transient( 'conjure_uploaded_files' );
+			if ( function_exists( 'conjurewp_delete_uploaded_files_transient' ) ) {
+				conjurewp_delete_uploaded_files_transient();
+			} else {
+				delete_transient( 'conjure_uploaded_files' );
+			}
 
 			$this->logger->info( __( 'All uploaded files cleaned up', 'ConjureWP' ) );
 		}
@@ -462,7 +511,7 @@ class Conjure_File_Upload_Handler {
 	 * @return string
 	 */
 	public function get_manual_upload_html() {
-		$uploaded_files = get_transient( 'conjure_uploaded_files' );
+		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' ) ? conjurewp_get_uploaded_files() : get_transient( 'conjure_uploaded_files' );
 
 		$upload_options = $this->get_manual_upload_sections( is_array( $uploaded_files ) ? $uploaded_files : array() );
 

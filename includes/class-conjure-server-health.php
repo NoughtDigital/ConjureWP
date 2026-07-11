@@ -118,8 +118,13 @@ class Conjure_Server_Health {
 	public function get_memory_limit_value() {
 		$memory_limit = ini_get( 'memory_limit' );
 
-		if ( ! $memory_limit ) {
+		if ( ! $memory_limit && '0' !== $memory_limit ) {
 			return 0;
+		}
+
+		// Unlimited memory.
+		if ( '-1' === (string) $memory_limit ) {
+			return PHP_INT_MAX;
 		}
 
 		// Convert to MB if needed.
@@ -147,6 +152,11 @@ class Conjure_Server_Health {
 	 */
 	public function get_max_execution_value() {
 		$max_execution = ini_get( 'max_execution_time' );
+
+		// 0 means unlimited on most hosts.
+		if ( '0' === (string) $max_execution || 0 === (int) $max_execution ) {
+			return PHP_INT_MAX;
+		}
 
 		if ( ! $max_execution ) {
 			return 0;

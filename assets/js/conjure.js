@@ -28,72 +28,6 @@ var Conjure = (function ($) {
 		},
 	};
 
-	// #region agent log
-	function logWizardFooterLayout( state ) {
-		var content = document.querySelector( ".conjure__content--content" );
-		if ( ! content ) {
-			return;
-		}
-
-		var trigger = document.getElementById( "conjure__drawer-trigger" );
-		var form = content.querySelector( "form" );
-		var footer = content.querySelector( ".conjure__content__footer" );
-		var drawer = content.querySelector( ".conjure__drawer--import-content, .conjure__drawer--upload" );
-		var skip = content.querySelector( "#skip, #close" );
-		var nextBtn = content.querySelector( ".conjure__button--next" );
-		var rect = function ( el ) {
-			if ( ! el ) {
-				return null;
-			}
-			var r = el.getBoundingClientRect();
-			return {
-				top: Math.round( r.top ),
-				bottom: Math.round( r.bottom ),
-				left: Math.round( r.left ),
-				right: Math.round( r.right ),
-				height: Math.round( r.height ),
-			};
-		};
-		var cs = function ( el, prop ) {
-			return el ? window.getComputedStyle( el ).getPropertyValue( prop ) : null;
-		};
-
-		fetch( "http://127.0.0.1:7376/ingest/170c274a-071f-4a10-90bd-d6fcbdfadd10", {
-			method: "POST",
-			headers: {
-				"Content-Type": "application/json",
-				"X-Debug-Session-Id": "a24e98",
-			},
-			body: JSON.stringify( {
-				sessionId: "a24e98",
-				runId: "post-fix",
-				hypothesisId: "layout",
-				location: "conjure.js:logWizardFooterLayout",
-				message: "Wizard footer layout snapshot",
-				data: {
-					state: state,
-					drawerOpen: document.body.classList.contains( "conjure__drawer--open" ),
-					content: rect( content ),
-					trigger: rect( trigger ),
-					form: rect( form ),
-					footer: rect( footer ),
-					drawer: rect( drawer ),
-					skip: rect( skip ),
-					next: rect( nextBtn ),
-					triggerFooterGap: trigger && footer ? Math.round( footer.getBoundingClientRect().top - trigger.getBoundingClientRect().bottom ) : null,
-					drawerFooterOverlap: drawer && nextBtn ? Math.round( drawer.getBoundingClientRect().bottom - nextBtn.getBoundingClientRect().top ) : null,
-					formPaddingBottom: cs( form, "padding-bottom" ),
-					skipPosition: cs( skip, "position" ),
-					skipBottom: cs( skip, "bottom" ),
-					skipOffsetParent: skip && skip.offsetParent ? skip.offsetParent.className : null,
-					formOffsetParent: form && form.offsetParent ? form.offsetParent.className : null,
-				},
-				timestamp: Date.now(),
-			} ),
-		} ).catch( function () {} );
-	}
-	// #endregion
-
 	function window_loaded() {
 		var body = $( ".conjure__body" ),
 			body_loading = $( ".conjure__body--loading" ),
@@ -106,11 +40,6 @@ var Conjure = (function ($) {
 		setTimeout(
 			function () {
 				body.addClass( "loaded" );
-				// #region agent log
-				setTimeout( function () {
-					logWizardFooterLayout( "loaded" );
-				}, 400 );
-				// #endregion
 			},
 			100
 		);
@@ -119,11 +48,6 @@ var Conjure = (function ($) {
 			"click",
 			function () {
 				body.toggleClass( drawer_opened );
-				// #region agent log
-				setTimeout( function () {
-					logWizardFooterLayout( "drawer-toggle" );
-				}, 700 );
-				// #endregion
 			}
 		);
 
@@ -770,6 +694,7 @@ var Conjure = (function ($) {
 		var current_content_import_items = 1;
 		var total_content_import_items = 0;
 		var progress_bar_interval;
+		var import_has_failures = false;
 
 		function ajax_callback(response) {
 			var currentSpan = $current_node.find( "label" );
@@ -794,6 +719,7 @@ var Conjure = (function ($) {
 					// we have an ajax url action to perform.
 					if (response.hash === current_item_hash) {
 						currentSpan.addClass( "status--failed" );
+						import_has_failures = true;
 						find_next();
 					} else {
 						current_item_hash = response.hash;
@@ -815,10 +741,12 @@ var Conjure = (function ($) {
 					find_next();
 				} else {
 					// Error processing this plugin.
+					import_has_failures = true;
 					find_next();
 				}
 			} else {
 				currentSpan.addClass( "status--error" );
+				import_has_failures = true;
 				find_next();
 			}
 		}
@@ -1004,8 +932,22 @@ var Conjure = (function ($) {
 							action: "conjure_import_finished",
 							wpnonce: conjure_params.wpnonce,
 							selected_index: selectedIndex,
+							has_failures: import_has_failures ? 1 : 0,
 						}
-					);
+					).fail( function () {
+						import_has_failures = true;
+					} );
+
+					if ( import_has_failures ) {
+						$( ".conjure__drawer--import-content" ).removeClass( "installing" );
+						$( ".conjure__drawer--import-content" )
+							.find( "input" )
+							.prop( "disabled", false );
+						window.alert(
+							"Some import steps failed. The content step was not marked complete. Review the log and try again."
+						);
+						return;
+					}
 
 					setTimeout(
 						function () {

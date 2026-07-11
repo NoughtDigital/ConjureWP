@@ -70,6 +70,32 @@ class Conjure_Downloader {
 			return $rate_limit_result;
 		}
 
+		$validated = conjurewp_validate_remote_url( $url );
+		if ( is_wp_error( $validated ) ) {
+			Conjure_Logger::get_instance()->error(
+				$validated->get_error_message(),
+				array(
+					'url'      => $url,
+					'filename' => $filename,
+				)
+			);
+			return $validated;
+		}
+
+		// Disk space preflight when Content-Length is unavailable we still check free space later.
+		if ( function_exists( 'disk_free_space' ) ) {
+			$free = @disk_free_space( $this->download_directory_path ? $this->download_directory_path : sys_get_temp_dir() ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+			$min  = (int) apply_filters( 'conjurewp_min_free_disk_bytes', 50 * 1024 * 1024 );
+			if ( false !== $free && $free < $min ) {
+				$error = new \WP_Error(
+					'insufficient_disk_space',
+					__( 'Not enough free disk space to download demo files.', 'ConjureWP' )
+				);
+				Conjure_Logger::get_instance()->error( $error->get_error_message() );
+				return $error;
+			}
+		}
+
 		// Sanitize filename to prevent directory traversal.
 		$filename = sanitize_file_name( $filename );
 
@@ -269,17 +295,29 @@ class Conjure_Downloader {
 			}
 
 			// Stream the file directly to disk to avoid loading it into memory.
-			$response = wp_remote_get(
+			$response = conjurewp_safe_remote_get(
 				$url,
 				array(
-					'timeout'  => apply_filters( 'conjurewp_download_timeout', 300 ),
-					'stream'   => true,
-					'filename' => $destination_path,
+					'timeout'             => apply_filters( 'conjurewp_download_timeout', 300 ),
+					'stream'              => true,
+					'filename'            => $destination_path,
+					'redirection'         => 3,
+					'limit_response_size' => conjurewp_get_max_remote_download_bytes(),
 				)
 			);
 
 			// Check if successful.
 			if ( ! is_wp_error( $response ) && 200 === wp_remote_retrieve_response_code( $response ) ) {
+				$max_bytes = conjurewp_get_max_remote_download_bytes();
+				if ( file_exists( $destination_path ) && filesize( $destination_path ) > $max_bytes ) {
+					wp_delete_file( $destination_path );
+					$last_error = new \WP_Error(
+						'download_too_large',
+						__( 'Remote file exceeds the maximum allowed download size.', 'ConjureWP' )
+					);
+					continue;
+				}
+
 				if ( $attempt > 1 ) {
 					Conjure_Logger::get_instance()->info(
 						sprintf(
@@ -354,12 +392,21 @@ class Conjure_Downloader {
 	 * @return string Client IP address.
 	 */
 	private function get_client_ip() {
+		// Prefer authenticated user for rate limiting when available.
+		$user_id = get_current_user_id();
+		if ( $user_id ) {
+			return 'user_' . $user_id;
+		}
+
 		$ip = '';
 
-		if ( ! empty( $_SERVER['HTTP_CLIENT_IP'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CLIENT_IP'] ) );
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
+		// Only trust proxy headers when explicitly configured.
+		$trust_proxies = (bool) apply_filters( 'conjurewp_trust_proxy_headers', false );
+
+		if ( $trust_proxies && ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+			$forwarded = sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) );
+			$parts     = array_map( 'trim', explode( ',', $forwarded ) );
+			$ip        = isset( $parts[0] ) ? $parts[0] : '';
 		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
 		}

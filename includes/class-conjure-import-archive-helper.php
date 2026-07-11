@@ -41,6 +41,40 @@ class Conjure_Import_Archive_Helper {
 			);
 		}
 
+		// Reject symlink / zip-slip entries outside extract root.
+		$max_files = (int) apply_filters( 'conjurewp_zip_max_files', 5000 );
+		$count     = 0;
+		$iterator  = new RecursiveIteratorIterator(
+			new RecursiveDirectoryIterator( $extract_to, FilesystemIterator::SKIP_DOTS )
+		);
+
+		foreach ( $iterator as $file ) {
+			++$count;
+			if ( $count > $max_files ) {
+				self::remove_directory( $extract_to );
+				return new WP_Error(
+					'conjure_zip_too_many_files',
+					__( 'The zip archive contains too many files.', 'ConjureWP' )
+				);
+			}
+
+			if ( $file->isLink() ) {
+				self::remove_directory( $extract_to );
+				return new WP_Error(
+					'conjure_zip_symlink',
+					__( 'The zip archive contains symbolic links and was rejected.', 'ConjureWP' )
+				);
+			}
+
+			if ( function_exists( 'conjurewp_path_is_inside' ) && ! conjurewp_path_is_inside( $file->getPathname(), $extract_to ) ) {
+				self::remove_directory( $extract_to );
+				return new WP_Error(
+					'conjure_zip_path_traversal',
+					__( 'The zip archive contained an unsafe path and was rejected.', 'ConjureWP' )
+				);
+			}
+		}
+
 		return $extract_to;
 	}
 
@@ -56,13 +90,14 @@ class Conjure_Import_Archive_Helper {
 			return array();
 		}
 
-		$files    = array();
-		$iterator = new RecursiveIteratorIterator(
+		$files     = array();
+		$max_files = (int) apply_filters( 'conjurewp_collect_files_max', 5000 );
+		$iterator  = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS )
 		);
 
 		foreach ( $iterator as $file ) {
-			if ( ! $file->isFile() ) {
+			if ( ! $file->isFile() || $file->isLink() ) {
 				continue;
 			}
 
@@ -80,6 +115,10 @@ class Conjure_Import_Archive_Helper {
 			}
 
 			$files[] = $real_path;
+
+			if ( count( $files ) >= $max_files ) {
+				break;
+			}
 		}
 
 		return array_values( array_unique( $files ) );

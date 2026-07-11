@@ -21,6 +21,20 @@ class Importer extends WXRImporter {
 	private $start_time;
 
 	/**
+	 * Number of WXR <item> nodes already processed across AJAX chunks.
+	 *
+	 * @var int
+	 */
+	private $items_processed = 0;
+
+	/**
+	 * Remaining <item> nodes to skip at the start of this request.
+	 *
+	 * @var int
+	 */
+	private $items_to_skip = 0;
+
+	/**
 	 * Importer constructor.
 	 * Look at the parent constructor for the options parameters.
 	 *
@@ -49,10 +63,10 @@ class Importer extends WXRImporter {
 	 * @return XMLReader|boolean Reader instance on success, false otherwise.
 	 */
 	protected function get_reader( $file ) {
-		// Avoid loading external entities for security
+		// Avoid loading external entities for security (no-op on PHP 8+).
 		$old_value = null;
-		if ( function_exists( 'libxml_disable_entity_loader' ) ) {
-			// $old_value = libxml_disable_entity_loader( true );
+		if ( function_exists( 'libxml_disable_entity_loader' ) && PHP_VERSION_ID < 80000 ) {
+			$old_value = libxml_disable_entity_loader( true ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
 		}
 
 		if ( ! class_exists( 'XMLReader' ) ) {
@@ -62,10 +76,10 @@ class Importer extends WXRImporter {
 		}
 
 		$reader = new XMLReader();
-		$status = $reader->open( $file );
+		$status = $reader->open( $file, null, LIBXML_NONET );
 
-		if ( ! is_null( $old_value ) ) {
-			// libxml_disable_entity_loader( $old_value );
+		if ( ! is_null( $old_value ) && function_exists( 'libxml_disable_entity_loader' ) && PHP_VERSION_ID < 80000 ) {
+			libxml_disable_entity_loader( $old_value ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
 		}
 
 		if ( ! $status ) {
@@ -307,6 +321,13 @@ class Importer extends WXRImporter {
 						break;
 					}
 
+					// Skip items already handled in previous AJAX chunks (avoid re-expand).
+					if ( $this->items_to_skip > 0 ) {
+						--$this->items_to_skip;
+						$reader->next();
+						break;
+					}
+
 					$node   = $reader->expand();
 					$parsed = $this->parse_post_node( $node );
 
@@ -319,6 +340,7 @@ class Importer extends WXRImporter {
 					}
 
 					$this->process_post( $parsed['data'], $parsed['meta'], $parsed['comments'], $parsed['terms'] );
+					++$this->items_processed;
 
 					// Handled everything in this node, move on to the next
 					$reader->next();
@@ -542,6 +564,7 @@ class Importer extends WXRImporter {
 				'user_slug_override' => $this->user_slug_override,
 				'url_remap'          => $this->url_remap,
 				'featured_images'    => $this->featured_images,
+				'items_processed'    => $this->items_processed,
 			)
 		);
 
@@ -554,7 +577,7 @@ class Importer extends WXRImporter {
 	 * @param array $data Data to be saved to the transient.
 	 */
 	public function save_current_import_data_transient( $data ) {
-		set_transient( 'pt_importer_data', $data, MINUTE_IN_SECONDS );
+		set_transient( 'pt_importer_data', $data, HOUR_IN_SECONDS );
 	}
 
 	/**
@@ -571,6 +594,18 @@ class Importer extends WXRImporter {
 			$this->user_slug_override = empty( $data['user_slug_override'] ) ? array() : $data['user_slug_override'];
 			$this->url_remap          = empty( $data['url_remap'] ) ? array() : $data['url_remap'];
 			$this->featured_images    = empty( $data['featured_images'] ) ? array() : $data['featured_images'];
+
+			// Skip expensive DB prefills on subsequent AJAX chunks when exists maps are warm.
+			if ( ! empty( $this->exists['post'] ) || ! empty( $this->mapping['post'] ) ) {
+				$this->options['prefill_existing_posts']    = false;
+				$this->options['prefill_existing_comments'] = false;
+				$this->options['prefill_existing_terms']    = false;
+			}
+
+			if ( isset( $data['items_processed'] ) ) {
+				$this->items_processed = (int) $data['items_processed'];
+				$this->items_to_skip   = $this->items_processed;
+			}
 
 			do_action( 'pt-importer/restore_import_data_transient' );
 

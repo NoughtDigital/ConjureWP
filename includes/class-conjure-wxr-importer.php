@@ -125,17 +125,17 @@ class WXRImporter extends \WP_Importer {
 	 * @return XMLReader|WP_Error Reader instance on success, error otherwise.
 	 */
 	protected function get_reader( $file ) {
-		// Avoid loading external entities for security
+		// Avoid loading external entities for security (no-op on PHP 8+ where the function is removed).
 		$old_value = null;
-		if ( function_exists( 'libxml_disable_entity_loader' ) ) {
-			// $old_value = libxml_disable_entity_loader( true );
+		if ( function_exists( 'libxml_disable_entity_loader' ) && PHP_VERSION_ID < 80000 ) {
+			$old_value = libxml_disable_entity_loader( true ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
 		}
 
 		$reader = new XMLReader();
-		$status = $reader->open( $file );
+		$status = $reader->open( $file, null, LIBXML_NONET );
 
-		if ( ! is_null( $old_value ) ) {
-			// libxml_disable_entity_loader( $old_value );
+		if ( ! is_null( $old_value ) && function_exists( 'libxml_disable_entity_loader' ) && PHP_VERSION_ID < 80000 ) {
+			libxml_disable_entity_loader( $old_value ); // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
 		}
 
 		if ( ! $status ) {
@@ -1325,7 +1325,7 @@ class WXRImporter extends \WP_Importer {
 			if ( $key ) {
 				// export gets meta straight from the DB so could have a serialized string
 				if ( ! $value ) {
-					$value = maybe_unserialize( $meta_item['value'] );
+					$value = function_exists( 'conjurewp_maybe_unserialize_safe' ) ? conjurewp_maybe_unserialize_safe( $meta_item['value'] ) : maybe_unserialize( $meta_item['value'] );
 				}
 
 				add_post_meta( $post_id, $key, $value );
@@ -1529,7 +1529,7 @@ class WXRImporter extends \WP_Importer {
 
 			// Process the meta items
 			foreach ( $meta as $meta_item ) {
-				$value = maybe_unserialize( $meta_item['value'] );
+				$value = function_exists( 'conjurewp_maybe_unserialize_safe' ) ? conjurewp_maybe_unserialize_safe( $meta_item['value'] ) : maybe_unserialize( $meta_item['value'] );
 				add_comment_meta( $comment_id, wp_slash( $meta_item['key'] ), wp_slash( $value ) );
 			}
 
@@ -2021,7 +2021,7 @@ class WXRImporter extends \WP_Importer {
 			if ( $key ) {
 				// Export gets meta straight from the DB so could have a serialized string.
 				if ( ! $value ) {
-					$value = maybe_unserialize( $meta_item['value'] );
+					$value = function_exists( 'conjurewp_maybe_unserialize_safe' ) ? conjurewp_maybe_unserialize_safe( $meta_item['value'] ) : maybe_unserialize( $meta_item['value'] );
 				}
 
 				$result = add_term_meta( $term_id, $key, $value );
@@ -2065,6 +2065,11 @@ class WXRImporter extends \WP_Importer {
 	 * @return array|WP_Error Local file location details on success, WP_Error otherwise
 	 */
 	protected function fetch_remote_file( $url, $post ) {
+		$validated = conjurewp_validate_remote_url( $url );
+		if ( is_wp_error( $validated ) ) {
+			return $validated;
+		}
+
 		// extract the file name and extension from the url
 		$file_name = basename( $url );
 
@@ -2075,11 +2080,13 @@ class WXRImporter extends \WP_Importer {
 		}
 
 		// fetch the remote url and write it to the placeholder file
-		$response = wp_remote_get(
+		$response = conjurewp_safe_remote_get(
 			$url,
 			array(
-				'stream' => true,
-				'filename' => $upload['file'],
+				'stream'              => true,
+				'filename'            => $upload['file'],
+				'redirection'         => 3,
+				'limit_response_size' => (int) $this->max_attachment_size(),
 			)
 		);
 

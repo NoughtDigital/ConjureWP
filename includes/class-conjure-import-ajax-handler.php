@@ -40,12 +40,49 @@ class Conjure_Import_Ajax_Handler {
 			);
 		}
 
+		if ( class_exists( 'Conjure_Freemius' ) && ! Conjure_Freemius::can_auto_install_plugins() ) {
+			wp_send_json_error(
+				array(
+					'message' => esc_html__( 'Automatic plugin installation requires a valid ConjureWP licence.', 'ConjureWP' ),
+				)
+			);
+		}
+
 		$slug = isset( $_POST['slug'] ) ? sanitize_key( $_POST['slug'] ) : '';
 
 		if ( empty( $slug ) ) {
 			wp_send_json_error(
 				array(
 					'message' => esc_html__( 'Plugin slug not provided.', 'ConjureWP' ),
+				)
+			);
+		}
+
+		$selected_demo_index = get_transient( 'conjure_selected_demo_index' );
+		$allowed_plugins = ! empty( $this->conjure->wizard_controller )
+			? $this->conjure->wizard_controller->get_plugins( $selected_demo_index )
+			: array();
+		$allowed_slugs       = array();
+
+		foreach ( array( 'all', 'install', 'update', 'activate' ) as $bucket ) {
+			if ( empty( $allowed_plugins[ $bucket ] ) || ! is_array( $allowed_plugins[ $bucket ] ) ) {
+				continue;
+			}
+			foreach ( $allowed_plugins[ $bucket ] as $plugin_data ) {
+				if ( is_array( $plugin_data ) && ! empty( $plugin_data['slug'] ) ) {
+					$allowed_slugs[] = sanitize_key( $plugin_data['slug'] );
+				} elseif ( is_string( $plugin_data ) ) {
+					$allowed_slugs[] = sanitize_key( $plugin_data );
+				}
+			}
+		}
+
+		$allowed_slugs = array_values( array_unique( array_filter( $allowed_slugs ) ) );
+
+		if ( empty( $allowed_slugs ) || ! in_array( $slug, $allowed_slugs, true ) ) {
+			wp_send_json_error(
+				array(
+					'message' => esc_html__( 'That plugin is not part of the selected demo.', 'ConjureWP' ),
 				)
 			);
 		}
@@ -71,7 +108,7 @@ class Conjure_Import_Ajax_Handler {
 
 		// Check if all plugins are installed.
 		$selected_demo_index = get_transient( 'conjure_selected_demo_index' );
-		$plugins             = $this->get_plugins( $selected_demo_index );
+		$plugins             = $this->conjure->wizard_controller->get_plugins( $selected_demo_index );
 
 		// Check if there's any remaining work to do (install or activate).
 		$has_work_remaining = ! empty( $plugins['install'] ) || ! empty( $plugins['activate'] );
@@ -113,6 +150,47 @@ class Conjure_Import_Ajax_Handler {
 		try {
 			static $content = null;
 
+			if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
+				wp_send_json_error(
+					array(
+						'error'   => 1,
+						'message' => esc_html__( 'Security check failed.', 'ConjureWP' ),
+					)
+				);
+			}
+
+			if ( ! current_user_can( 'manage_options' ) ) {
+				wp_send_json_error(
+					array(
+						'error'   => 1,
+						'message' => esc_html__( 'You do not have permission to import content.', 'ConjureWP' ),
+					)
+				);
+			}
+
+			$lock = conjurewp_acquire_import_lock();
+			if ( is_wp_error( $lock ) ) {
+				wp_send_json_error(
+					array(
+						'error'   => 1,
+						'message' => $lock->get_error_message(),
+					)
+				);
+			}
+
+			$force_health = ! empty( $_POST['force_health'] );
+			if ( ! $force_health && ! empty( $this->conjure->server_health ) && $this->conjure->server_health instanceof Conjure_Server_Health ) {
+				if ( $this->conjure->server_health->is_enabled() && ! $this->conjure->server_health->meets_requirements() ) {
+					wp_send_json_error(
+						array(
+							'error'   => 1,
+							'message' => esc_html__( 'Server resources are below the recommended levels for importing. Raise PHP memory/time limits, or retry with force_health=1.', 'ConjureWP' ),
+							'code'    => 'server_health',
+						)
+					);
+				}
+			}
+
 			// Validate POST data exists.
 			if ( ! isset( $_POST['selected_index'] ) ) {
 				$this->conjure->logger->error( __( 'Content import AJAX missing selected_index', 'ConjureWP' ) );
@@ -145,7 +223,7 @@ class Conjure_Import_Ajax_Handler {
 				}
 			}
 
-			if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce' ) || empty( $content_key ) || ! isset( $content[ $content_key ] ) ) {
+			if ( empty( $content_key ) || ! isset( $content[ $content_key ] ) ) {
 				$this->conjure->logger->error(
 					__( 'The content importer AJAX call failed to start, because of incorrect data', 'ConjureWP' ),
 					array(
@@ -372,8 +450,28 @@ class Conjure_Import_Ajax_Handler {
 				);
 			}
 
+			if ( ! current_user_can( 'manage_options' ) ) {
+				ob_end_clean();
+				wp_send_json_error(
+					array(
+						'error'   => 1,
+						'message' => esc_html__( 'You do not have permission to import content.', 'ConjureWP' ),
+					)
+				);
+			}
+
 			$selected_import = intval( $_POST['selected_index'] );
 			$import_files    = $this->conjure->get_import_files_paths( $selected_import );
+
+			if ( is_wp_error( $import_files ) ) {
+				ob_end_clean();
+				wp_send_json_error(
+					array(
+						'error'   => 1,
+						'message' => conjurewp_safe_import_message( $import_files, __( 'Failed to prepare import files.', 'ConjureWP' ) ),
+					)
+				);
+			}
 
 			// Check if we have valid content file.
 			if ( empty( $import_files['content'] ) || ! file_exists( $import_files['content'] ) ) {
@@ -633,6 +731,14 @@ class Conjure_Import_Ajax_Handler {
 		$content = array();
 
 		$import_files = $this->conjure->get_import_files_paths( $selected_import_index );
+
+		if ( is_wp_error( $import_files ) ) {
+			$this->conjure->logger->error(
+				'Failed to resolve import files',
+				array( 'error' => $import_files->get_error_message() )
+			);
+			return array();
+		}
 
 		if ( ! empty( $import_files['images'] ) ) {
 			$content['images'] = array(
@@ -909,7 +1015,7 @@ class Conjure_Import_Ajax_Handler {
 			return '<li class="conjure__drawer--import-content__list-item">No import options available.</li>';
 		}
 
-		$uploaded_files  = get_transient( 'conjure_uploaded_files' );
+		$uploaded_files  = function_exists( 'conjurewp_get_uploaded_files' ) ? conjurewp_get_uploaded_files() : get_transient( 'conjure_uploaded_files' );
 		$upload_handler  = $this->conjure->file_upload_handler;
 		$upload_options  = $upload_handler
 			? $upload_handler->get_manual_upload_sections( is_array( $uploaded_files ) ? $uploaded_files : array() )
@@ -977,11 +1083,22 @@ class Conjure_Import_Ajax_Handler {
 				wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to perform this action.', 'ConjureWP' ) ) );
 			}
 
+			$base_name = ! empty( $this->conjure->import_file_base_name ) ? $this->conjure->import_file_base_name : get_transient( 'conjure_import_file_base_name' );
 			delete_transient( 'conjure_import_file_base_name' );
-			$this->conjure->cleanup_uploaded_files();
+			if ( ! empty( $base_name ) && function_exists( 'conjurewp_cleanup_download_cache' ) ) {
+				conjurewp_cleanup_download_cache( $base_name );
+			}
 
-			// Mark content import step as completed.
-			$this->conjure->mark_step_completed( 'content' );
+			$this->conjure->cleanup_uploaded_files();
+			delete_transient( 'pt_importer_data' );
+			conjurewp_release_import_lock();
+
+			$has_failures = ! empty( $_POST['has_failures'] );
+
+			// Mark content import step as completed only when no substeps failed.
+			if ( ! $has_failures ) {
+				$this->conjure->mark_step_completed( 'content' );
+			}
 
 			// Clean any buffered output before sending JSON.
 			$buffered_output = ob_get_clean();

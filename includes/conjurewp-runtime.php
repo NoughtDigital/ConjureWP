@@ -475,6 +475,403 @@ if ( ! function_exists( 'conjurewp_rest_import_rate_limit' ) ) {
 	}
 }
 
+if ( ! function_exists( 'conjurewp_is_private_or_reserved_ip' ) ) {
+	/**
+	 * Whether an IP address is private, reserved, or otherwise unsafe for server-side fetches.
+	 *
+	 * @param string $ip IP address.
+	 * @return bool
+	 */
+	function conjurewp_is_private_or_reserved_ip( $ip ) {
+		if ( empty( $ip ) || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return true;
+		}
+
+		$flags = FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE;
+
+		return false === filter_var( $ip, FILTER_VALIDATE_IP, $flags );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
+	/**
+	 * Validate a remote URL before server-side download (SSRF hardening).
+	 *
+	 * @param string $url Remote URL.
+	 * @return true|WP_Error
+	 */
+	function conjurewp_validate_remote_url( $url ) {
+		$url = trim( (string) $url );
+
+		if ( '' === $url ) {
+			return new WP_Error(
+				'conjurewp_empty_url',
+				__( 'Missing URL for remote download.', 'ConjureWP' )
+			);
+		}
+
+		$parts = wp_parse_url( $url );
+
+		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
+			return new WP_Error(
+				'conjurewp_invalid_url',
+				__( 'Invalid remote URL.', 'ConjureWP' )
+			);
+		}
+
+		$scheme          = strtolower( $parts['scheme'] );
+		$allowed_schemes = apply_filters( 'conjurewp_allowed_remote_schemes', array( 'https' ) );
+
+		if ( ! in_array( $scheme, $allowed_schemes, true ) ) {
+			return new WP_Error(
+				'conjurewp_unsafe_scheme',
+				__( 'Only HTTPS remote URLs are allowed.', 'ConjureWP' )
+			);
+		}
+
+		if ( function_exists( 'wp_http_validate_url' ) && ! wp_http_validate_url( $url ) ) {
+			return new WP_Error(
+				'conjurewp_unsafe_url',
+				__( 'Remote URL failed safety validation.', 'ConjureWP' )
+			);
+		}
+
+		$host = strtolower( $parts['host'] );
+
+		if ( in_array( $host, array( 'localhost', 'metadata.google.internal' ), true ) ) {
+			return new WP_Error(
+				'conjurewp_blocked_host',
+				__( 'Remote URL host is not allowed.', 'ConjureWP' )
+			);
+		}
+
+		$resolved_ips = array();
+
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			$resolved_ips[] = $host;
+		} else {
+			$records = @dns_get_record( $host, DNS_A + DNS_AAAA ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+
+			if ( is_array( $records ) ) {
+				foreach ( $records as $record ) {
+					if ( ! empty( $record['ip'] ) ) {
+						$resolved_ips[] = $record['ip'];
+					}
+					if ( ! empty( $record['ipv6'] ) ) {
+						$resolved_ips[] = $record['ipv6'];
+					}
+				}
+			}
+
+			if ( empty( $resolved_ips ) ) {
+				$ipv4 = gethostbyname( $host );
+				if ( $ipv4 && $ipv4 !== $host ) {
+					$resolved_ips[] = $ipv4;
+				}
+			}
+		}
+
+		foreach ( array_unique( $resolved_ips ) as $ip ) {
+			if ( conjurewp_is_private_or_reserved_ip( $ip ) ) {
+				return new WP_Error(
+					'conjurewp_private_ip',
+					__( 'Remote URL resolves to a private or reserved address.', 'ConjureWP' )
+				);
+			}
+		}
+
+		/**
+		 * Filter whether a remote URL is allowed after built-in checks.
+		 *
+		 * @param true|WP_Error $allowed Validation result.
+		 * @param string        $url     URL being validated.
+		 */
+		return apply_filters( 'conjurewp_validate_remote_url', true, $url );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_get_max_remote_download_bytes' ) ) {
+	/**
+	 * Maximum bytes allowed for a remote demo download.
+	 *
+	 * @return int
+	 */
+	function conjurewp_get_max_remote_download_bytes() {
+		return (int) apply_filters( 'conjurewp_max_remote_download_bytes', 500 * 1024 * 1024 );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_safe_remote_get' ) ) {
+	/**
+	 * Perform a remote GET after SSRF validation.
+	 *
+	 * @param string $url  Remote URL.
+	 * @param array  $args Request arguments for wp_remote_get.
+	 * @return array|WP_Error
+	 */
+	function conjurewp_safe_remote_get( $url, $args = array() ) {
+		$validated = conjurewp_validate_remote_url( $url );
+
+		if ( is_wp_error( $validated ) ) {
+			return $validated;
+		}
+
+		$defaults = array(
+			'timeout'             => 30,
+			'redirection'         => 3,
+			'reject_unsafe_urls'  => true,
+			'limit_response_size' => conjurewp_get_max_remote_download_bytes(),
+		);
+
+		$args = wp_parse_args( $args, $defaults );
+
+		return wp_remote_get( $url, $args );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_import_lock_key' ) ) {
+	/**
+	 * Transient key for the global import mutex.
+	 *
+	 * @return string
+	 */
+	function conjurewp_import_lock_key() {
+		return 'conjurewp_import_lock';
+	}
+}
+
+if ( ! function_exists( 'conjurewp_acquire_import_lock' ) ) {
+	/**
+	 * Acquire a site-wide import lock.
+	 *
+	 * @param int $ttl Lock TTL in seconds.
+	 * @return true|WP_Error
+	 */
+	function conjurewp_acquire_import_lock( $ttl = HOUR_IN_SECONDS ) {
+		$key     = conjurewp_import_lock_key();
+		$ttl     = max( 60, (int) $ttl );
+		$current = get_transient( $key );
+		$user_id = get_current_user_id();
+
+		if ( false !== $current && is_array( $current ) ) {
+			$owner = isset( $current['user_id'] ) ? (int) $current['user_id'] : 0;
+
+			if ( $owner && $owner === (int) $user_id ) {
+				set_transient(
+					$key,
+					array(
+						'user_id'   => $user_id,
+						'started'   => isset( $current['started'] ) ? (int) $current['started'] : time(),
+						'refreshed' => time(),
+					),
+					$ttl
+				);
+				return true;
+			}
+
+			return new WP_Error(
+				'conjurewp_import_locked',
+				__( 'Another import is already in progress. Please wait for it to finish.', 'ConjureWP' ),
+				array( 'status' => 409 )
+			);
+		}
+
+		$locked = set_transient(
+			$key,
+			array(
+				'user_id'   => $user_id,
+				'started'   => time(),
+				'refreshed' => time(),
+			),
+			$ttl
+		);
+
+		if ( ! $locked ) {
+			return new WP_Error(
+				'conjurewp_import_lock_failed',
+				__( 'Unable to start import lock.', 'ConjureWP' ),
+				array( 'status' => 500 )
+			);
+		}
+
+		return true;
+	}
+}
+
+if ( ! function_exists( 'conjurewp_release_import_lock' ) ) {
+	/**
+	 * Release the site-wide import lock when owned by the current user (or force).
+	 *
+	 * @param bool $force Force release regardless of owner.
+	 * @return void
+	 */
+	function conjurewp_release_import_lock( $force = false ) {
+		$key     = conjurewp_import_lock_key();
+		$current = get_transient( $key );
+
+		if ( false === $current ) {
+			return;
+		}
+
+		if ( ! $force && is_array( $current ) ) {
+			$owner = isset( $current['user_id'] ) ? (int) $current['user_id'] : 0;
+			if ( $owner && $owner !== (int) get_current_user_id() ) {
+				return;
+			}
+		}
+
+		delete_transient( $key );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_uploaded_files_key' ) ) {
+	/**
+	 * Per-user transient key for staged upload paths.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return string
+	 */
+	function conjurewp_uploaded_files_key( $user_id = null ) {
+		$user_id = null === $user_id ? get_current_user_id() : absint( $user_id );
+		return 'conjure_uploaded_files_' . $user_id;
+	}
+}
+
+if ( ! function_exists( 'conjurewp_get_uploaded_files' ) ) {
+	/**
+	 * Get staged uploaded files for the current (or given) user.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return array
+	 */
+	function conjurewp_get_uploaded_files( $user_id = null ) {
+		$files = get_transient( conjurewp_uploaded_files_key( $user_id ) );
+
+		if ( is_array( $files ) ) {
+			return $files;
+		}
+
+		// Legacy global key fallback (pre per-user binding).
+		$legacy = get_transient( 'conjure_uploaded_files' );
+		return is_array( $legacy ) ? $legacy : array();
+	}
+}
+
+if ( ! function_exists( 'conjurewp_set_uploaded_files' ) ) {
+	/**
+	 * Persist staged uploaded files for the current user.
+	 *
+	 * @param array    $files   File map.
+	 * @param int|null $user_id Optional user ID.
+	 * @return void
+	 */
+	function conjurewp_set_uploaded_files( $files, $user_id = null ) {
+		set_transient( conjurewp_uploaded_files_key( $user_id ), $files, HOUR_IN_SECONDS );
+		delete_transient( 'conjure_uploaded_files' );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_delete_uploaded_files_transient' ) ) {
+	/**
+	 * Delete staged upload transient for the current user.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return void
+	 */
+	function conjurewp_delete_uploaded_files_transient( $user_id = null ) {
+		delete_transient( conjurewp_uploaded_files_key( $user_id ) );
+		delete_transient( 'conjure_uploaded_files' );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_path_is_inside' ) ) {
+	/**
+	 * Whether a path is inside an expected root directory.
+	 *
+	 * @param string $path Candidate path.
+	 * @param string $root Root directory.
+	 * @return bool
+	 */
+	function conjurewp_path_is_inside( $path, $root ) {
+		$real_path = realpath( $path );
+		$real_root = realpath( $root );
+
+		if ( false === $real_path || false === $real_root ) {
+			return false;
+		}
+
+		$real_path = wp_normalize_path( $real_path );
+		$real_root = trailingslashit( wp_normalize_path( $real_root ) );
+
+		return 0 === strpos( $real_path, $real_root ) || $real_path === rtrim( $real_root, '/' );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_maybe_unserialize_safe' ) ) {
+	/**
+	 * Unserialize imported meta without instantiating objects.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return mixed
+	 */
+	function conjurewp_maybe_unserialize_safe( $value ) {
+		if ( ! is_string( $value ) ) {
+			return $value;
+		}
+
+		if ( function_exists( 'is_serialized' ) && ! is_serialized( $value ) ) {
+			return $value;
+		}
+
+		// Detect object payloads without instantiating them.
+		if ( preg_match( '/^[aOs]:\d+:/', $value ) && preg_match( '/^O:\d+:"/', ltrim( $value ) ) ) {
+			return $value;
+		}
+
+		$unserialized = @unserialize( $value, array( 'allowed_classes' => false ) ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.serialize_unserialize,WordPress.PHP.NoSilencedErrors.Discouraged
+
+		if ( $unserialized instanceof \__PHP_Incomplete_Class ) {
+			return $value;
+		}
+
+		return false === $unserialized && 'b:0;' !== $value ? $value : $unserialized;
+	}
+}
+
+if ( ! function_exists( 'conjurewp_cleanup_download_cache' ) ) {
+	/**
+	 * Remove cached demo download files for a given base name.
+	 *
+	 * @param string $base_name Import file base name.
+	 * @return void
+	 */
+	function conjurewp_cleanup_download_cache( $base_name ) {
+		if ( empty( $base_name ) ) {
+			return;
+		}
+
+		$upload_dir = wp_upload_dir();
+		$dir        = trailingslashit( $upload_dir['basedir'] ) . 'ConjureWP/';
+
+		if ( ! is_dir( $dir ) ) {
+			return;
+		}
+
+		$pattern = $dir . '*' . $base_name . '*';
+		$files   = glob( $pattern );
+
+		if ( ! is_array( $files ) ) {
+			return;
+		}
+
+		foreach ( $files as $file ) {
+			if ( is_file( $file ) && conjurewp_path_is_inside( $file, $dir ) ) {
+				wp_delete_file( $file );
+			}
+		}
+	}
+}
+
 if ( ! function_exists( 'conjurewp_require_once' ) ) {
 	/**
 	 * Require a file once per request.

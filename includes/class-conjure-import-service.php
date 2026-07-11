@@ -42,7 +42,7 @@ class Conjure_Import_Service {
 			$this->conjure->import_file_base_name = gmdate( 'Y-m-d__H-i-s' );
 		}
 
-		set_transient( 'conjure_import_file_base_name', $this->conjure->import_file_base_name, MINUTE_IN_SECONDS );
+		set_transient( 'conjure_import_file_base_name', $this->conjure->import_file_base_name, HOUR_IN_SECONDS );
 	}
 
 	/**
@@ -55,7 +55,7 @@ class Conjure_Import_Service {
 		$selected_import_data = empty( $this->conjure->import_files[ $selected_import_index ] ) ? false : $this->conjure->import_files[ $selected_import_index ];
 
 		if ( empty( $selected_import_data ) ) {
-			$uploaded_files = get_transient( 'conjure_uploaded_files' );
+			$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' ) ? conjurewp_get_uploaded_files() : get_transient( 'conjure_uploaded_files' );
 
 			if ( ! empty( $uploaded_files ) && is_array( $uploaded_files ) ) {
 				$import_files = array_merge(
@@ -127,7 +127,7 @@ class Conjure_Import_Service {
 			}
 
 			if ( is_wp_error( $import_files['content'] ) ) {
-				$import_files['content'] = '';
+				return $import_files['content'];
 			}
 		}
 
@@ -140,7 +140,7 @@ class Conjure_Import_Service {
 			}
 
 			if ( is_wp_error( $import_files['widgets'] ) ) {
-				$import_files['widgets'] = '';
+				return $import_files['widgets'];
 			}
 		} elseif ( ! empty( $selected_import_data['local_import_widget_file'] ) && file_exists( $selected_import_data['local_import_widget_file'] ) ) {
 			$import_files['widgets'] = $selected_import_data['local_import_widget_file'];
@@ -155,7 +155,7 @@ class Conjure_Import_Service {
 			}
 
 			if ( is_wp_error( $import_files['options'] ) ) {
-				$import_files['options'] = '';
+				return $import_files['options'];
 			}
 		} elseif ( ! empty( $selected_import_data['local_import_customizer_file'] ) && file_exists( $selected_import_data['local_import_customizer_file'] ) ) {
 			$import_files['options'] = $selected_import_data['local_import_customizer_file'];
@@ -170,7 +170,7 @@ class Conjure_Import_Service {
 			}
 
 			if ( is_wp_error( $import_files['sliders'] ) ) {
-				$import_files['sliders'] = '';
+				return $import_files['sliders'];
 			}
 		} elseif ( ! empty( $selected_import_data['local_import_rev_slider_file'] ) && file_exists( $selected_import_data['local_import_rev_slider_file'] ) ) {
 			$import_files['sliders'] = $selected_import_data['local_import_rev_slider_file'];
@@ -188,7 +188,7 @@ class Conjure_Import_Service {
 				}
 
 				if ( is_wp_error( $file_path ) ) {
-					$file_path = '';
+					return $file_path;
 				}
 
 				$redux_items[] = array(

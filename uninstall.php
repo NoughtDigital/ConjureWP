@@ -27,71 +27,124 @@ global $wpdb;
 // DATABASE CLEANUP
 // ============================================================================
 
-// Delete all options that start with 'conjure_'.
-// This includes:
-// - conjure_{theme_slug}_completed
-// - conjure_{theme_slug}_child
-// - conjure_{theme_slug}_step_completion
-// - conjure_connector_sync_reports
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-		$wpdb->esc_like( 'conjure_' ) . '%'
-	)
+/*
+ * Only delete option patterns that belong to this plugin. A blanket
+ * `conjure_` prefix could remove options owned by another plugin.
+ *
+ * Prefix patterns cover connector options, while suffix patterns cover
+ * per-theme wizard state (conjure_{theme}_completed, _child, etc.).
+ */
+$conjurewp_option_patterns = array(
+	$wpdb->esc_like( 'conjurewp_' ) . '%',
+	$wpdb->esc_like( 'conjure_acf_' ) . '%',
+	$wpdb->esc_like( 'conjure_bricks_' ) . '%',
+	$wpdb->esc_like( 'conjure_cf7_' ) . '%',
+	$wpdb->esc_like( 'conjure_connector_' ) . '%',
+	$wpdb->esc_like( 'conjure_elementor_' ) . '%',
+	$wpdb->esc_like( 'conjure_gf_' ) . '%',
+	$wpdb->esc_like( 'conjure_gutenberg_' ) . '%',
+	$wpdb->esc_like( 'conjure_import_' ) . '%',
+	$wpdb->esc_like( 'conjure_jetpack_' ) . '%',
+	$wpdb->esc_like( 'conjure_latest_ver_' ) . '%',
+	$wpdb->esc_like( 'conjure_lscache_' ) . '%',
+	$wpdb->esc_like( 'conjure_rm_' ) . '%',
+	$wpdb->esc_like( 'conjure_selected_demo_index' ) . '%',
+	$wpdb->esc_like( 'conjure_uploaded_files' ) . '%',
+	$wpdb->esc_like( 'conjure_wf_' ) . '%',
+	$wpdb->esc_like( 'conjure_whippet_' ) . '%',
+	$wpdb->esc_like( 'conjure_woo_' ) . '%',
+	$wpdb->esc_like( 'conjure_wpforms_' ) . '%',
+	$wpdb->esc_like( 'conjure_wprocket_' ) . '%',
+	$wpdb->esc_like( 'conjure_yoast_' ) . '%',
+	$wpdb->esc_like( 'conjure_admin_notice' ),
+	$wpdb->esc_like( 'conjure_reset_success' ),
+	$wpdb->esc_like( 'conjure_available_widgets' ),
+	$wpdb->esc_like( 'conjure_acf_json_save_path' ),
+	// Per-theme wizard state, matched by suffix rather than a broad prefix.
+	$wpdb->esc_like( 'conjure_' ) . '%' . $wpdb->esc_like( '_completed' ),
+	$wpdb->esc_like( 'conjure_' ) . '%' . $wpdb->esc_like( '_child' ),
+	$wpdb->esc_like( 'conjure_' ) . '%' . $wpdb->esc_like( '_step_completion' ),
+	$wpdb->esc_like( 'conjure_' ) . '%' . $wpdb->esc_like( '_connector_settings' ),
+	$wpdb->esc_like( 'conjure_' ) . '%' . $wpdb->esc_like( '_step_order' ),
 );
 
-// Delete options that start with 'conjurewp_' (import reports, etc.).
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
-		$wpdb->esc_like( 'conjurewp_' ) . '%'
-	)
-);
+$conjurewp_forget_option_cache = static function ( $pattern ) use ( $wpdb ) {
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+	$names = $wpdb->get_col(
+		$wpdb->prepare(
+			"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$pattern
+		)
+	);
 
-// Delete all transients that start with 'conjure_'.
-// This includes:
-// - conjure_import_file_base_name
-// - conjure_uploaded_files
-// - conjure_selected_demo_index
-// - conjure_admin_notice
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like( '_transient_conjure_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_conjure_' ) . '%'
-	)
-);
+	foreach ( (array) $names as $name ) {
+		$transient_key = $name;
 
-// Delete all transients that start with 'conjurewp_'.
-// This includes:
-// - conjurewp_theme_plugins_config
-// - conjurewp_theme_plugin_validation
-// - conjurewp_downloads_{hash}
-// Also remove legacy mixed-case keys from older builds.
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like( '_transient_conjurewp_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_conjurewp_' ) . '%',
-		$wpdb->esc_like( '_transient_ConjureWP_' ) . '%',
-		$wpdb->esc_like( '_transient_timeout_ConjureWP_' ) . '%'
-	)
-);
+		if ( 0 === strpos( $name, '_transient_timeout_' ) ) {
+			$transient_key = substr( $name, strlen( '_transient_timeout_' ) );
+		} elseif ( 0 === strpos( $name, '_transient_' ) ) {
+			$transient_key = substr( $name, strlen( '_transient_' ) );
+		}
 
-// Delete transients that contain '_conjure_redirect' (theme-specific redirects).
-// Format: _transient_{theme}_conjure_redirect or _transient_timeout_{theme}_conjure_redirect
-// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
-$wpdb->query(
-	$wpdb->prepare(
-		"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
-		$wpdb->esc_like( '_transient_' ) . '%' . $wpdb->esc_like( '_conjure_redirect' ),
-		$wpdb->esc_like( '_transient_timeout_' ) . '%' . $wpdb->esc_like( '_conjure_redirect' )
-	)
-);
+		if ( $transient_key !== $name ) {
+			wp_cache_delete( $transient_key, 'transient' );
+		}
+
+		wp_cache_delete( $name, 'options' );
+	}
+};
+
+foreach ( $conjurewp_option_patterns as $conjurewp_pattern ) {
+	$conjurewp_forget_option_cache( $conjurewp_pattern );
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$conjurewp_pattern
+		)
+	);
+
+	foreach ( array( '_transient_', '_transient_timeout_' ) as $conjurewp_transient_prefix ) {
+		$conjurewp_forget_option_cache( $conjurewp_transient_prefix . $conjurewp_pattern );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+		$wpdb->query(
+			$wpdb->prepare(
+				"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+				$conjurewp_transient_prefix . $conjurewp_pattern
+			)
+		);
+	}
+}
+
+// Legacy mixed-case transients from older builds.
+foreach ( array( '_transient_ConjureWP_', '_transient_timeout_ConjureWP_' ) as $conjurewp_legacy_prefix ) {
+	$conjurewp_pattern = $wpdb->esc_like( $conjurewp_legacy_prefix ) . '%';
+	$conjurewp_forget_option_cache( $conjurewp_pattern );
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$conjurewp_pattern
+		)
+	);
+}
+
+// Theme-specific redirect transients: {theme}_conjure_redirect.
+foreach ( array( '_transient_', '_transient_timeout_' ) as $conjurewp_redirect_prefix ) {
+	$conjurewp_pattern = $wpdb->esc_like( $conjurewp_redirect_prefix ) . '%' . $wpdb->esc_like( '_conjure_redirect' );
+	$conjurewp_forget_option_cache( $conjurewp_pattern );
+
+	// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching -- Intentional bulk cleanup during uninstall.
+	$wpdb->query(
+		$wpdb->prepare(
+			"DELETE FROM {$wpdb->options} WHERE option_name LIKE %s",
+			$conjurewp_pattern
+		)
+	);
+}
 
 // Delete pt_importer_data transient (used by the importer).
 delete_transient( 'pt_importer_data' );
@@ -111,7 +164,7 @@ if ( ! $wp_filesystem ) {
 
 $conjurewp_upload_dir = wp_upload_dir();
 
-// Delete log directory: /wp-content/uploads/conjure-wp/
+// Delete log directory: /wp-content/uploads/conjure-wp/.
 $conjurewp_log_dir = trailingslashit( $conjurewp_upload_dir['basedir'] ) . 'conjure-wp';
 if ( $wp_filesystem->exists( $conjurewp_log_dir ) ) {
 	$wp_filesystem->rmdir( $conjurewp_log_dir, true );
@@ -149,10 +202,9 @@ if ( ! empty( $wpdb->termmeta ) ) {
 // CLEAR OBJECT CACHE
 // ============================================================================
 
-// Clear any cached data related to ConjureWP.
-if ( function_exists( 'wp_cache_flush' ) ) {
-	wp_cache_flush();
-}
+// Clear only the option caches touched by the deletion loops above.
+wp_cache_delete( 'alloptions', 'options' );
+wp_cache_delete( 'notoptions', 'options' );
 
 // ============================================================================
 // CLEANUP COMPLETE

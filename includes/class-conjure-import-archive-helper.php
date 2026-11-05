@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// ZipArchive::$numFiles is an external API property name.
+// phpcs:disable WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase
+
 /**
  * Archive utilities used by connector importers.
  */
@@ -28,6 +31,50 @@ class Conjure_Import_Archive_Helper {
 
 		$upload_dir = wp_upload_dir();
 		$extract_to = trailingslashit( $upload_dir['basedir'] ) . $dir_prefix . gmdate( 'Y-m-d-His' );
+		$max_files  = (int) apply_filters( 'conjurewp_zip_max_files', 5000 );
+		$max_bytes  = (int) apply_filters( 'conjurewp_zip_max_bytes', 1024 * 1024 * 1024 );
+
+		// Preflight the archive before extraction so a zip bomb cannot fill the disk.
+		if ( class_exists( '\ZipArchive' ) ) {
+			$zip = new \ZipArchive();
+
+			if ( true === $zip->open( $zip_path ) ) {
+				if ( $zip->numFiles > $max_files ) {
+					$zip->close();
+					return new WP_Error(
+						'conjure_zip_too_many_files',
+						__( 'The zip archive contains too many files.', 'conjurewp' )
+					);
+				}
+
+				$preflight_bytes = 0;
+
+				for ( $index = 0; $index < $zip->numFiles; $index++ ) {
+					$stat = $zip->statIndex( $index );
+					$name = is_array( $stat ) && isset( $stat['name'] ) ? str_replace( '\\', '/', $stat['name'] ) : '';
+
+					if ( '' === $name || 0 === strpos( $name, '/' ) || false !== strpos( $name, '../' ) || preg_match( '/^[A-Za-z]:/', $name ) ) {
+						$zip->close();
+						return new WP_Error(
+							'conjure_zip_path_traversal',
+							__( 'The zip archive contained an unsafe path and was rejected.', 'conjurewp' )
+						);
+					}
+
+					$preflight_bytes += isset( $stat['size'] ) ? (int) $stat['size'] : 0;
+
+					if ( $preflight_bytes > $max_bytes ) {
+						$zip->close();
+						return new WP_Error(
+							'conjure_zip_too_large',
+							__( 'The zip archive expands beyond the allowed size.', 'conjurewp' )
+						);
+					}
+				}
+
+				$zip->close();
+			}
+		}
 
 		wp_mkdir_p( $extract_to );
 
@@ -37,14 +84,14 @@ class Conjure_Import_Archive_Helper {
 			self::remove_directory( $extract_to );
 			return new WP_Error(
 				'conjure_zip_extract_failed',
-				__( 'Failed to extract the uploaded zip archive.', 'ConjureWP' )
+				__( 'Failed to extract the uploaded zip archive.', 'conjurewp' )
 			);
 		}
 
-		// Reject symlink / zip-slip entries outside extract root.
-		$max_files = (int) apply_filters( 'conjurewp_zip_max_files', 5000 );
-		$count     = 0;
-		$iterator  = new RecursiveIteratorIterator(
+		// Reject symlink / zip-slip entries outside extract root and cap expansion.
+		$count    = 0;
+		$bytes    = 0;
+		$iterator = new RecursiveIteratorIterator(
 			new RecursiveDirectoryIterator( $extract_to, FilesystemIterator::SKIP_DOTS )
 		);
 
@@ -54,15 +101,26 @@ class Conjure_Import_Archive_Helper {
 				self::remove_directory( $extract_to );
 				return new WP_Error(
 					'conjure_zip_too_many_files',
-					__( 'The zip archive contains too many files.', 'ConjureWP' )
+					__( 'The zip archive contains too many files.', 'conjurewp' )
 				);
+			}
+
+			if ( $file->isFile() ) {
+				$bytes += (int) $file->getSize();
+				if ( $bytes > $max_bytes ) {
+					self::remove_directory( $extract_to );
+					return new WP_Error(
+						'conjure_zip_too_large',
+						__( 'The zip archive expands beyond the allowed size.', 'conjurewp' )
+					);
+				}
 			}
 
 			if ( $file->isLink() ) {
 				self::remove_directory( $extract_to );
 				return new WP_Error(
 					'conjure_zip_symlink',
-					__( 'The zip archive contains symbolic links and was rejected.', 'ConjureWP' )
+					__( 'The zip archive contains symbolic links and was rejected.', 'conjurewp' )
 				);
 			}
 
@@ -70,7 +128,7 @@ class Conjure_Import_Archive_Helper {
 				self::remove_directory( $extract_to );
 				return new WP_Error(
 					'conjure_zip_path_traversal',
-					__( 'The zip archive contained an unsafe path and was rejected.', 'ConjureWP' )
+					__( 'The zip archive contained an unsafe path and was rejected.', 'conjurewp' )
 				);
 			}
 		}
@@ -131,12 +189,21 @@ class Conjure_Import_Archive_Helper {
 	 * @return array|WP_Error
 	 */
 	public static function read_json_file( $file_path ) {
+		$max_bytes = (int) apply_filters( 'conjurewp_json_max_bytes', 20 * 1024 * 1024 );
+
+		if ( $max_bytes > 0 && file_exists( $file_path ) && filesize( $file_path ) > $max_bytes ) {
+			return new WP_Error(
+				'conjure_json_too_large',
+				__( 'The JSON file is too large to import.', 'conjurewp' )
+			);
+		}
+
 		$raw = file_get_contents( $file_path );
 
 		if ( false === $raw ) {
 			return new WP_Error(
 				'conjure_json_read_failed',
-				__( 'Could not read the JSON file.', 'ConjureWP' )
+				__( 'Could not read the JSON file.', 'conjurewp' )
 			);
 		}
 
@@ -147,7 +214,7 @@ class Conjure_Import_Archive_Helper {
 		if ( ! is_array( $data ) ) {
 			return new WP_Error(
 				'conjure_json_invalid',
-				__( 'The file does not contain valid JSON.', 'ConjureWP' )
+				__( 'The file does not contain valid JSON.', 'conjurewp' )
 			);
 		}
 

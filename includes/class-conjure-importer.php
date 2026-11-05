@@ -1,6 +1,8 @@
 <?php
 /**
- * The main importer class, extending the slightly modified WP importer 2.0 class WXRImporter
+ * The main importer class, extending the slightly modified WP importer 2.0 class WXRImporter.
+ *
+ * @package ConjureWP
  */
 
 namespace ConjureWP\Importer;
@@ -10,6 +12,11 @@ use XMLReader;
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+// Upstream WXR importer code keeps its original documentation style.
+// phpcs:disable WordPress.Files.FileName, WordPress-Docs, Squiz.Commenting, WordPress.PHP.YodaConditions, WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase, WordPress.NamingConventions.ValidHookName.UseUnderscores
+
+
 
 class Importer extends WXRImporter {
 
@@ -70,7 +77,7 @@ class Importer extends WXRImporter {
 		}
 
 		if ( ! class_exists( 'XMLReader' ) ) {
-			$this->logger->critical( __( 'The XMLReader class is missing! Please install the XMLReader PHP extension on your server', 'ConjureWP' ) );
+			$this->logger->critical( __( 'The XMLReader class is missing! Please install the XMLReader PHP extension on your server', 'conjurewp' ) );
 
 			return false;
 		}
@@ -83,7 +90,7 @@ class Importer extends WXRImporter {
 		}
 
 		if ( ! $status ) {
-			$this->logger->error( __( 'Could not open the XML file for parsing!', 'ConjureWP' ) );
+			$this->logger->error( __( 'Could not open the XML file for parsing!', 'conjurewp' ) );
 
 			return false;
 		}
@@ -163,26 +170,26 @@ class Importer extends WXRImporter {
 
 					$data['posts'] = true;
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
 				case 'wp:category':
 					$data['categories'] = true;
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 				case 'wp:tag':
 					$data['tags'] = true;
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 				case 'wp:term':
 					$data['terms'] = true;
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 			}
@@ -224,7 +231,7 @@ class Importer extends WXRImporter {
 					continue;
 				}
 
-				$counter++;
+				++$counter;
 			}
 		}
 
@@ -263,7 +270,7 @@ class Importer extends WXRImporter {
 		$result = $this->import_start( $file );
 
 		if ( is_wp_error( $result ) ) {
-			$this->logger->error( __( 'Content import start error: ', 'ConjureWP' ) . $result->get_error_message() );
+			$this->logger->error( __( 'Content import start error: ', 'conjurewp' ) . $result->get_error_message() );
 
 			return false;
 		}
@@ -275,10 +282,10 @@ class Importer extends WXRImporter {
 			return false;
 		}
 
-		// Set the version to compatibility mode first
+		// Set the version to compatibility mode first.
 		$this->version = '1.0';
 
-		// Reset other variables
+		// Reset other variables.
 		$this->base_url = '';
 
 		// Start parsing!
@@ -290,28 +297,28 @@ class Importer extends WXRImporter {
 
 			switch ( $reader->name ) {
 				case 'wp:wxr_version':
-					// Upgrade to the correct version
+					// Upgrade to the correct version.
 					$this->version = $reader->readString();
 
 					if ( version_compare( $this->version, self::MAX_WXR_VERSION, '>' ) ) {
 						$this->logger->warning(
 							sprintf(
 							/* translators: 1: WXR file version, 2: Maximum supported importer version. */
-								__( 'This WXR file (version %1$s) is newer than the importer (version %2$s) and may not be supported. Please consider updating.', 'ConjureWP' ),
+								__( 'This WXR file (version %1$s) is newer than the importer (version %2$s) and may not be supported. Please consider updating.', 'conjurewp' ),
 								$this->version,
 								self::MAX_WXR_VERSION
 							)
 						);
 					}
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
 				case 'wp:base_site_url':
 					$this->base_url = $reader->readString();
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
@@ -334,7 +341,7 @@ class Importer extends WXRImporter {
 					if ( is_wp_error( $parsed ) ) {
 						$this->log_error( $parsed );
 
-						// Skip the rest of this post
+						// Skip the rest of this post.
 						$reader->next();
 						break;
 					}
@@ -342,7 +349,7 @@ class Importer extends WXRImporter {
 					$this->process_post( $parsed['data'], $parsed['meta'], $parsed['comments'], $parsed['terms'] );
 					++$this->items_processed;
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
@@ -358,7 +365,7 @@ class Importer extends WXRImporter {
 					if ( is_wp_error( $parsed ) ) {
 						$this->log_error( $parsed );
 
-						// Skip the rest of this post
+						// Skip the rest of this post.
 						$reader->next();
 						break;
 					}
@@ -369,7 +376,7 @@ class Importer extends WXRImporter {
 						$this->log_error( $status );
 					}
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
@@ -385,14 +392,14 @@ class Importer extends WXRImporter {
 					if ( is_wp_error( $parsed ) ) {
 						$this->log_error( $parsed );
 
-						// Skip the rest of this post
+						// Skip the rest of this post.
 						$reader->next();
 						break;
 					}
 
 					$status = $this->process_term( $parsed['data'], $parsed['meta'] );
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
@@ -408,14 +415,14 @@ class Importer extends WXRImporter {
 					if ( is_wp_error( $parsed ) ) {
 						$this->log_error( $parsed );
 
-						// Skip the rest of this post
+						// Skip the rest of this post.
 						$reader->next();
 						break;
 					}
 
 					$status = $this->process_term( $parsed['data'], $parsed['meta'] );
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
@@ -431,19 +438,19 @@ class Importer extends WXRImporter {
 					if ( is_wp_error( $parsed ) ) {
 						$this->log_error( $parsed );
 
-						// Skip the rest of this post
+						// Skip the rest of this post.
 						$reader->next();
 						break;
 					}
 
 					$status = $this->process_term( $parsed['data'], $parsed['meta'] );
 
-					// Handled everything in this node, move on to the next
+					// Handled everything in this node, move on to the next.
 					$reader->next();
 					break;
 
 				default:
-					// Skip this node, probably handled by something already
+					// Skip this node, probably handled by something already.
 					break;
 			}
 		}
@@ -533,7 +540,7 @@ class Importer extends WXRImporter {
 			);
 
 			// Add message to log file.
-			$this->logger->info( __( 'New AJAX call!', 'ConjureWP' ) );
+			$this->logger->info( __( 'New AJAX call!', 'conjurewp' ) );
 
 			// Set the current importer state, so it can be continued on the next AJAX call.
 			$this->set_current_importer_data();
@@ -586,7 +593,9 @@ class Importer extends WXRImporter {
 	 * @return boolean
 	 */
 	public function restore_import_data_transient() {
-		if ( $data = get_transient( 'pt_importer_data' ) ) {
+		$data = get_transient( 'pt_importer_data' );
+
+		if ( $data ) {
 			$this->options            = empty( $data['options'] ) ? array() : $data['options'];
 			$this->mapping            = empty( $data['mapping'] ) ? array() : $data['mapping'];
 			$this->requires_remapping = empty( $data['requires_remapping'] ) ? array() : $data['requires_remapping'];
@@ -643,7 +652,8 @@ class Importer extends WXRImporter {
 			if ( ! taxonomy_exists( $data['taxonomy'] ) ) {
 				$attribute_name = wc_sanitize_taxonomy_name( str_replace( 'pa_', '', $data['taxonomy'] ) );
 
-				// Create the taxonomy
+				// Create the taxonomy.
+				// phpcs:ignore WordPress.PHP.StrictInArray.MissingTrueStrict -- WooCommerce returns objects, not strings.
 				if ( ! in_array( $attribute_name, wc_get_attribute_taxonomies() ) ) {
 					$attribute = array(
 						'attribute_label'   => $attribute_name,

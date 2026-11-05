@@ -54,6 +54,8 @@ class Conjure_CLI {
 	 *     wp conjure list
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function list_demos( $args, $assoc_args ) {
 		$import_files = $this->runner->get_import_files();
@@ -98,6 +100,8 @@ class Conjure_CLI {
 	 *     wp conjure import --demo=demo-content
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function import( $args, $assoc_args ) {
 		if ( WP_CLI::get_config( 'user' ) && ! current_user_can( 'manage_options' ) ) {
@@ -185,6 +189,8 @@ class Conjure_CLI {
 	 * Validate theme plugin configuration.
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function validate_theme_plugins( $args, $assoc_args ) {
 		WP_CLI::line( '' );
@@ -254,6 +260,8 @@ class Conjure_CLI {
 	 * List theme bundled plugins.
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function list_theme_plugins( $args, $assoc_args ) {
 		$plugins = Conjure_Theme_Plugins::get_bundled_plugins();
@@ -282,6 +290,8 @@ class Conjure_CLI {
 	 * Test plugin download from external URL.
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function test_plugin_download( $args, $assoc_args ) {
 		$slug = WP_CLI\Utils\get_flag_value( $assoc_args, 'slug', null );
@@ -323,7 +333,14 @@ class Conjure_CLI {
 					WP_CLI::error( sprintf( 'Bundled file not found: %s', $plugin['source'] ) );
 				}
 			} elseif ( ! empty( $plugin['external'] ) ) {
-				$response = wp_remote_head( $plugin['source'] );
+				if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+					$validated = conjurewp_validate_remote_url( $plugin['source'] );
+					if ( is_wp_error( $validated ) ) {
+						WP_CLI::error( sprintf( 'URL rejected: %s', $validated->get_error_message() ) );
+					}
+				}
+
+				$response = conjurewp_safe_remote_head( $plugin['source'] );
 
 				if ( is_wp_error( $response ) ) {
 					WP_CLI::error( sprintf( 'Failed to reach URL: %s', $response->get_error_message() ) );
@@ -426,6 +443,8 @@ class Conjure_CLI {
 	 *     wp conjure purge-batch --batch=uuid
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function purge_batch( $args, $assoc_args ) {
 		$batch = WP_CLI\Utils\get_flag_value( $assoc_args, 'batch', '' );
@@ -455,6 +474,8 @@ class Conjure_CLI {
 	 *     wp conjure export-pack --path=/tmp/my-demo --name="Agency Home"
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function export_pack( $args, $assoc_args ) {
 		$path = WP_CLI\Utils\get_flag_value( $assoc_args, 'path', '' );
@@ -481,6 +502,8 @@ class Conjure_CLI {
 	 *     wp conjure scorecard
 	 *
 	 * @when after_wp_load
+	 * @param array $args       Positional arguments.
+	 * @param array $assoc_args Associative arguments.
 	 */
 	public function scorecard( $args, $assoc_args ) {
 		if ( ! class_exists( 'Conjure_Setup_Scorecard' ) ) {

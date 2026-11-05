@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'acf',
-	'name'        => __( 'ACF Connector', 'ConjureWP' ),
-	'description' => __( 'Adds an Advanced Custom Fields setup step to the wizard for field group configuration, options pages, JSON sync and content structure.', 'ConjureWP' ),
+	'name'        => __( 'ACF Connector', 'conjurewp' ),
+	'description' => __( 'Adds an Advanced Custom Fields setup step to the wizard for field group configuration, options pages, JSON sync and content structure.', 'conjurewp' ),
 	'step_key'    => 'acf',
-	'step_name'   => __( 'ACF', 'ConjureWP' ),
+	'step_name'   => __( 'ACF', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-acf.php',
 	'class_name'  => 'Conjure_Step_Connector_ACF',
 	'plugin'      => array(

@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'woocommerce',
-	'name'        => __( 'WooCommerce Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a WooCommerce setup step to the wizard when enabled in the admin page.', 'ConjureWP' ),
+	'name'        => __( 'WooCommerce Connector', 'conjurewp' ),
+	'description' => __( 'Adds a WooCommerce setup step to the wizard when enabled in the admin page.', 'conjurewp' ),
 	'step_key'    => 'woocommerce',
-	'step_name'   => __( 'WooCommerce', 'ConjureWP' ),
+	'step_name'   => __( 'WooCommerce', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-woocommerce.php',
 	'class_name'  => 'Conjure_Step_Connector_WooCommerce',
 	'plugin'      => array(

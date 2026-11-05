@@ -18,6 +18,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once __DIR__ . '/class-conjure-plugin-installer-skin.php';
+
 /**
  * Conjure_Plugin_Installer class.
  *
@@ -165,7 +167,7 @@ class Conjure_Plugin_Installer {
 		$status_map  = array();
 
 		foreach ( $slugs as $slug ) {
-			$plugin_file = $this->find_plugin_file_in_list( $slug, $all_plugins );
+			$plugin_file         = $this->find_plugin_file_in_list( $slug, $all_plugins );
 			$status_map[ $slug ] = array(
 				'file'      => $plugin_file,
 				'installed' => ! empty( $plugin_file ),
@@ -291,16 +293,29 @@ class Conjure_Plugin_Installer {
 			return $api;
 		}
 
-		// Use Plugin_Upgrader to install.
+		if ( empty( $api->download_link ) ) {
+			return new WP_Error( 'missing_download_link', __( 'The plugin repository did not provide a download URL.', 'conjurewp' ) );
+		}
+
+		$package = $this->download_package( $api->download_link, $slug );
+
+		if ( is_wp_error( $package ) ) {
+			$this->logger->error( "Failed to download plugin '{$slug}': " . $package->get_error_message() );
+			return $package;
+		}
+
+		// Use Plugin_Upgrader to install the locally downloaded package.
 		$upgrader = new Plugin_Upgrader( new Conjure_Plugin_Installer_Skin() );
-		$result   = $upgrader->install( $api->download_link );
+		$result   = $upgrader->install( $package );
+
+		wp_delete_file( $package );
 
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error( "Failed to install plugin '{$slug}': " . $result->get_error_message() );
 			return $result;
 		}
 
-		if ( $result === false ) {
+		if ( false === $result ) {
 			$error = new WP_Error( 'installation_failed', "Plugin installation failed for '{$slug}'" );
 			$this->logger->error( $error->get_error_message() );
 			return $error;
@@ -329,15 +344,30 @@ class Conjure_Plugin_Installer {
 			return $validated_source;
 		}
 
+		$package = $validated_source;
+
+		if ( filter_var( $validated_source, FILTER_VALIDATE_URL ) ) {
+			$package = $this->download_package( $validated_source, $slug );
+
+			if ( is_wp_error( $package ) ) {
+				$this->logger->error( "Failed to download plugin '{$slug}' from source: " . $package->get_error_message() );
+				return $package;
+			}
+		}
+
 		$upgrader = new Plugin_Upgrader( new Conjure_Plugin_Installer_Skin() );
-		$result   = $upgrader->install( $validated_source );
+		$result   = $upgrader->install( $package );
+
+		if ( filter_var( $validated_source, FILTER_VALIDATE_URL ) ) {
+			wp_delete_file( $package );
+		}
 
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error( "Failed to install plugin '{$slug}' from source: " . $result->get_error_message() );
 			return $result;
 		}
 
-		if ( $result === false ) {
+		if ( false === $result ) {
 			$error = new WP_Error( 'installation_failed', "Plugin installation from source failed for '{$slug}'" );
 			$this->logger->error( $error->get_error_message() );
 			return $error;
@@ -377,7 +407,7 @@ class Conjure_Plugin_Installer {
 			// Activate the plugin.
 			// Use output buffering to catch any errors or output during activation.
 			ob_start();
-			$result = activate_plugin( $plugin_file, '', false, true );
+			$result            = activate_plugin( $plugin_file, '', false, true );
 			$activation_output = ob_get_clean();
 
 			if ( ! empty( $activation_output ) ) {
@@ -406,7 +436,7 @@ class Conjure_Plugin_Installer {
 			);
 			return new WP_Error(
 				'activation_exception',
-				conjurewp_safe_error_message( $e, __( 'Plugin activation failed.', 'ConjureWP' ) )
+				conjurewp_safe_error_message( $e, __( 'Plugin activation failed.', 'conjurewp' ) )
 			);
 		} catch ( \Error $e ) {
 			$this->logger->error(
@@ -415,9 +445,86 @@ class Conjure_Plugin_Installer {
 			);
 			return new WP_Error(
 				'activation_fatal_error',
-				conjurewp_safe_error_message( $e, __( 'Plugin activation failed.', 'ConjureWP' ) )
+				conjurewp_safe_error_message( $e, __( 'Plugin activation failed.', 'conjurewp' ) )
 			);
 		}
+	}
+
+	/**
+	 * Download a plugin ZIP through the redirect-validating HTTP helper.
+	 *
+	 * Plugin_Upgrader follows redirects internally, so downloading to a local
+	 * file first closes the SSRF gap for repository and custom URLs.
+	 *
+	 * @param string $url  Plugin ZIP URL.
+	 * @param string $slug Plugin slug for logging/temp naming.
+	 * @return string|WP_Error Local package path or error.
+	 */
+	private function download_package( $url, $slug ) {
+		if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+			$validated = conjurewp_validate_remote_url( $url );
+			if ( is_wp_error( $validated ) ) {
+				return $validated;
+			}
+		}
+
+		if ( ! function_exists( 'wp_tempnam' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+
+		$temp_file = wp_tempnam( 'conjure-' . sanitize_key( $slug ) . '.zip' );
+
+		if ( empty( $temp_file ) ) {
+			return new WP_Error( 'package_temp_failed', __( 'Could not create a temporary file for the plugin download.', 'conjurewp' ) );
+		}
+
+		// Plugin_Upgrader identifies packages by extension.
+		if ( 'zip' !== strtolower( pathinfo( $temp_file, PATHINFO_EXTENSION ) ) ) {
+			$zip_temp = $temp_file . '.zip';
+
+			if ( ! rename( $temp_file, $zip_temp ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
+				wp_delete_file( $temp_file );
+				return new WP_Error( 'package_temp_failed', __( 'Could not prepare a temporary plugin package.', 'conjurewp' ) );
+			}
+
+			$temp_file = $zip_temp;
+		}
+
+		$response = conjurewp_safe_remote_get(
+			$url,
+			array(
+				'timeout'             => 300,
+				'stream'              => true,
+				'filename'            => $temp_file,
+				'limit_response_size' => (int) apply_filters( 'conjurewp_plugin_download_max_bytes', 100 * 1024 * 1024 ),
+			)
+		);
+
+		if ( is_wp_error( $response ) ) {
+			wp_delete_file( $temp_file );
+			return $response;
+		}
+
+		$code = (int) wp_remote_retrieve_response_code( $response );
+
+		if ( 200 !== $code ) {
+			wp_delete_file( $temp_file );
+			return new WP_Error(
+				'package_download_failed',
+				sprintf(
+					/* translators: %d: HTTP status code. */
+					__( 'Plugin download returned HTTP %d.', 'conjurewp' ),
+					$code
+				)
+			);
+		}
+
+		if ( ! file_exists( $temp_file ) || filesize( $temp_file ) < 1 ) {
+			wp_delete_file( $temp_file );
+			return new WP_Error( 'package_download_empty', __( 'The downloaded plugin package was empty.', 'conjurewp' ) );
+		}
+
+		return $temp_file;
 	}
 
 	/**
@@ -435,15 +542,22 @@ class Conjure_Plugin_Installer {
 			if ( ! $url || 'https' !== wp_parse_url( $url, PHP_URL_SCHEME ) ) {
 				return new WP_Error(
 					'invalid_plugin_source',
-					__( 'Plugin download URLs must use HTTPS.', 'ConjureWP' )
+					__( 'Plugin download URLs must use HTTPS.', 'conjurewp' )
 				);
 			}
 
 			if ( ! filter_var( $url, FILTER_VALIDATE_URL ) ) {
 				return new WP_Error(
 					'invalid_plugin_source',
-					__( 'Plugin download URL is not valid.', 'ConjureWP' )
+					__( 'Plugin download URL is not valid.', 'conjurewp' )
 				);
+			}
+
+			if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+				$validated = conjurewp_validate_remote_url( $url );
+				if ( is_wp_error( $validated ) ) {
+					return $validated;
+				}
 			}
 
 			return $url;
@@ -452,7 +566,7 @@ class Conjure_Plugin_Installer {
 		if ( ! file_exists( $source ) ) {
 			return new WP_Error(
 				'source_not_found',
-				__( 'Plugin source file was not found.', 'ConjureWP' )
+				__( 'Plugin source file was not found.', 'conjurewp' )
 			);
 		}
 
@@ -487,21 +601,21 @@ class Conjure_Plugin_Installer {
 	 */
 	public function batch_install( $slugs ) {
 		$results = array();
-		$total = count( $slugs );
+		$total   = count( $slugs );
 		$current = 0;
 
 		foreach ( $slugs as $slug ) {
-			$current++;
+			++$current;
 
 			// Get plugin name.
-			$plugin = $this->get_plugin( $slug );
+			$plugin      = $this->get_plugin( $slug );
 			$plugin_name = $plugin ? $plugin['name'] : $slug;
 
 			// Log progress.
 			$this->logger->info(
 				sprintf(
 					/* translators: 1: current number, 2: total number, 3: plugin name */
-					__( 'Installing plugin %1$d of %2$d: %3$s', 'ConjureWP' ),
+					__( 'Installing plugin %1$d of %2$d: %3$s', 'conjurewp' ),
 					$current,
 					$total,
 					$plugin_name
@@ -514,9 +628,9 @@ class Conjure_Plugin_Installer {
 			$result = $this->install_and_activate( $slug );
 
 			$results[ $slug ] = array(
-				'success' => ! is_wp_error( $result ),
-				'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Successfully installed and activated', 'ConjureWP' ),
-				'name'    => $plugin_name,
+				'success'  => ! is_wp_error( $result ),
+				'message'  => is_wp_error( $result ) ? $result->get_error_message() : __( 'Successfully installed and activated', 'conjurewp' ),
+				'name'     => $plugin_name,
 				'progress' => round( ( $current / $total ) * 100, 0 ),
 			);
 		}
@@ -566,49 +680,5 @@ class Conjure_Plugin_Installer {
 		}
 
 		return $statuses;
-	}
-}
-
-/**
- * Custom upgrader skin to suppress output during plugin installation.
- */
-if ( ! class_exists( 'Conjure_Plugin_Installer_Skin', false ) ) {
-	if ( ! class_exists( 'WP_Upgrader_Skin' ) ) {
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-	}
-
-	class Conjure_Plugin_Installer_Skin extends WP_Upgrader_Skin {
-
-		/**
-		 * Suppress header output.
-		 */
-		public function header() {
-			// Silent installation.
-		}
-
-		/**
-		 * Suppress footer output.
-		 */
-		public function footer() {
-			// Silent installation.
-		}
-
-		/**
-		 * Suppress feedback messages.
-		 *
-		 * @param string $string Message to display.
-		 */
-		public function feedback( $string, ...$args ) {
-			// Silent installation.
-		}
-
-		/**
-		 * Suppress error output.
-		 *
-		 * @param string|WP_Error $errors Errors to display.
-		 */
-		public function error( $errors ) {
-			// Errors are handled by the installer class.
-		}
 	}
 }

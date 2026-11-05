@@ -50,9 +50,9 @@ class Conjure_File_Upload_Handler {
 	 * @param Conjure_Wizard_UI $wizard_ui Wizard UI instance.
 	 */
 	public function __construct( $conjure, $wizard_ui ) {
-		$this->conjure    = $conjure;
-		$this->logger     = $conjure->logger;
-		$this->wizard_ui  = $wizard_ui;
+		$this->conjure   = $conjure;
+		$this->logger    = $conjure->logger;
+		$this->wizard_ui = $wizard_ui;
 	}
 
 	/**
@@ -62,6 +62,11 @@ class Conjure_File_Upload_Handler {
 	 */
 	public function get_upload_dir() {
 		$upload_dir = wp_upload_dir();
+
+		if ( ! empty( $upload_dir['error'] ) ) {
+			return false;
+		}
+
 		$conjure_dir = trailingslashit( $upload_dir['basedir'] ) . 'conjure-uploads/';
 
 		if ( ! file_exists( $conjure_dir ) ) {
@@ -70,59 +75,61 @@ class Conjure_File_Upload_Handler {
 			if ( ! $mkdir_result || ! file_exists( $conjure_dir ) ) {
 				$error_message = sprintf(
 					/* translators: %s: Upload directory path. */
-					__( 'Failed to create upload directory: %s', 'ConjureWP' ),
+					__( 'Failed to create upload directory: %s', 'conjurewp' ),
 					$conjure_dir
 				);
 
 				$this->logger->error( $error_message );
-
-				if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-					$this->logger->error( $error_message );
-				}
-
 				return false;
 			}
+		}
 
-			// Add .htaccess for security (Apache 2.4+ syntax).
-			$htaccess_content = "# Deny access to all files in this directory\n";
-			$htaccess_content .= "<IfModule mod_authz_core.c>\n";
-			$htaccess_content .= "    Require all denied\n";
-			$htaccess_content .= "</IfModule>\n";
-			$htaccess_content .= "<IfModule !mod_authz_core.c>\n";
-			$htaccess_content .= "    Order deny,allow\n";
-			$htaccess_content .= "    Deny from all\n";
-			$htaccess_content .= "</IfModule>\n";
-			$htaccess_file = $conjure_dir . '.htaccess';
-			global $wp_filesystem;
-			if ( ! function_exists( 'WP_Filesystem' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			WP_Filesystem();
+		// Always ensure protection files exist, including after upgrades.
+		$htaccess_content  = "# Deny access to all files in this directory\n";
+		$htaccess_content .= "<IfModule mod_authz_core.c>\n";
+		$htaccess_content .= "    Require all denied\n";
+		$htaccess_content .= "</IfModule>\n";
+		$htaccess_content .= "<IfModule !mod_authz_core.c>\n";
+		$htaccess_content .= "    Order deny,allow\n";
+		$htaccess_content .= "    Deny from all\n";
+		$htaccess_content .= "</IfModule>\n";
+		$htaccess_file     = $conjure_dir . '.htaccess';
 
-			$htaccess_result = $wp_filesystem->put_contents( $htaccess_file, $htaccess_content, FS_CHMOD_FILE );
+		global $wp_filesystem;
+		if ( ! function_exists( 'WP_Filesystem' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		WP_Filesystem();
 
-			if ( false === $htaccess_result ) {
-				$error_message = sprintf(
-					/* translators: %s: Upload directory path. */
-					__( 'Failed to create .htaccess file in upload directory: %s', 'ConjureWP' ),
-					$conjure_dir
-				);
+		if ( $wp_filesystem instanceof WP_Filesystem_Base ) {
+			if ( ! file_exists( $htaccess_file ) ) {
+				$htaccess_result = $wp_filesystem->put_contents( $htaccess_file, $htaccess_content, FS_CHMOD_FILE );
 
-				$this->logger->error( $error_message );
+				if ( false === $htaccess_result ) {
+					$error_message = sprintf(
+						/* translators: %s: Upload directory path. */
+						__( 'Failed to create .htaccess file in upload directory: %s', 'conjurewp' ),
+						$conjure_dir
+					);
+
+					$this->logger->error( $error_message );
+				}
 			}
 
 			// Add index.php to prevent directory listing.
-			$index_file   = $conjure_dir . 'index.php';
-			$index_result = $wp_filesystem->put_contents( $index_file, '<?php // Silence is golden.', FS_CHMOD_FILE );
+			$index_file = $conjure_dir . 'index.php';
+			if ( ! file_exists( $index_file ) ) {
+				$index_result = $wp_filesystem->put_contents( $index_file, '<?php // Silence is golden.', FS_CHMOD_FILE );
 
-			if ( false === $index_result ) {
-				$error_message = sprintf(
-					/* translators: %s: Upload directory path. */
-					__( 'Failed to create index.php file in upload directory: %s', 'ConjureWP' ),
-					$conjure_dir
-				);
+				if ( false === $index_result ) {
+					$error_message = sprintf(
+						/* translators: %s: Upload directory path. */
+						__( 'Failed to create index.php file in upload directory: %s', 'conjurewp' ),
+						$conjure_dir
+					);
 
-				$this->logger->error( $error_message );
+					$this->logger->error( $error_message );
+				}
 			}
 		}
 
@@ -134,21 +141,21 @@ class Conjure_File_Upload_Handler {
 	 */
 	public function ajax_upload_file() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'conjurewp' ) ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to upload files.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to upload files.', 'conjurewp' ) ) );
 		}
 
 		if ( empty( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'No file uploaded.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'No file uploaded.', 'conjurewp' ) ) );
 		}
 		if ( ! isset( $_FILES['file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['file']['tmp_name'] ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file upload.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file upload.', 'conjurewp' ) ) );
 		}
 
-		$file = array(
+		$file      = array(
 			'name'     => isset( $_FILES['file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ) : '',
 			'type'     => isset( $_FILES['file']['type'] ) ? sanitize_text_field( wp_unslash( $_FILES['file']['type'] ) ) : '',
 			'tmp_name' => $_FILES['file']['tmp_name'],
@@ -159,13 +166,13 @@ class Conjure_File_Upload_Handler {
 
 		// Validate file type.
 		$allowed_types = array(
-			'content'   => array( 'xml' ),
-			'widgets'   => array( 'json', 'wie' ),
-			'options'   => array( 'dat', 'json' ),
-			'redux'     => array( 'json' ),
-			'sliders'   => array( 'zip' ),
-			'images'    => array( 'zip' ),
-			'menus'     => array( 'json' ),
+			'content'    => array( 'xml' ),
+			'widgets'    => array( 'json', 'wie' ),
+			'options'    => array( 'dat', 'json' ),
+			'redux'      => array( 'json' ),
+			'sliders'    => array( 'zip' ),
+			'images'     => array( 'zip' ),
+			'menus'      => array( 'json' ),
 			'acf_json'   => array( 'json', 'zip' ),
 			'gf_forms'   => array( 'json', 'xml', 'zip' ),
 			'gf_entries' => array( 'json', 'csv', 'zip' ),
@@ -176,7 +183,7 @@ class Conjure_File_Upload_Handler {
 		}
 
 		if ( ! isset( $allowed_types[ $file_type ] ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file type specified.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file type specified.', 'conjurewp' ) ) );
 		}
 
 		$file_extension = strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) );
@@ -185,8 +192,8 @@ class Conjure_File_Upload_Handler {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
-					 /* translators: %s: Comma-separated list of allowed file extensions. */
-						esc_html__( 'Invalid file extension. Allowed: %s', 'ConjureWP' ),
+					/* translators: %s: Comma-separated list of allowed file extensions. */
+						esc_html__( 'Invalid file extension. Allowed: %s', 'conjurewp' ),
 						implode( ', ', $allowed_types[ $file_type ] )
 					),
 				)
@@ -198,13 +205,13 @@ class Conjure_File_Upload_Handler {
 		if ( false !== strpos( $name_without_ext, '.' ) ) {
 			$inner_ext = strtolower( pathinfo( $name_without_ext, PATHINFO_EXTENSION ) );
 			if ( in_array( $inner_ext, array( 'php', 'phtml', 'phar', 'php5', 'php7', 'cgi', 'pl' ), true ) ) {
-				wp_send_json_error( array( 'message' => esc_html__( 'Invalid file name.', 'ConjureWP' ) ) );
+				wp_send_json_error( array( 'message' => esc_html__( 'Invalid file name.', 'conjurewp' ) ) );
 			}
 		}
 
-		$checked = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'] );
+		$checked = wp_check_filetype_and_ext( $file['tmp_name'], $file['name'], $this->get_import_mime_map() );
 		if ( empty( $checked['ext'] ) || ! in_array( strtolower( $checked['ext'] ), $allowed_types[ $file_type ], true ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'File content does not match the declared type.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'File content does not match the declared type.', 'conjurewp' ) ) );
 		}
 
 		if ( 'zip' === $file_extension ) {
@@ -214,29 +221,29 @@ class Conjure_File_Upload_Handler {
 				fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 			}
 			if ( 'PK' . "\x03\x04" !== $magic && 'PK' . "\x05\x06" !== $magic ) {
-				wp_send_json_error( array( 'message' => esc_html__( 'Invalid ZIP archive.', 'ConjureWP' ) ) );
+				wp_send_json_error( array( 'message' => esc_html__( 'Invalid ZIP archive.', 'conjurewp' ) ) );
 			}
 		}
 
 		// Check for upload errors.
-		if ( $file['error'] !== UPLOAD_ERR_OK ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'File upload error.', 'ConjureWP' ) ) );
+		if ( UPLOAD_ERR_OK !== $file['error'] ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'File upload error.', 'conjurewp' ) ) );
 		}
 
 		// Validate file size (max 50MB).
 		$max_size = 50 * 1024 * 1024;
 		if ( $file['size'] > $max_size ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'File is too large. Maximum size is 50MB.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'File is too large. Maximum size is 50MB.', 'conjurewp' ) ) );
 		}
 
 		// Move file to upload directory.
 		$upload_dir = $this->get_upload_dir();
 
 		if ( false === $upload_dir ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Failed to create upload directory. Please check file permissions.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Failed to create upload directory. Please check file permissions.', 'conjurewp' ) ) );
 		}
 
-		$filename = $file_type . '-' . time() . '.' . $file_extension;
+		$filename    = $file_type . '-' . ( function_exists( 'wp_generate_uuid4' ) ? wp_generate_uuid4() : uniqid( '', true ) ) . '.' . $file_extension;
 		$destination = $upload_dir . $filename;
 
 		global $wp_filesystem;
@@ -245,8 +252,8 @@ class Conjure_File_Upload_Handler {
 		}
 		WP_Filesystem();
 
-		if ( ! $wp_filesystem || ! $wp_filesystem->move( $file['tmp_name'], $destination, true ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Failed to save uploaded file.', 'ConjureWP' ) ) );
+		if ( ! $wp_filesystem instanceof WP_Filesystem_Base || ! $wp_filesystem->move( $file['tmp_name'], $destination, true ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'Failed to save uploaded file.', 'conjurewp' ) ) );
 		}
 
 		// Store file info in transient (per-user).
@@ -271,7 +278,7 @@ class Conjure_File_Upload_Handler {
 		}
 
 		$this->logger->info(
-			__( 'File uploaded successfully', 'ConjureWP' ),
+			__( 'File uploaded successfully', 'conjurewp' ),
 			array(
 				'type' => $file_type,
 				'name' => $file['name'],
@@ -281,9 +288,9 @@ class Conjure_File_Upload_Handler {
 
 		wp_send_json_success(
 			array(
-				'message' => esc_html__( 'File uploaded successfully.', 'ConjureWP' ),
+				'message'  => esc_html__( 'File uploaded successfully.', 'conjurewp' ),
 				'filename' => $file['name'],
-				'size' => size_format( $file['size'] ),
+				'size'     => size_format( $file['size'] ),
 			)
 		);
 	}
@@ -293,19 +300,19 @@ class Conjure_File_Upload_Handler {
 	 */
 	public function ajax_upload_from_media() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'conjurewp' ) ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to upload files.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to upload files.', 'conjurewp' ) ) );
 		}
 
 		if ( empty( $_POST['attachment_id'] ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'No file selected.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'No file selected.', 'conjurewp' ) ) );
 		}
 
 		$attachment_id = intval( $_POST['attachment_id'] );
-		$file_type = isset( $_POST['file_type'] ) ? sanitize_key( $_POST['file_type'] ) : '';
+		$file_type     = isset( $_POST['file_type'] ) ? sanitize_key( $_POST['file_type'] ) : '';
 
 		// Validate file type.
 		$allowed_types = array( 'content', 'widgets', 'options', 'redux', 'sliders', 'images', 'menus', 'acf_json', 'gf_forms', 'gf_entries' );
@@ -315,26 +322,31 @@ class Conjure_File_Upload_Handler {
 		}
 
 		if ( ! in_array( $file_type, $allowed_types, true ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file type specified.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file type specified.', 'conjurewp' ) ) );
 		}
 
 		// Get attachment file path.
 		$file_path = get_attached_file( $attachment_id );
 
 		if ( ! $file_path || ! file_exists( $file_path ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'File not found in media library.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'File not found in media library.', 'conjurewp' ) ) );
+		}
+
+		$uploads = wp_upload_dir();
+		if ( function_exists( 'conjurewp_path_is_inside' ) && ! conjurewp_path_is_inside( $file_path, $uploads['basedir'] ) ) {
+			wp_send_json_error( array( 'message' => esc_html__( 'File is outside the media library.', 'conjurewp' ) ) );
 		}
 
 		// Validate file extension.
-		$file_extension = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
+		$file_extension     = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
 		$allowed_extensions = array(
-			'content' => array( 'xml' ),
-			'widgets' => array( 'json', 'wie' ),
-			'options' => array( 'dat', 'json' ),
-			'redux' => array( 'json' ),
-			'sliders' => array( 'zip' ),
-			'images' => array( 'zip' ),
-			'menus'    => array( 'json' ),
+			'content'    => array( 'xml' ),
+			'widgets'    => array( 'json', 'wie' ),
+			'options'    => array( 'dat', 'json' ),
+			'redux'      => array( 'json' ),
+			'sliders'    => array( 'zip' ),
+			'images'     => array( 'zip' ),
+			'menus'      => array( 'json' ),
 			'acf_json'   => array( 'json', 'zip' ),
 			'gf_forms'   => array( 'json', 'xml', 'zip' ),
 			'gf_entries' => array( 'json', 'csv', 'zip' ),
@@ -348,8 +360,8 @@ class Conjure_File_Upload_Handler {
 			wp_send_json_error(
 				array(
 					'message' => sprintf(
-					 /* translators: %s: Comma-separated list of allowed file extensions. */
-						esc_html__( 'Invalid file extension. Allowed: %s', 'ConjureWP' ),
+					/* translators: %s: Comma-separated list of allowed file extensions. */
+						esc_html__( 'Invalid file extension. Allowed: %s', 'conjurewp' ),
 						implode( ', ', $allowed_extensions[ $file_type ] )
 					),
 				)
@@ -360,14 +372,14 @@ class Conjure_File_Upload_Handler {
 		$upload_dir = $this->get_upload_dir();
 
 		if ( false === $upload_dir ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Failed to create upload directory. Please check file permissions.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Failed to create upload directory. Please check file permissions.', 'conjurewp' ) ) );
 		}
 
-		$filename = $file_type . '-' . time() . '.' . $file_extension;
+		$filename    = $file_type . '-' . ( function_exists( 'wp_generate_uuid4' ) ? wp_generate_uuid4() : uniqid( '', true ) ) . '.' . $file_extension;
 		$destination = $upload_dir . $filename;
 
 		if ( ! copy( $file_path, $destination ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Failed to copy file.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Failed to copy file.', 'conjurewp' ) ) );
 		}
 
 		// Get file info.
@@ -396,7 +408,7 @@ class Conjure_File_Upload_Handler {
 		}
 
 		$this->logger->info(
-			__( 'File copied from media library successfully', 'ConjureWP' ),
+			__( 'File copied from media library successfully', 'conjurewp' ),
 			array(
 				'type' => $file_type,
 				'name' => $file_name,
@@ -406,9 +418,9 @@ class Conjure_File_Upload_Handler {
 
 		wp_send_json_success(
 			array(
-				'message' => esc_html__( 'File uploaded successfully.', 'ConjureWP' ),
+				'message'  => esc_html__( 'File uploaded successfully.', 'conjurewp' ),
 				'filename' => $file_name,
-				'size' => size_format( $file_size ),
+				'size'     => size_format( $file_size ),
 			)
 		);
 	}
@@ -418,17 +430,17 @@ class Conjure_File_Upload_Handler {
 	 */
 	public function ajax_delete_uploaded_file() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'conjurewp' ) ) );
 		}
 
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to delete files.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to delete files.', 'conjurewp' ) ) );
 		}
 
 		$file_type = isset( $_POST['file_type'] ) ? sanitize_key( $_POST['file_type'] ) : '';
 
 		if ( empty( $file_type ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'No file type specified.', 'ConjureWP' ) ) );
+			wp_send_json_error( array( 'message' => esc_html__( 'No file type specified.', 'conjurewp' ) ) );
 		}
 
 		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
@@ -436,9 +448,14 @@ class Conjure_File_Upload_Handler {
 			: get_transient( 'conjure_uploaded_files' );
 
 		if ( ! empty( $uploaded_files[ $file_type ] ) ) {
-			$file_path = $uploaded_files[ $file_type ]['path'];
+			$file_path  = $uploaded_files[ $file_type ]['path'];
+			$upload_dir = $this->get_upload_dir();
 
-			if ( file_exists( $file_path ) ) {
+			if (
+				file_exists( $file_path )
+				&& false !== $upload_dir
+				&& ( ! function_exists( 'conjurewp_path_is_inside' ) || conjurewp_path_is_inside( $file_path, $upload_dir ) )
+			) {
 				wp_delete_file( $file_path );
 			}
 
@@ -449,10 +466,10 @@ class Conjure_File_Upload_Handler {
 				set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
 			}
 
-			$this->logger->info( __( 'Uploaded file deleted', 'ConjureWP' ), array( 'type' => $file_type ) );
+			$this->logger->info( __( 'Uploaded file deleted', 'conjurewp' ), array( 'type' => $file_type ) );
 		}
 
-		wp_send_json_success( array( 'message' => esc_html__( 'File deleted successfully.', 'ConjureWP' ) ) );
+		wp_send_json_success( array( 'message' => esc_html__( 'File deleted successfully.', 'conjurewp' ) ) );
 	}
 
 	/**
@@ -464,8 +481,15 @@ class Conjure_File_Upload_Handler {
 			: get_transient( 'conjure_uploaded_files' );
 
 		if ( ! empty( $uploaded_files ) && is_array( $uploaded_files ) ) {
+			$upload_dir = $this->get_upload_dir();
+
 			foreach ( $uploaded_files as $file_data ) {
-				if ( ! empty( $file_data['path'] ) && file_exists( $file_data['path'] ) ) {
+				if (
+					! empty( $file_data['path'] )
+					&& file_exists( $file_data['path'] )
+					&& false !== $upload_dir
+					&& ( ! function_exists( 'conjurewp_path_is_inside' ) || conjurewp_path_is_inside( $file_data['path'], $upload_dir ) )
+				) {
 					wp_delete_file( $file_data['path'] );
 				}
 			}
@@ -476,7 +500,7 @@ class Conjure_File_Upload_Handler {
 				delete_transient( 'conjure_uploaded_files' );
 			}
 
-			$this->logger->info( __( 'All uploaded files cleaned up', 'ConjureWP' ) );
+			$this->logger->info( __( 'All uploaded files cleaned up', 'conjurewp' ) );
 		}
 	}
 
@@ -490,12 +514,41 @@ class Conjure_File_Upload_Handler {
 	}
 
 	/**
+	 * MIME map used to validate import uploads.
+	 *
+	 * WordPress only recognises a limited set of extensions by default. The
+	 * map is passed explicitly to wp_check_filetype_and_ext() so JSON/XML/DAT
+	 * import files can be validated without widening uploads globally.
+	 *
+	 * @return array
+	 */
+	private function get_import_mime_map() {
+		$mimes = function_exists( 'wp_get_mime_types' ) ? wp_get_mime_types() : array();
+
+		$mimes['xml']  = 'application/xml';
+		$mimes['json'] = 'application/json';
+		$mimes['wie']  = 'application/json';
+		$mimes['dat']  = 'application/octet-stream';
+		$mimes['csv']  = 'text/csv';
+		$mimes['txt']  = 'text/plain';
+
+		return apply_filters( 'conjure_import_mime_types', $mimes );
+	}
+
+	/**
 	 * Allow import file types (XML, JSON, DAT, WIE) in WordPress media uploads.
+	 *
+	 * Restricted to administrators: lower-privileged roles should not gain
+	 * XML/JSON upload permissions just because the wizard is active.
 	 *
 	 * @param array $mimes Existing allowed MIME types.
 	 * @return array Modified MIME types.
 	 */
 	public function allow_import_file_types( $mimes ) {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return $mimes;
+		}
+
 		// Add support for import file types.
 		$mimes['xml']  = 'application/xml';
 		$mimes['json'] = 'application/json';
@@ -553,6 +606,7 @@ class Conjure_File_Upload_Handler {
 						id="default_content_<?php echo esc_attr( $type ); ?>"
 						value="1"
 						data-manual-upload="1"
+						aria-label="<?php echo esc_attr( $option['title'] ); ?>"
 						<?php checked( $has_file || $is_toggle || ( $is_fetch_fallback && $default_checked ) ); ?>
 					>
 
@@ -563,7 +617,7 @@ class Conjure_File_Upload_Handler {
 								<span class="conjure__upload-title">
 									<?php echo esc_html( $option['title'] ); ?>
 									<?php if ( ! empty( $option['tooltip'] ) ) : ?>
-										<span class="hint--top hint--rounded" aria-label="<?php echo esc_attr( $option['tooltip'] ); ?>">
+										<span class="hint--top hint--rounded" tabindex="0" aria-label="<?php echo esc_attr( $option['tooltip'] ); ?>">
 											<?php echo wp_kses( $this->wizard_ui->svg( array( 'icon' => 'help' ) ), $this->wizard_ui->svg_allowed_html() ); ?>
 										</span>
 									<?php endif; ?>
@@ -578,7 +632,7 @@ class Conjure_File_Upload_Handler {
 								class="conjure__upload-toggle"
 								aria-expanded="false"
 								aria-controls="conjure_upload_zone_<?php echo esc_attr( $type ); ?>"
-								aria-label="<?php echo esc_attr( sprintf( __( 'Toggle upload area for %s', 'ConjureWP' ), $option['title'] ) ); ?>"
+								aria-label="<?php echo esc_attr( sprintf( /* translators: %s: upload section title. */ __( 'Toggle upload area for %s', 'conjurewp' ), $option['title'] ) ); ?>"
 							>
 								<i aria-hidden="true"></i>
 							</button>
@@ -586,7 +640,7 @@ class Conjure_File_Upload_Handler {
 								<span class="conjure__upload-title">
 									<?php echo esc_html( $option['title'] ); ?>
 									<?php if ( ! empty( $option['tooltip'] ) ) : ?>
-										<span class="hint--top hint--rounded" aria-label="<?php echo esc_attr( $option['tooltip'] ); ?>">
+										<span class="hint--top hint--rounded" tabindex="0" aria-label="<?php echo esc_attr( $option['tooltip'] ); ?>">
 											<?php echo wp_kses( $this->wizard_ui->svg( array( 'icon' => 'help' ) ), $this->wizard_ui->svg_allowed_html() ); ?>
 										</span>
 									<?php endif; ?>
@@ -595,7 +649,11 @@ class Conjure_File_Upload_Handler {
 							</span>
 						</div>
 
-						<?php echo wp_kses_post( $this->render_upload_zone_markup( $type, $option, $has_file, $file_info ) ); ?>
+						<?php
+						// Markup is built from sanitised plugin options; kses strips
+						// the tabindex/ARIA attributes and SVG icons the UI needs.
+						echo $this->render_upload_zone_markup( $type, $option, $has_file, $file_info ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						?>
 					<?php endif; ?>
 
 				</div>
@@ -639,64 +697,64 @@ class Conjure_File_Upload_Handler {
 	private function get_upload_options( $uploaded_files ) {
 		$upload_options = array(
 			'content' => array(
-				'title'       => esc_html__( 'Content', 'ConjureWP' ),
-				'description' => esc_html__( 'Posts, pages, and site structure', 'ConjureWP' ),
+				'title'       => esc_html__( 'Content', 'conjurewp' ),
+				'description' => esc_html__( 'Posts, pages, and site structure', 'conjurewp' ),
 				'accept'      => '.xml',
 			),
-			'images' => array(
-				'title'            => esc_html__( 'Images & Media', 'ConjureWP' ),
-				'description'      => esc_html__( 'Upload a .zip of media files, or leave empty to download images from content.xml', 'ConjureWP' ),
-				'tooltip'          => esc_html__( 'Upload a local media .zip, or leave empty to fetch attachments from your content export. Uncheck to skip images.', 'ConjureWP' ),
-				'accept'           => '.zip',
-				'fetch_fallback'   => true,
+			'images'  => array(
+				'title'          => esc_html__( 'Images & Media', 'conjurewp' ),
+				'description'    => esc_html__( 'Upload a .zip of media files, or leave empty to download images from content.xml', 'conjurewp' ),
+				'tooltip'        => esc_html__( 'Upload a local media .zip, or leave empty to fetch attachments from your content export. Uncheck to skip images.', 'conjurewp' ),
+				'accept'         => '.zip',
+				'fetch_fallback' => true,
 			),
 			'widgets' => array(
-				'title'       => esc_html__( 'Widgets', 'ConjureWP' ),
-				'description' => esc_html__( 'Sidebar widgets and widget areas', 'ConjureWP' ),
+				'title'       => esc_html__( 'Widgets', 'conjurewp' ),
+				'description' => esc_html__( 'Sidebar widgets and widget areas', 'conjurewp' ),
 				'accept'      => '.json,.wie',
 			),
 			'options' => array(
-				'title'       => esc_html__( 'Theme Options', 'ConjureWP' ),
-				'description' => esc_html__( 'Customiser settings and theme options', 'ConjureWP' ),
+				'title'       => esc_html__( 'Theme Options', 'conjurewp' ),
+				'description' => esc_html__( 'Customiser settings and theme options', 'conjurewp' ),
 				'accept'      => '.dat,.json',
 			),
 			'sliders' => array(
-				'title'       => esc_html__( 'Revolution Slider', 'ConjureWP' ),
-				'description' => esc_html__( 'Revolution Slider packages (.zip)', 'ConjureWP' ),
+				'title'       => esc_html__( 'Revolution Slider', 'conjurewp' ),
+				'description' => esc_html__( 'Revolution Slider packages (.zip)', 'conjurewp' ),
 				'accept'      => '.zip',
 			),
-			'redux' => array(
-				'title'       => esc_html__( 'Redux Options', 'ConjureWP' ),
-				'description' => esc_html__( 'Redux framework settings', 'ConjureWP' ),
+			'redux'   => array(
+				'title'       => esc_html__( 'Redux Options', 'conjurewp' ),
+				'description' => esc_html__( 'Redux framework settings', 'conjurewp' ),
 				'accept'      => '.json',
 			),
-			'menus' => array(
-				'title'       => esc_html__( 'Menus', 'ConjureWP' ),
-				'description' => esc_html__( 'Navigation menu assignments', 'ConjureWP' ),
+			'menus'   => array(
+				'title'       => esc_html__( 'Menus', 'conjurewp' ),
+				'description' => esc_html__( 'Navigation menu assignments', 'conjurewp' ),
 				'accept'      => '.json',
 			),
 		);
 
 		if ( class_exists( 'ACF' ) || function_exists( 'acf' ) ) {
 			$upload_options['acf_json'] = array(
-				'title'       => esc_html__( 'ACF JSON', 'ConjureWP' ),
-				'description' => esc_html__( 'Upload ACF field group .json files or a .zip containing an acf-json folder', 'ConjureWP' ),
-				'tooltip'     => esc_html__( 'Files are placed in your theme\'s ACF local JSON folder so field groups can sync from the filesystem.', 'ConjureWP' ),
+				'title'       => esc_html__( 'ACF JSON', 'conjurewp' ),
+				'description' => esc_html__( 'Upload ACF field group .json files or a .zip containing an acf-json folder', 'conjurewp' ),
+				'tooltip'     => esc_html__( 'Files are placed in your theme\'s ACF local JSON folder so field groups can sync from the filesystem.', 'conjurewp' ),
 				'accept'      => '.json,.zip',
 			);
 		}
 
 		if ( class_exists( 'GFAPI' ) || class_exists( 'GFForms' ) ) {
-			$upload_options['gf_forms'] = array(
-				'title'       => esc_html__( 'Gravity Forms', 'ConjureWP' ),
-				'description' => esc_html__( 'Import exported Gravity Forms (.json or .xml from Forms → Import/Export)', 'ConjureWP' ),
-				'tooltip'     => esc_html__( 'Upload a form export file or a .zip of multiple exports. Forms are created in Gravity Forms on this site.', 'ConjureWP' ),
+			$upload_options['gf_forms']   = array(
+				'title'       => esc_html__( 'Gravity Forms', 'conjurewp' ),
+				'description' => esc_html__( 'Import exported Gravity Forms (.json or .xml from Forms → Import/Export)', 'conjurewp' ),
+				'tooltip'     => esc_html__( 'Upload a form export file or a .zip of multiple exports. Forms are created in Gravity Forms on this site.', 'conjurewp' ),
 				'accept'      => '.json,.xml,.zip',
 			);
 			$upload_options['gf_entries'] = array(
-				'title'       => esc_html__( 'Gravity Forms Entries', 'ConjureWP' ),
-				'description' => esc_html__( 'Import form entries (.json recommended, or .csv from the entries export)', 'ConjureWP' ),
-				'tooltip'     => esc_html__( 'Import forms first. JSON should include form_id per entry (or use WP-CLI json export). CSV maps columns to field labels on an existing form.', 'ConjureWP' ),
+				'title'       => esc_html__( 'Gravity Forms Entries', 'conjurewp' ),
+				'description' => esc_html__( 'Import form entries (.json recommended, or .csv from the entries export)', 'conjurewp' ),
+				'tooltip'     => esc_html__( 'Import forms first. JSON should include form_id per entry (or use WP-CLI json export). CSV maps columns to field labels on an existing form.', 'conjurewp' ),
 				'accept'      => '.json,.csv,.zip',
 			);
 		}
@@ -727,14 +785,18 @@ class Conjure_File_Upload_Handler {
 			data-type="<?php echo esc_attr( $type ); ?>"
 			data-accept="<?php echo esc_attr( isset( $option['accept'] ) ? $option['accept'] : '' ); ?>">
 
-			<div class="conjure__upload-prompt <?php echo $has_file ? 'is-hidden' : ''; ?>">
-				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+			<div
+				class="conjure__upload-prompt <?php echo $has_file ? 'is-hidden' : ''; ?>"
+				role="button"
+				tabindex="0"
+				aria-label="<?php echo esc_attr( sprintf( /* translators: %s: upload section title. */ __( 'Select a file for %s', 'conjurewp' ), $option['title'] ) ); ?>">
+				<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 					<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
 					<polyline points="17 8 12 3 7 8"></polyline>
 					<line x1="12" y1="3" x2="12" y2="15"></line>
 				</svg>
 				<p class="conjure__upload-text">
-					<strong><?php esc_html_e( 'Click to select file', 'ConjureWP' ); ?></strong>
+					<strong><?php esc_html_e( 'Click to select file', 'conjurewp' ); ?></strong>
 					<span class="conjure__upload-file-type"><?php echo esc_html( $option['accept'] ); ?></span>
 				</p>
 			</div>
@@ -747,7 +809,7 @@ class Conjure_File_Upload_Handler {
 					<strong class="conjure__file-name"><?php echo esc_html( $file_name ); ?></strong>
 					<span class="conjure__file-size"><?php echo esc_html( $file_size ); ?></span>
 				</div>
-				<button type="button" class="conjure__remove-file <?php echo $has_file ? '' : 'is-hidden'; ?>" data-type="<?php echo esc_attr( $type ); ?>" title="<?php esc_attr_e( 'Remove file', 'ConjureWP' ); ?>" aria-label="<?php esc_attr_e( 'Remove uploaded file', 'ConjureWP' ); ?>">
+				<button type="button" class="conjure__remove-file <?php echo $has_file ? '' : 'is-hidden'; ?>" data-type="<?php echo esc_attr( $type ); ?>" title="<?php esc_attr_e( 'Remove file', 'conjurewp' ); ?>" aria-label="<?php esc_attr_e( 'Remove uploaded file', 'conjurewp' ); ?>">
 					<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
 						<line x1="18" y1="6" x2="6" y2="18"></line>
 						<line x1="6" y1="6" x2="18" y2="18"></line>
@@ -756,10 +818,10 @@ class Conjure_File_Upload_Handler {
 			</div>
 
 			<div class="conjure__upload-progress is-hidden" role="status" aria-live="polite">
-				<div class="conjure__progress-bar-small" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="<?php esc_attr_e( 'Upload progress', 'ConjureWP' ); ?>">
+				<div class="conjure__progress-bar-small" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" aria-label="<?php esc_attr_e( 'Upload progress', 'conjurewp' ); ?>">
 					<div class="conjure__progress-fill"></div>
 				</div>
-				<span class="conjure__upload-status"><?php esc_html_e( 'Uploading...', 'ConjureWP' ); ?></span>
+				<span class="conjure__upload-status"><?php esc_html_e( 'Uploading...', 'conjurewp' ); ?></span>
 			</div>
 		</div>
 		<?php

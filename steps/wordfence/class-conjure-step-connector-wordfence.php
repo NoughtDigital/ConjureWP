@@ -35,7 +35,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 			'label'    => 'Firewall',
 			'features' => array( 'enable_firewall' ),
 		),
-		'login' => array(
+		'login'    => array(
 			'label'    => 'Login security',
 			'features' => array( 'login_protection', 'brute_force_limits' ),
 		),
@@ -52,29 +52,29 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 	 */
 	public function get_features() {
 		return array(
-			'enable_firewall'   => array(
-				'label'           => __( 'Enable firewall', 'ConjureWP' ),
-				'description'     => __( 'Activate the Wordfence web application firewall for real-time threat protection.', 'ConjureWP' ),
+			'enable_firewall'    => array(
+				'label'           => __( 'Enable firewall', 'conjurewp' ),
+				'description'     => __( 'Activate the Wordfence web application firewall for real-time threat protection.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'login_protection'  => array(
-				'label'           => __( 'Configure login protection', 'ConjureWP' ),
-				'description'     => __( 'Harden the WordPress login page with two-factor authentication and CAPTCHA.', 'ConjureWP' ),
+			'login_protection'   => array(
+				'label'           => __( 'Configure login protection', 'conjurewp' ),
+				'description'     => __( 'Harden the WordPress login page with two-factor authentication and CAPTCHA.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'malware_scan'      => array(
-				'label'           => __( 'Malware scan', 'ConjureWP' ),
-				'description'     => __( 'Configure automated malware and file change scanning.', 'ConjureWP' ),
+			'malware_scan'       => array(
+				'label'           => __( 'Malware scan', 'conjurewp' ),
+				'description'     => __( 'Configure automated malware and file change scanning.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'email_alerts'      => array(
-				'label'           => __( 'Email alerts', 'ConjureWP' ),
-				'description'     => __( 'Configure email notifications for security events and scan results.', 'ConjureWP' ),
+			'email_alerts'       => array(
+				'label'           => __( 'Email alerts', 'conjurewp' ),
+				'description'     => __( 'Configure email notifications for security events and scan results.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'brute_force_limits' => array(
-				'label'           => __( 'Brute force limits', 'ConjureWP' ),
-				'description'     => __( 'Configure lockout thresholds to prevent brute force login attacks.', 'ConjureWP' ),
+				'label'           => __( 'Brute force limits', 'conjurewp' ),
+				'description'     => __( 'Configure lockout thresholds to prevent brute force login attacks.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Wordfence Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Wordfence security defaults below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Wordfence Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Wordfence security defaults below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Wordfence is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Wordfence is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Wordfence features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Wordfence features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Wordfence Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Wordfence Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,22 +175,22 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 	protected function render_firewall_fields() {
 		$this->render_checkbox_field(
 			'conjure_wf_enable_firewall',
-			__( 'Enable Wordfence firewall', 'ConjureWP' ),
+			__( 'Enable Wordfence firewall', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_auto_update_firewall_rules',
-			__( 'Auto-update firewall rules', 'ConjureWP' ),
+			__( 'Auto-update firewall rules', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_enable_rate_limiting',
-			__( 'Enable rate limiting', 'ConjureWP' ),
+			__( 'Enable rate limiting', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_block_fake_crawlers',
-			__( 'Block fake Google crawlers', 'ConjureWP' ),
+			__( 'Block fake Google crawlers', 'conjurewp' ),
 			true
 		);
 	}
@@ -200,22 +203,22 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 	protected function render_login_protection_fields() {
 		$this->render_checkbox_field(
 			'conjure_wf_enable_2fa',
-			__( 'Enable two-factor authentication', 'ConjureWP' ),
+			__( 'Enable two-factor authentication', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_enforce_strong_passwords',
-			__( 'Enforce strong passwords', 'ConjureWP' ),
+			__( 'Enforce strong passwords', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_disable_xml_rpc',
-			__( 'Disable XML-RPC authentication', 'ConjureWP' ),
+			__( 'Disable XML-RPC authentication', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_mask_login_errors',
-			__( 'Mask login error messages', 'ConjureWP' ),
+			__( 'Mask login error messages', 'conjurewp' ),
 			true
 		);
 	}
@@ -228,22 +231,22 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 	protected function render_malware_scan_fields() {
 		$this->render_checkbox_field(
 			'conjure_wf_enable_auto_scan',
-			__( 'Enable automated malware scanning', 'ConjureWP' ),
+			__( 'Enable automated malware scanning', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_scan_core_files',
-			__( 'Scan WordPress core files for changes', 'ConjureWP' ),
+			__( 'Scan WordPress core files for changes', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_scan_themes',
-			__( 'Scan theme files', 'ConjureWP' ),
+			__( 'Scan theme files', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_scan_plugins',
-			__( 'Scan plugin files', 'ConjureWP' ),
+			__( 'Scan plugin files', 'conjurewp' ),
 			true
 		);
 	}
@@ -258,7 +261,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wf_alert_email" class="conjure__field-label">
-				<?php esc_html_e( 'Alert email address', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Alert email address', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="email"
@@ -271,17 +274,17 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_wf_alert_on_critical',
-			__( 'Send alerts for critical issues', 'ConjureWP' ),
+			__( 'Send alerts for critical issues', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_alert_on_warnings',
-			__( 'Send alerts for warnings', 'ConjureWP' ),
+			__( 'Send alerts for warnings', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_wf_alert_on_block',
-			__( 'Send alerts when IP addresses are blocked', 'ConjureWP' ),
+			__( 'Send alerts when IP addresses are blocked', 'conjurewp' ),
 			false
 		);
 	}
@@ -298,7 +301,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wf_max_login_failures" class="conjure__field-label">
-				<?php esc_html_e( 'Max login failures before lockout', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Max login failures before lockout', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -312,7 +315,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wf_lockout_duration" class="conjure__field-label">
-				<?php esc_html_e( 'Lockout duration (minutes)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Lockout duration (minutes)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -326,7 +329,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wf_count_failures_period" class="conjure__field-label">
-				<?php esc_html_e( 'Count failures over period (minutes)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Count failures over period (minutes)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -341,7 +344,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_wf_immediately_block_invalid_users',
-			__( 'Immediately block attempts with invalid usernames', 'ConjureWP' ),
+			__( 'Immediately block attempts with invalid usernames', 'conjurewp' ),
 			true
 		);
 	}
@@ -375,7 +378,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Wordfence step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -478,7 +481,7 @@ class Conjure_Step_Connector_Wordfence extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

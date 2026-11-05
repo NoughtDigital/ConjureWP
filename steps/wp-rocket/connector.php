@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'wp-rocket',
-	'name'        => __( 'WP Rocket Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a WP Rocket performance setup step to the wizard for cache, file optimisation and preloading.', 'ConjureWP' ),
+	'name'        => __( 'WP Rocket Connector', 'conjurewp' ),
+	'description' => __( 'Adds a WP Rocket performance setup step to the wizard for cache, file optimisation and preloading.', 'conjurewp' ),
 	'step_key'    => 'wp-rocket',
-	'step_name'   => __( 'WP Rocket', 'ConjureWP' ),
+	'step_name'   => __( 'WP Rocket', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-wp-rocket.php',
 	'class_name'  => 'Conjure_Step_Connector_WP_Rocket',
 	'plugin'      => array(

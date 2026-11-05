@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'wpforms',
-	'name'        => __( 'WPForms Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a WPForms setup step to the wizard for SMTP, contact forms, email notifications and anti-spam.', 'ConjureWP' ),
+	'name'        => __( 'WPForms Connector', 'conjurewp' ),
+	'description' => __( 'Adds a WPForms setup step to the wizard for SMTP, contact forms, email notifications and anti-spam.', 'conjurewp' ),
 	'step_key'    => 'wpforms',
-	'step_name'   => __( 'WPForms', 'ConjureWP' ),
+	'step_name'   => __( 'WPForms', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-wpforms.php',
 	'class_name'  => 'Conjure_Step_Connector_WPForms',
 	'plugin'      => array(

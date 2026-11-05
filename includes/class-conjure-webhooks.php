@@ -81,6 +81,13 @@ class Conjure_Webhooks {
 			return true;
 		}
 
+		if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+			$validated = conjurewp_validate_remote_url( $settings['url'] );
+			if ( is_wp_error( $validated ) ) {
+				return $validated;
+			}
+		}
+
 		$body = array(
 			'event'     => $event,
 			'site_url'  => home_url(),
@@ -90,21 +97,22 @@ class Conjure_Webhooks {
 
 		$json    = wp_json_encode( $body );
 		$headers = array(
-			'Content-Type'     => 'application/json',
-			'X-Conjure-Event'  => $event,
-			'X-Conjure-Site'   => home_url(),
+			'Content-Type'    => 'application/json',
+			'X-Conjure-Event' => $event,
+			'X-Conjure-Site'  => home_url(),
 		);
 
 		if ( ! empty( $settings['secret'] ) ) {
 			$headers['X-Conjure-Signature'] = hash_hmac( 'sha256', $json, $settings['secret'] );
 		}
 
-		$response = wp_remote_post(
+		$response = conjurewp_safe_remote_post(
 			$settings['url'],
 			array(
-				'timeout' => 8,
-				'headers' => $headers,
-				'body'    => $json,
+				'timeout'     => 8,
+				'headers'     => $headers,
+				'body'        => $json,
+				'redirection' => 0,
 			)
 		);
 
@@ -120,14 +128,41 @@ class Conjure_Webhooks {
 		return true;
 	}
 
+	/**
+	 * Dispatch a batch-started webhook.
+	 *
+	 * @param string $batch_id Batch ID.
+	 * @param array  $batch    Batch data.
+	 * @return void
+	 */
 	public static function on_batch_started( $batch_id, $batch ) {
-		self::dispatch( 'import.started', array( 'batch_id' => $batch_id, 'batch' => $batch ) );
+		self::dispatch(
+			'import.started',
+			array(
+				'batch_id' => $batch_id,
+				'batch'    => $batch,
+			)
+		);
 	}
 
+	/**
+	 * Dispatch a batch-finished webhook.
+	 *
+	 * @param string $batch_id Batch ID.
+	 * @return void
+	 */
 	public static function on_batch_finished( $batch_id ) {
 		self::dispatch( 'import.finished', array( 'batch_id' => $batch_id ) );
 	}
 
+	/**
+	 * Dispatch a batch-purged webhook.
+	 *
+	 * @param string $batch_id Batch ID.
+	 * @param int    $posts    Deleted posts.
+	 * @param int    $terms    Deleted terms.
+	 * @return void
+	 */
 	public static function on_batch_purged( $batch_id, $posts, $terms ) {
 		self::dispatch(
 			'import.purged',
@@ -139,6 +174,13 @@ class Conjure_Webhooks {
 		);
 	}
 
+	/**
+	 * Dispatch a connector-synced webhook.
+	 *
+	 * @param string $connector_id Connector ID.
+	 * @param array  $enabled_keys Enabled keys.
+	 * @return void
+	 */
 	public static function on_connector_synced( $connector_id, $enabled_keys ) {
 		self::dispatch(
 			'connector.synced',

@@ -20,6 +20,13 @@ class Conjure_Import_Batch {
 	const CURRENT_OPTION = 'conjurewp_current_import_batch';
 
 	/**
+	 * Buffered post/term counters, flushed once per request.
+	 *
+	 * @var array<string,array{post_count:int,term_count:int}>
+	 */
+	private static $pending_counts = array();
+
+	/**
 	 * Boot hooks.
 	 *
 	 * @return void
@@ -29,6 +36,7 @@ class Conjure_Import_Batch {
 		add_action( 'wxr_importer.processed.term', array( __CLASS__, 'tag_term' ), 10, 1 );
 		add_action( 'import_start', array( __CLASS__, 'maybe_start_batch' ) );
 		add_action( 'import_end', array( __CLASS__, 'finish_current_batch' ) );
+		add_action( 'shutdown', array( __CLASS__, 'flush_pending_counts' ) );
 		add_action( 'wp_ajax_conjure_purge_import_batch', array( __CLASS__, 'ajax_purge' ) );
 	}
 
@@ -42,7 +50,7 @@ class Conjure_Import_Batch {
 		$batch_id = function_exists( 'wp_generate_uuid4' ) ? wp_generate_uuid4() : uniqid( 'batch_', true );
 		$batch    = array(
 			'id'         => $batch_id,
-			'label'      => $label ? sanitize_text_field( $label ) : __( 'Demo import', 'ConjureWP' ),
+			'label'      => $label ? sanitize_text_field( $label ) : __( 'Demo import', 'conjurewp' ),
 			'created'    => time(),
 			'user_id'    => get_current_user_id(),
 			'post_count' => 0,
@@ -52,7 +60,7 @@ class Conjure_Import_Batch {
 
 		update_option( self::CURRENT_OPTION, $batch_id, false );
 
-		$batches = self::get_batches();
+		$batches              = self::get_batches();
 		$batches[ $batch_id ] = $batch;
 		self::save_batches( $batches );
 
@@ -73,9 +81,22 @@ class Conjure_Import_Batch {
 	 * @return void
 	 */
 	public static function maybe_start_batch() {
-		if ( ! self::get_current_id() ) {
-			self::start();
+		$current = self::get_current_id();
+
+		if ( $current ) {
+			$batches = self::get_batches();
+			$batch   = isset( $batches[ $current ] ) && is_array( $batches[ $current ] ) ? $batches[ $current ] : null;
+			$age     = $batch && ! empty( $batch['created'] ) ? time() - (int) $batch['created'] : PHP_INT_MAX;
+			$stale   = ! $batch || $age > 6 * HOUR_IN_SECONDS || in_array( $batch['status'] ?? '', array( 'completed', 'purged' ), true );
+
+			if ( ! $stale ) {
+				return;
+			}
+
+			delete_option( self::CURRENT_OPTION );
 		}
+
+		self::start();
 	}
 
 	/**
@@ -101,7 +122,7 @@ class Conjure_Import_Batch {
 		}
 
 		update_post_meta( (int) $post_id, self::META_KEY, $batch_id );
-		self::increment_count( $batch_id, 'post_count' );
+		self::queue_count( $batch_id, 'post_count' );
 	}
 
 	/**
@@ -117,7 +138,7 @@ class Conjure_Import_Batch {
 		}
 
 		update_term_meta( (int) $term_id, self::TERM_META_KEY, $batch_id );
-		self::increment_count( $batch_id, 'term_count' );
+		self::queue_count( $batch_id, 'term_count' );
 	}
 
 	/**
@@ -131,10 +152,12 @@ class Conjure_Import_Batch {
 			return;
 		}
 
+		self::flush_pending_counts();
+
 		$batches = self::get_batches();
 		if ( isset( $batches[ $batch_id ] ) ) {
-			$batches[ $batch_id ]['status']     = 'completed';
-			$batches[ $batch_id ]['completed']  = time();
+			$batches[ $batch_id ]['status']    = 'completed';
+			$batches[ $batch_id ]['completed'] = time();
 			self::save_batches( $batches );
 		}
 
@@ -179,20 +202,52 @@ class Conjure_Import_Batch {
 	}
 
 	/**
-	 * Increment a batch counter.
+	 * Buffer a batch counter increment in memory.
+	 *
+	 * Writing the option once per imported post made large imports very slow.
 	 *
 	 * @param string $batch_id Batch ID.
 	 * @param string $field    Counter field.
 	 * @return void
 	 */
-	protected static function increment_count( $batch_id, $field ) {
-		$batches = self::get_batches();
-		if ( ! isset( $batches[ $batch_id ] ) ) {
+	private static function queue_count( $batch_id, $field ) {
+		if ( ! isset( self::$pending_counts[ $batch_id ] ) ) {
+			self::$pending_counts[ $batch_id ] = array(
+				'post_count' => 0,
+				'term_count' => 0,
+			);
+		}
+
+		++self::$pending_counts[ $batch_id ][ $field ];
+	}
+
+	/**
+	 * Persist buffered counters.
+	 *
+	 * @return void
+	 */
+	public static function flush_pending_counts() {
+		if ( empty( self::$pending_counts ) ) {
 			return;
 		}
-		$batches[ $batch_id ][ $field ] = isset( $batches[ $batch_id ][ $field ] )
-			? (int) $batches[ $batch_id ][ $field ] + 1
-			: 1;
+
+		$batches = self::get_batches();
+
+		foreach ( self::$pending_counts as $batch_id => $counts ) {
+			if ( ! isset( $batches[ $batch_id ] ) ) {
+				continue;
+			}
+
+			foreach ( $counts as $field => $increment ) {
+				if ( $increment > 0 ) {
+					$batches[ $batch_id ][ $field ] = isset( $batches[ $batch_id ][ $field ] )
+						? (int) $batches[ $batch_id ][ $field ] + (int) $increment
+						: (int) $increment;
+				}
+			}
+		}
+
+		self::$pending_counts = array();
 		self::save_batches( $batches );
 	}
 
@@ -287,15 +342,15 @@ class Conjure_Import_Batch {
 	 */
 	public static function ajax_purge() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
-			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'ConjureWP' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Security check failed.', 'conjurewp' ) ), 403 );
 		}
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'ConjureWP' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'conjurewp' ) ), 403 );
 		}
 
 		$batch_id = isset( $_POST['batch_id'] ) ? sanitize_text_field( wp_unslash( $_POST['batch_id'] ) ) : '';
 		if ( ! $batch_id ) {
-			wp_send_json_error( array( 'message' => __( 'Missing batch ID.', 'ConjureWP' ) ), 400 );
+			wp_send_json_error( array( 'message' => __( 'Missing batch ID.', 'conjurewp' ) ), 400 );
 		}
 
 		$result = self::purge( $batch_id );
@@ -303,7 +358,7 @@ class Conjure_Import_Batch {
 			array(
 				'message' => sprintf(
 					/* translators: 1: posts deleted, 2: terms deleted */
-					__( 'Removed %1$d posts and %2$d terms from demo batch.', 'ConjureWP' ),
+					__( 'Removed %1$d posts and %2$d terms from demo batch.', 'conjurewp' ),
 					$result['posts'],
 					$result['terms']
 				),

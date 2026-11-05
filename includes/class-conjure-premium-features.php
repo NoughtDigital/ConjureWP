@@ -22,6 +22,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Free and premium variants are mutually exclusive class guards.
+// phpcs:disable Generic.Files.OneObjectStructurePerFile
+
 // @freemius:premium-start
 /**
  * PREMIUM VERSION: Full Freemius integration with licensing checks.
@@ -29,6 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 if ( ! class_exists( 'Conjure_Premium_Features' ) ) :
 
+	/**
+	 * Premium feature checks backed by Freemius.
+	 */
 	class Conjure_Premium_Features {
 
 		/**
@@ -141,17 +147,17 @@ if ( ! class_exists( 'Conjure_Premium_Features' ) ) :
 			$message = $feature_name
 			? sprintf(
 				/* translators: %s: Feature name */
-				__( '%s is a premium feature. Upgrade to unlock it.', 'ConjureWP' ),
+				__( '%s is a premium feature. Upgrade to unlock it.', 'conjurewp' ),
 				'<strong>' . esc_html( $feature_name ) . '</strong>'
 			)
-			: __( 'This is a premium feature. Upgrade to unlock it.', 'ConjureWP' );
+			: __( 'This is a premium feature. Upgrade to unlock it.', 'conjurewp' );
 
 			?>
 		<div class="notice notice-info conjure-premium-notice">
 			<p>
 				<?php echo wp_kses_post( $message ); ?>
 				<a href="<?php echo esc_url( $upgrade_url ); ?>" class="button button-primary" style="margin-left: 10px;">
-					<?php esc_html_e( 'Upgrade Now', 'ConjureWP' ); ?>
+					<?php esc_html_e( 'Upgrade Now', 'conjurewp' ); ?>
 				</a>
 			</p>
 		</div>
@@ -173,7 +179,9 @@ if ( ! class_exists( 'Conjure_Premium_Features' ) ) :
 	}
 
 endif; // End premium Conjure_Premium_Features class.
+// phpcs:disable Squiz.Commenting.InlineComment.InvalidEndChar -- Freemius build marker.
 // @freemius:premium-end
+// phpcs:enable Squiz.Commenting.InlineComment.InvalidEndChar
 
 /**
  * FREE VERSION: ConjureWP Premium Features Helper Class
@@ -183,6 +191,9 @@ endif; // End premium Conjure_Premium_Features class.
  */
 if ( ! class_exists( 'Conjure_Premium_Features' ) ) :
 
+	/**
+	 * Premium feature checks backed by Freemius.
+	 */
 	class Conjure_Premium_Features {
 
 		/**

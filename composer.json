@@ -12,7 +12,7 @@
     "setup",
     "wizard"
   ],
-  "license": "GPL-3.0+",
+  "license": "GPL-3.0-or-later",
   "authors": [
     {
       "name": "Jake Henshall",
@@ -21,7 +21,6 @@
   ],
   "require": {
     "php": ">=7.4.0",
-    "monolog/monolog": "^2.9||^3.0",
     "freemius/wordpress-sdk": "^2.12"
   },
   "autoload": {

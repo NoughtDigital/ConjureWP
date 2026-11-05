@@ -87,13 +87,6 @@ class Conjure {
 	public $import_file_base_name;
 
 	/**
-	 * Helper.
-	 *
-	 * @var    object
-	 */
-	protected $helper;
-
-	/**
 	 * Updater.
 	 *
 	 * @var    object
@@ -319,92 +312,215 @@ class Conjure {
 	 */
 
 	/**
+	 * Wizard page controller.
+	 *
 	 * @var Conjure_Wizard_Controller|null
 	 */
 	public $wizard_controller;
 
 	/**
+	 * Import AJAX handler.
+	 *
 	 * @var Conjure_Import_Ajax_Handler|null
 	 */
 	public $import_ajax_handler;
 
 	/**
+	 * Server health checker.
+	 *
 	 * @var Conjure_Server_Health|null
 	 */
 	public $server_health;
 
+	/**
+	 * Per-request cache for is_possible_upgrade().
+	 *
+	 * @var bool|null
+	 */
+	private $possible_upgrade_cache = null;
+
+	/**
+	 * Render the setup wizard admin page.
+	 *
+	 * @return mixed
+	 */
 	public function admin_page() {
 		return $this->wizard_controller->admin_page();
 	}
 
+	/**
+	 * Whether the current user may access the setup wizard.
+	 *
+	 * The admin menu capability only controls menu visibility; the wizard is
+	 * also rendered from admin_init, so access must be checked explicitly.
+	 *
+	 * @return bool
+	 */
+	public function can_access_wizard() {
+		return current_user_can( $this->capability );
+	}
+
+	/**
+	 * Build the wizard step definitions.
+	 *
+	 * @return mixed
+	 */
 	public function steps() {
 		return $this->wizard_controller->steps();
 	}
 
+	/**
+	 * Render the welcome step.
+	 *
+	 * @return mixed
+	 */
 	public function welcome() {
 		return $this->wizard_controller->welcome();
 	}
 
+	/**
+	 * Handle the welcome step submission.
+	 *
+	 * @return mixed
+	 */
 	public function welcome_handler() {
 		return $this->wizard_controller->welcome_handler();
 	}
 
+	/**
+	 * Render the license step.
+	 *
+	 * @return mixed
+	 */
 	public function license() {
 		return $this->license_manager->render_license_step();
 	}
 
+	/**
+	 * Render the child theme step.
+	 *
+	 * @return mixed
+	 */
 	public function child() {
 		return $this->wizard_controller->child();
 	}
 
+	/**
+	 * Render the plugin installation step.
+	 *
+	 * @return mixed
+	 */
 	public function plugins() {
 		return $this->wizard_controller->plugins();
 	}
 
+	/**
+	 * Render the content import step.
+	 *
+	 * @return mixed
+	 */
 	public function content() {
 		return $this->wizard_controller->content();
 	}
 
+	/**
+	 * Render the final wizard step.
+	 *
+	 * @return mixed
+	 */
 	public function ready() {
 		return $this->wizard_controller->ready();
 	}
 
+	/**
+	 * Get plugins for the selected demo.
+	 *
+	 * @param int|string|null $demo_index Demo index or slug.
+	 * @return mixed
+	 */
 	protected function get_plugins( $demo_index = null ) {
 		return $this->wizard_controller->get_plugins( $demo_index );
 	}
 
+	/**
+	 * Get import data availability for a demo.
+	 *
+	 * @param int $selected_import_index Demo index.
+	 * @return mixed
+	 */
 	public function get_import_data_info( $selected_import_index = 0 ) {
 		return $this->import_ajax_handler->get_import_data_info( $selected_import_index );
 	}
 
+	/**
+	 * AJAX handler for plugin installation.
+	 *
+	 * @return mixed
+	 */
 	public function _ajax_install_plugin() {
 		return $this->import_ajax_handler->_ajax_install_plugin();
 	}
 
+	/**
+	 * AJAX handler for content import.
+	 *
+	 * @return mixed
+	 */
 	public function _ajax_content() {
 		return $this->import_ajax_handler->_ajax_content();
 	}
 
+	/**
+	 * AJAX handler for content item counts.
+	 *
+	 * @return mixed
+	 */
 	public function _ajax_get_total_content_import_items() {
 		return $this->import_ajax_handler->_ajax_get_total_content_import_items();
 	}
 
+	/**
+	 * AJAX handler for health metrics.
+	 *
+	 * @return mixed
+	 */
 	public function _ajax_get_health_metrics() {
 		return $this->import_ajax_handler->_ajax_get_health_metrics();
 	}
 
+	/**
+	 * AJAX handler for refreshing demo import markup.
+	 *
+	 * @return mixed
+	 */
 	public function update_selected_import_data_info() {
 		return $this->import_ajax_handler->update_selected_import_data_info();
 	}
 
+	/**
+	 * Build the import step list markup.
+	 *
+	 * @param array $import_info Import availability map.
+	 * @return mixed
+	 */
 	public function get_import_steps_html( $import_info ) {
 		return $this->import_ajax_handler->get_import_steps_html( $import_info );
 	}
 
+	/**
+	 * AJAX handler for import completion cleanup.
+	 *
+	 * @return mixed
+	 */
 	public function import_finished() {
 		return $this->import_ajax_handler->import_finished();
 	}
 
+	/**
+	 * Get the server health checker.
+	 *
+	 * @return mixed
+	 */
 	public function get_server_health() {
 		if ( ! $this->server_health ) {
 			conjurewp_require_runtime_include( 'includes/class-conjure-server-health.php' );
@@ -413,6 +529,41 @@ class Conjure {
 		return $this->server_health;
 	}
 
+	/**
+	 * Lazily load importer classes when an import runs outside admin_init
+	 * (REST API, WP-CLI, cron, or a wizard rerun after setup).
+	 *
+	 * @return void
+	 */
+	public function ensure_import_dependencies() {
+		if ( ! empty( $this->importer ) ) {
+			return;
+		}
+
+		$this->required_classes();
+	}
+
+	/**
+	 * Lazily load the demo plugin manager when the plugins step is used
+	 * after setup has completed.
+	 *
+	 * @return void
+	 */
+	public function ensure_demo_plugin_manager() {
+		if ( $this->demo_plugin_manager instanceof Conjure_Demo_Plugin_Manager ) {
+			return;
+		}
+
+		require_once trailingslashit( $this->base_path ) . $this->directory . '/includes/class-conjure-plugin-installer.php';
+		require_once trailingslashit( $this->base_path ) . $this->directory . '/includes/class-conjure-demo-plugin-manager.php';
+		$this->demo_plugin_manager = new Conjure_Demo_Plugin_Manager();
+	}
+
+	/**
+	 * Define the runtime version constant.
+	 *
+	 * @return mixed
+	 */
 	private function version() {
 		if ( ! defined( 'CONJURE_VERSION' ) ) {
 			define( 'CONJURE_VERSION', defined( 'CONJUREWP_VERSION' ) ? CONJUREWP_VERSION : '1.0.0' );
@@ -548,8 +699,22 @@ class Conjure {
 		// Menu is registered but hidden from sidebar - access via plugin action links or direct URL.
 		add_action( 'admin_menu', array( $this, 'add_admin_menu' ), 9 );
 		add_action( 'admin_menu', array( $this, 'hide_admin_menu' ), 999 );
-		add_action( 'admin_init', array( $this, 'steps' ), 30, 0 );
 		add_action( 'admin_init', array( $this, 'admin_page' ), 30, 0 );
+
+		// AJAX actions must remain available when the wizard is rerun after setup.
+		$this->ajax_handler->register_ajax_handlers();
+
+		// Import lifecycle hooks are needed for REST/CLI imports too.
+		add_filter( 'pt-importer/new_ajax_request_response_data', array( $this, 'pt_importer_new_ajax_request_response_data' ) );
+		add_action( 'import_end', array( $this, 'after_content_import_setup' ) );
+		add_action( 'import_start', array( $this, 'before_content_import_setup' ) );
+		add_filter( 'upload_mimes', array( $this->file_upload_handler, 'allow_import_file_types' ) );
+		add_action( 'admin_init', array( $this, 'ignore' ), 5 );
+
+		// WP-CLI does not fire admin_init.
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			add_action( 'cli_init', array( $this, 'register_cli_commands' ) );
+		}
 
 		if ( function_exists( 'is_admin' ) && is_admin() ) {
 			require_once trailingslashit( $this->base_path ) . $this->directory . '/includes/class-conjure-step-connectors-admin.php';
@@ -558,7 +723,7 @@ class Conjure {
 
 		if ( true !== $this->dev_mode && $already_setup ) {
 			// Return if Conjure has already completed its setup (admin bar hooks are already registered above if enabled).
-			// Note: Menu registration and steps happen above so users can still access the wizard.
+			// Note: Menu registration and AJAX handlers happen above so users can still access the wizard.
 			return;
 		}
 
@@ -572,22 +737,7 @@ class Conjure {
 		add_action( 'admin_init', array( $this, 'required_classes' ) );
 		add_action( 'admin_init', array( $this, 'redirect' ), 30 );
 		add_action( 'after_switch_theme', array( $this, 'switch_theme' ) );
-		add_action( 'admin_init', array( $this, 'ignore' ), 5 );
 		add_action( 'admin_footer', array( $this->wizard_ui, 'svg_sprite' ) );
-
-		// Register AJAX handlers through the AJAX handler class.
-		$this->ajax_handler->register_ajax_handlers();
-
-		add_filter( 'pt-importer/new_ajax_request_response_data', array( $this, 'pt_importer_new_ajax_request_response_data' ) );
-		add_action( 'import_end', array( $this, 'after_content_import_setup' ) );
-		add_action( 'import_start', array( $this, 'before_content_import_setup' ) );
-		add_action( 'conjurewp_register_import_files', array( $this, 'register_import_files' ) );
-		add_filter( 'upload_mimes', array( $this->file_upload_handler, 'allow_import_file_types' ) );
-
-		// Register WP-CLI commands if WP-CLI is available.
-		if ( defined( 'WP_CLI' ) && WP_CLI ) {
-			add_action( 'admin_init', array( $this, 'register_cli_commands' ) );
-		}
 	}
 
 	/**
@@ -747,24 +897,29 @@ class Conjure {
 	 * @return bool
 	 */
 	public function is_possible_upgrade() {
-		$cached = apply_filters( 'conjure_is_possible_upgrade', null, $this );
-		if ( null !== $cached ) {
-			return (bool) $cached;
+		if ( null !== $this->possible_upgrade_cache ) {
+			return $this->possible_upgrade_cache;
 		}
 
-		$counts = wp_count_posts( 'page' );
+		$cached = apply_filters( 'conjure_is_possible_upgrade', null, $this );
+		if ( null !== $cached ) {
+			$this->possible_upgrade_cache = (bool) $cached;
+			return $this->possible_upgrade_cache;
+		}
+
+		$counts     = wp_count_posts( 'page' );
 		$page_count = isset( $counts->publish ) ? (int) $counts->publish : 0;
 
 		$post_counts = wp_count_posts( 'post' );
 		$post_count  = isset( $post_counts->publish ) ? (int) $post_counts->publish : 0;
 
-		$nav_menus = wp_get_nav_menus();
+		$nav_menus  = wp_get_nav_menus();
 		$menu_count = is_array( $nav_menus ) ? count( $nav_menus ) : 0;
 
 		$has_content = ( $page_count > 1 ) || ( $post_count > 1 ) || ( $menu_count > 0 );
 
 		if ( ! $has_content && post_type_exists( 'product' ) ) {
-			$products = wp_count_posts( 'product' );
+			$products    = wp_count_posts( 'product' );
 			$has_content = isset( $products->publish ) && (int) $products->publish > 0;
 		}
 
@@ -774,7 +929,9 @@ class Conjure {
 		 * @param bool    $has_content Whether existing content was detected.
 		 * @param Conjure $conjure     Conjure instance.
 		 */
-		return (bool) apply_filters( 'conjure_detected_existing_content', $has_content, $this );
+		$this->possible_upgrade_cache = (bool) apply_filters( 'conjure_detected_existing_content', $has_content, $this );
+
+		return $this->possible_upgrade_cache;
 	}
 
 	/**
@@ -820,6 +977,11 @@ class Conjure {
 		}
 	}
 
+	/**
+	 * Render the wizard header.
+	 *
+	 * @return mixed
+	 */
 	public function header() {
 		return $this->wizard_ui->header();
 	}
@@ -926,7 +1088,7 @@ class Conjure {
 		if ( ! current_user_can( 'switch_themes' ) ) {
 			wp_send_json_error(
 				array(
-					'message' => esc_html__( 'You do not have permission to perform this action.', 'ConjureWP' ),
+					'message' => esc_html__( 'You do not have permission to perform this action.', 'conjurewp' ),
 				)
 			);
 		}
@@ -949,7 +1111,7 @@ class Conjure {
 		if ( ! file_exists( $path ) ) {
 
 			if ( ! WP_Filesystem() ) {
-				$error_message = __( 'Unable to initialise the WordPress filesystem. Cannot create child theme.', 'ConjureWP' );
+				$error_message = __( 'Unable to initialise the WordPress filesystem. Cannot create child theme.', 'conjurewp' );
 				$this->logger->error( $error_message );
 
 				wp_send_json_error(
@@ -962,7 +1124,7 @@ class Conjure {
 			global $wp_filesystem;
 
 			if ( ! $wp_filesystem ) {
-				$error_message = __( 'WordPress filesystem is not available. Cannot create child theme.', 'ConjureWP' );
+				$error_message = __( 'WordPress filesystem is not available. Cannot create child theme.', 'conjurewp' );
 				$this->logger->error( $error_message );
 
 				wp_send_json_error(
@@ -976,7 +1138,7 @@ class Conjure {
 			if ( ! $mkdir_result ) {
 				$error_message = sprintf(
 					/* translators: %s: directory path */
-					__( 'Unable to create child theme directory: %s', 'ConjureWP' ),
+					__( 'Unable to create child theme directory: %s', 'conjurewp' ),
 					$path
 				);
 				$this->logger->error( $error_message );
@@ -990,7 +1152,7 @@ class Conjure {
 
 			$style_result = $wp_filesystem->put_contents( $path . '/style.css', $this->generate_child_style_css( $parent_slug, $parent_theme->name, $parent_theme->author, $parent_theme->version ) );
 			if ( ! $style_result ) {
-				$error_message = __( 'Unable to create child theme style.css file.', 'ConjureWP' );
+				$error_message = __( 'Unable to create child theme style.css file.', 'conjurewp' );
 				$this->logger->error( $error_message );
 
 				wp_send_json_error(
@@ -1002,7 +1164,7 @@ class Conjure {
 
 			$functions_result = $wp_filesystem->put_contents( $path . '/functions.php', $this->generate_child_functions_php( $parent_slug ) );
 			if ( ! $functions_result ) {
-				$error_message = __( 'Unable to create child theme functions.php file.', 'ConjureWP' );
+				$error_message = __( 'Unable to create child theme functions.php file.', 'conjurewp' );
 				$this->logger->error( $error_message );
 
 				wp_send_json_error(
@@ -1063,7 +1225,7 @@ class Conjure {
 	public function generate_child_functions_php( $slug ) {
 
 		// Strip any existing '-child' suffix to prevent child_child_child issues.
-		$clean_slug = preg_replace( '/-child$/', '', $slug );
+		$clean_slug      = preg_replace( '/-child$/', '', $slug );
 		$slug_no_hyphens = strtolower( preg_replace( '#[^a-zA-Z]#', '', $clean_slug ) );
 
 		$output = "
@@ -1100,7 +1262,7 @@ class Conjure {
 		// Let's remove the tabs so that it displays nicely.
 		$output = trim( preg_replace( '/\t+/', '', $output ) );
 
-		$this->logger->debug( __( 'The child theme functions.php content was generated', 'ConjureWP' ) );
+		$this->logger->debug( __( 'The child theme functions.php content was generated', 'conjurewp' ) );
 
 		// Filterable return.
 		return apply_filters( 'conjure_generate_child_functions_php', $output, $slug );
@@ -1129,7 +1291,7 @@ class Conjure {
 		// Let's remove the tabs so that it displays nicely.
 		$output = trim( preg_replace( '/\t+/', '', $output ) );
 
-		$this->logger->debug( __( 'The child theme style.css content was generated', 'ConjureWP' ) );
+		$this->logger->debug( __( 'The child theme style.css content was generated', 'conjurewp' ) );
 
 		return apply_filters( 'conjure_generate_child_style_css', $output, $slug, $parent_theme_name, $version );
 	}
@@ -1163,9 +1325,9 @@ class Conjure {
 		if ( ! empty( $screenshot ) && file_exists( $screenshot ) ) {
 			$copied = copy( $screenshot, $path . '/screenshot.' . $screenshot_ext );
 
-			$this->logger->debug( __( 'The child theme screenshot was copied to the child theme, with the following result', 'ConjureWP' ), array( 'copied' => $copied ) );
+			$this->logger->debug( __( 'The child theme screenshot was copied to the child theme, with the following result', 'conjurewp' ), array( 'copied' => $copied ) );
 		} else {
-			$this->logger->debug( __( 'The child theme screenshot was not generated, because of these results', 'ConjureWP' ), array( 'screenshot' => $screenshot ) );
+			$this->logger->debug( __( 'The child theme screenshot was not generated, because of these results', 'conjurewp' ), array( 'screenshot' => $screenshot ) );
 		}
 	}
 
@@ -1183,7 +1345,7 @@ class Conjure {
 
 		$response = $importer->importSliderFromPost( true, true, $file );
 
-		$this->logger->info( __( 'The revolution slider import was executed', 'ConjureWP' ) );
+		$this->logger->info( __( 'The revolution slider import was executed', 'conjurewp' ) );
 
 		if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {
 			return 'true';
@@ -1198,12 +1360,8 @@ class Conjure {
 	 */
 	public function import_media_zip( $file ) {
 		if ( empty( $file ) || ! file_exists( $file ) ) {
-			$this->logger->error( __( 'Media zip file was not found.', 'ConjureWP' ) );
+			$this->logger->error( __( 'Media zip file was not found.', 'conjurewp' ) );
 			return false;
-		}
-
-		if ( ! function_exists( 'unzip_file' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
 		if ( ! function_exists( 'media_handle_sideload' ) ) {
@@ -1211,17 +1369,16 @@ class Conjure {
 			require_once ABSPATH . 'wp-admin/includes/image.php';
 		}
 
-		$upload_dir = wp_upload_dir();
-		$extract_to = trailingslashit( $upload_dir['basedir'] ) . 'conjure-media-' . gmdate( 'Y-m-d-His' );
+		if ( ! class_exists( 'Conjure_Import_Archive_Helper' ) ) {
+			conjurewp_require_runtime_include( 'includes/class-conjure-import-archive-helper.php' );
+		}
 
-		wp_mkdir_p( $extract_to );
+		$extract_to = Conjure_Import_Archive_Helper::extract_zip( $file, 'conjure-media-' );
 
-		$unzipped = unzip_file( $file, $extract_to );
-
-		if ( is_wp_error( $unzipped ) ) {
+		if ( is_wp_error( $extract_to ) ) {
 			$this->logger->error(
-				__( 'Failed to extract media zip.', 'ConjureWP' ),
-				array( 'error' => $unzipped->get_error_message() )
+				__( 'Failed to extract media zip.', 'conjurewp' ),
+				array( 'error' => $extract_to->get_error_message() )
 			);
 			return false;
 		}
@@ -1253,13 +1410,13 @@ class Conjure {
 			}
 
 			if ( $imported >= $max_files ) {
-				$this->logger->warning( __( 'Media zip import stopped: file limit reached.', 'ConjureWP' ) );
+				$this->logger->warning( __( 'Media zip import stopped: file limit reached.', 'conjurewp' ) );
 				break;
 			}
 
 			$total_bytes += (int) $media_file->getSize();
 			if ( $total_bytes > $max_bytes ) {
-				$this->logger->warning( __( 'Media zip import stopped: size limit reached.', 'ConjureWP' ) );
+				$this->logger->warning( __( 'Media zip import stopped: size limit reached.', 'conjurewp' ) );
 				break;
 			}
 
@@ -1289,7 +1446,7 @@ class Conjure {
 
 			if ( is_wp_error( $attachment_id ) ) {
 				$this->logger->warning(
-					__( 'Skipped a file from the media zip.', 'ConjureWP' ),
+					__( 'Skipped a file from the media zip.', 'conjurewp' ),
 					array(
 						'file'  => $file_name,
 						'error' => $attachment_id->get_error_message(),
@@ -1307,7 +1464,7 @@ class Conjure {
 		}
 
 		$this->logger->info(
-			__( 'Media zip import completed.', 'ConjureWP' ),
+			__( 'Media zip import completed.', 'conjurewp' ),
 			array( 'imported' => $imported )
 		);
 
@@ -1361,7 +1518,7 @@ class Conjure {
 	 */
 	public function pt_importer_new_ajax_request_response_data( $data ) {
 		$data['url']      = admin_url( 'admin-ajax.php' );
-		$data['message']  = esc_html__( 'Installing', 'ConjureWP' );
+		$data['message']  = esc_html__( 'Installing', 'conjurewp' );
 		$data['proceed']  = 'true';
 		$data['action']   = 'conjure_content';
 		$data['content']  = 'content';
@@ -1411,7 +1568,7 @@ class Conjure {
 			update_option( 'page_on_front', $homepage->ID );
 			update_option( 'show_on_front', 'page' );
 
-			$this->logger->debug( __( 'The home page was set', 'ConjureWP' ), array( 'homepage_id' => $homepage ) );
+			$this->logger->debug( __( 'The home page was set', 'conjurewp' ), array( 'homepage_id' => $homepage ) );
 		}
 
 		// Set static blog page.
@@ -1421,7 +1578,7 @@ class Conjure {
 			update_option( 'page_for_posts', $blogpage->ID );
 			update_option( 'show_on_front', 'page' );
 
-			$this->logger->debug( __( 'The blog page was set', 'ConjureWP' ), array( 'blog_page_id' => $blogpage ) );
+			$this->logger->debug( __( 'The blog page was set', 'conjurewp' ), array( 'blog_page_id' => $blogpage ) );
 		}
 	}
 
@@ -1436,7 +1593,7 @@ class Conjure {
 			$hello_world->post_status = 'draft';
 			wp_update_post( $hello_world );
 
-			$this->logger->debug( __( 'The Hello world post status was set to draft', 'ConjureWP' ) );
+			$this->logger->debug( __( 'The Hello world post status was set to draft', 'conjurewp' ) );
 		}
 	}
 
@@ -1498,7 +1655,7 @@ class Conjure {
 			if ( ! empty( $import_file['import_file_name'] ) ) {
 				$filtered_import_file_info[] = $import_file;
 			} else {
-				$this->logger->warning( __( 'This predefined demo import does not have the name parameter: import_file_name', 'ConjureWP' ), $import_file );
+				$this->logger->warning( __( 'This predefined demo import does not have the name parameter: import_file_name', 'conjurewp' ), $import_file );
 			}
 		}
 
@@ -1508,10 +1665,12 @@ class Conjure {
 	/**
 	 * Set the import file base name.
 	 * Check if an existing base name is available (saved in a transient).
+	 *
+	 * @param int $selected_import_index Demo index.
 	 */
-	public function set_import_file_base_name() {
+	public function set_import_file_base_name( $selected_import_index = 0 ) {
 		$this->ensure_import_service();
-		$this->import_service->set_import_file_base_name();
+		$this->import_service->set_import_file_base_name( $selected_import_index );
 	}
 
 	/**
@@ -1541,149 +1700,10 @@ class Conjure {
 	}
 
 	/**
-	 * AJAX callback for the 'conjure_update_selected_import_data_info' action.
-	 */
-
-	/**
-	 * Get the upload directory for Conjure files.
-	 *
-	 * @return string
-	 */
-	private function get_upload_dir() {
-		$upload_dir = wp_upload_dir();
-		$conjure_dir = trailingslashit( $upload_dir['basedir'] ) . 'conjure-uploads/';
-
-		if ( ! file_exists( $conjure_dir ) ) {
-			$mkdir_result = wp_mkdir_p( $conjure_dir );
-
-			if ( ! $mkdir_result || ! file_exists( $conjure_dir ) ) {
-				$error_message = sprintf(
-					/* translators: %s: Upload directory path. */
-					__( 'Failed to create upload directory: %s', 'ConjureWP' ),
-					$conjure_dir
-				);
-
-				$this->logger->error( $error_message );
-
-				return false;
-			}
-
-			// Add .htaccess for security (Apache 2.4+ syntax).
-			$htaccess_content = "# Deny access to all files in this directory\n";
-			$htaccess_content .= "<IfModule mod_authz_core.c>\n";
-			$htaccess_content .= "    Require all denied\n";
-			$htaccess_content .= "</IfModule>\n";
-			$htaccess_content .= "<IfModule !mod_authz_core.c>\n";
-			$htaccess_content .= "    Order deny,allow\n";
-			$htaccess_content .= "    Deny from all\n";
-			$htaccess_content .= "</IfModule>\n";
-			$htaccess_file = $conjure_dir . '.htaccess';
-			global $wp_filesystem;
-			if ( ! function_exists( 'WP_Filesystem' ) ) {
-				require_once ABSPATH . 'wp-admin/includes/file.php';
-			}
-			WP_Filesystem();
-
-			$htaccess_result = $wp_filesystem->put_contents( $htaccess_file, $htaccess_content, FS_CHMOD_FILE );
-
-			if ( false === $htaccess_result ) {
-				$error_message = sprintf(
-					/* translators: %s: Upload directory path. */
-					__( 'Failed to create .htaccess file in upload directory: %s', 'ConjureWP' ),
-					$conjure_dir
-				);
-
-				$this->logger->error( $error_message );
-			}
-
-			// Add index.php to prevent directory listing.
-			$index_file   = $conjure_dir . 'index.php';
-			$index_result = $wp_filesystem->put_contents( $index_file, '<?php // Silence is golden.', FS_CHMOD_FILE );
-
-			if ( false === $index_result ) {
-				$error_message = sprintf(
-					/* translators: %s: Upload directory path. */
-					__( 'Failed to create index.php file in upload directory: %s', 'ConjureWP' ),
-					$conjure_dir
-				);
-
-				$this->logger->error( $error_message );
-			}
-		}
-
-		return $conjure_dir;
-	}
-
-	/**
-	 * AJAX handler for file uploads.
-	 */
-	public function _ajax_delete_uploaded_file() {
-		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'Security check failed.', 'ConjureWP' ) ) );
-		}
-
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'You do not have permission to delete files.', 'ConjureWP' ) ) );
-		}
-
-		$file_type = isset( $_POST['file_type'] ) ? sanitize_key( $_POST['file_type'] ) : '';
-
-		if ( empty( $file_type ) ) {
-			wp_send_json_error( array( 'message' => esc_html__( 'No file type specified.', 'ConjureWP' ) ) );
-		}
-
-		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
-			? conjurewp_get_uploaded_files()
-			: get_transient( 'conjure_uploaded_files' );
-
-		if ( ! empty( $uploaded_files[ $file_type ] ) ) {
-			$file_path = $uploaded_files[ $file_type ]['path'];
-
-			if ( file_exists( $file_path ) ) {
-				wp_delete_file( $file_path );
-			}
-
-			unset( $uploaded_files[ $file_type ] );
-			if ( function_exists( 'conjurewp_set_uploaded_files' ) ) {
-				conjurewp_set_uploaded_files( $uploaded_files );
-			} else {
-				set_transient( 'conjure_uploaded_files', $uploaded_files, HOUR_IN_SECONDS );
-			}
-
-			$this->logger->info( __( 'Uploaded file deleted', 'ConjureWP' ), array( 'type' => $file_type ) );
-		}
-
-		wp_send_json_success( array( 'message' => esc_html__( 'File deleted successfully.', 'ConjureWP' ) ) );
-	}
-
-	/**
 	 * Cleanup all uploaded files.
 	 */
 	public function cleanup_uploaded_files() {
-		if ( ! empty( $this->file_upload_handler ) && method_exists( $this->file_upload_handler, 'cleanup_uploaded_files' ) ) {
-			$this->file_upload_handler->cleanup_uploaded_files();
-			return;
-		}
-
-		$uploaded_files = function_exists( 'conjurewp_get_uploaded_files' )
-			? conjurewp_get_uploaded_files()
-			: get_transient( 'conjure_uploaded_files' );
-
-		if ( ! empty( $uploaded_files ) && is_array( $uploaded_files ) ) {
-			foreach ( $uploaded_files as $file_data ) {
-				if ( ! empty( $file_data['path'] ) && file_exists( $file_data['path'] ) ) {
-					wp_delete_file( $file_data['path'] );
-				}
-			}
-
-			if ( function_exists( 'conjurewp_delete_uploaded_files_transient' ) ) {
-				conjurewp_delete_uploaded_files_transient();
-			} else {
-				delete_transient( 'conjure_uploaded_files' );
-			}
-
-			$this->logger->info( __( 'All uploaded files cleaned up', 'ConjureWP' ) );
-		}
+		$this->file_upload_handler->cleanup_uploaded_files();
 	}
 
 	/**
@@ -1705,22 +1725,6 @@ class Conjure {
 	}
 
 	/**
-	 * Allow import file types (XML, JSON, DAT, WIE) in WordPress media uploads.
-	 *
-	 * @param array $mimes Existing allowed MIME types.
-	 * @return array Modified MIME types.
-	 */
-	public function allow_import_file_types( $mimes ) {
-		// Add support for import file types.
-		$mimes['xml']  = 'application/xml';
-		$mimes['json'] = 'application/json';
-		$mimes['dat']  = 'application/octet-stream';
-		$mimes['wie']  = 'application/json'; // Widget import/export format.
-
-		return apply_filters( 'conjure_allowed_import_mimes', $mimes );
-	}
-
-	/**
 	 * Get individual step completion state.
 	 *
 	 * @param string $step_key The step key to check (e.g., 'plugins', 'content', 'child').
@@ -1737,13 +1741,13 @@ class Conjure {
 	 * @param string $step_key The step key to mark as completed.
 	 */
 	public function mark_step_completed( $step_key ) {
-		$step_states = get_option( 'conjure_' . $this->slug . '_step_completion', array() );
+		$step_states              = get_option( 'conjure_' . $this->slug . '_step_completion', array() );
 		$step_states[ $step_key ] = time();
 		update_option( 'conjure_' . $this->slug . '_step_completion', $step_states );
 
 		$this->logger->info(
 			/* translators: %s: Step key identifier. */
-			sprintf( __( 'Step "%s" marked as completed', 'ConjureWP' ), $step_key ),
+			sprintf( __( 'Step "%s" marked as completed', 'conjurewp' ), $step_key ),
 			array( 'step' => $step_key )
 		);
 	}
@@ -1762,7 +1766,7 @@ class Conjure {
 
 			$this->logger->info(
 				/* translators: %s: Step key identifier. */
-				sprintf( __( 'Step "%s" reset for rerunning', 'ConjureWP' ), $step_key ),
+				sprintf( __( 'Step "%s" reset for rerunning', 'conjurewp' ), $step_key ),
 				array( 'step' => $step_key )
 			);
 		}
@@ -1775,183 +1779,6 @@ class Conjure {
 		delete_option( 'conjure_' . $this->slug . '_step_completion' );
 		delete_option( 'conjure_' . $this->slug . '_completed' );
 
-		$this->logger->info( __( 'All Conjure steps have been reset', 'ConjureWP' ) );
-	}
-
-	/**
-	 * Add admin bar menu for rerunning steps (power users only).
-	 *
-	 * Note: This only appears when CONJURE_TOOLS_ENABLED constant is defined.
-	 * Add this to wp-config.php to enable:
-	 * define( 'CONJURE_TOOLS_ENABLED', true );
-	 *
-	 * @param WP_Admin_Bar $wp_admin_bar The admin bar object.
-	 */
-	public function add_admin_bar_rerun_menu( $wp_admin_bar ) {
-		// Only show to users with manage_options capability.
-		if ( ! current_user_can( 'manage_options' ) ) {
-			return;
-		}
-
-		// Add parent menu item.
-		$wp_admin_bar->add_node(
-			array(
-				'id'    => 'conjure-rerun',
-				'title' => '<span class="ab-icon dashicons-update"></span><span class="ab-label">' . esc_html__( 'Conjure WP', 'ConjureWP' ) . '</span>',
-				'href'  => $this->get_wizard_url(),
-				'meta'  => array(
-					'title' => esc_html__( 'Rerun Conjure WP steps', 'ConjureWP' ),
-				),
-			)
-		);
-
-		// Get step completion states.
-		$step_states = get_option( 'conjure_' . $this->slug . '_step_completion', array() );
-
-		// Define available steps for rerunning.
-		$rerun_steps = array(
-			'child'   => esc_html__( 'Child Theme', 'ConjureWP' ),
-			'license' => esc_html__( 'License Activation', 'ConjureWP' ),
-			'plugins' => esc_html__( 'Plugins', 'ConjureWP' ),
-			'content' => esc_html__( 'Content Import', 'ConjureWP' ),
-		);
-
-		// phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.DynamicHooknameFound -- Legacy theme-specific dynamic hook for backward compatibility.
-		$rerun_steps = apply_filters( $this->theme->template . '_conjure_rerun_steps', $rerun_steps, $this->steps );
-
-		// Add individual step reset options.
-		foreach ( $rerun_steps as $step_key => $step_label ) {
-			// Skip license step if not enabled.
-			if ( 'license' === $step_key && ! $this->license_step_enabled ) {
-				continue;
-			}
-
-			$is_completed = isset( $step_states[ $step_key ] ) && $step_states[ $step_key ];
-			$status_icon  = $is_completed ? '✓' : '○';
-
-			$wp_admin_bar->add_node(
-				array(
-					'parent' => 'conjure-rerun',
-					'id'     => 'conjure-rerun-' . $step_key,
-					'title'  => $status_icon . ' ' . $step_label,
-					'href'   => wp_nonce_url(
-						admin_url( '?conjure_reset_step=' . $step_key ),
-						'conjure_reset_step_' . $step_key,
-						'_conjure_nonce'
-					),
-					'meta'   => array(
-						'title' => sprintf(
-							/* translators: %s: step name */
-							esc_html__( 'Reset and rerun: %s', 'ConjureWP' ),
-							$step_label
-						),
-					),
-				)
-			);
-		}
-
-		// Add divider.
-		$wp_admin_bar->add_node(
-			array(
-				'parent' => 'conjure-rerun',
-				'id'     => 'conjure-rerun-divider',
-				'title'  => '<hr style="margin: 5px 0; border: none; border-top: 1px solid rgba(255,255,255,0.2);">',
-				'href'   => false,
-				'meta'   => array(
-					'html' => '<hr style="margin: 5px 0; border: none; border-top: 1px solid rgba(255,255,255,0.2);">',
-				),
-			)
-		);
-
-		// Add "Reset All" option.
-		$wp_admin_bar->add_node(
-			array(
-				'parent' => 'conjure-rerun',
-				'id'     => 'conjure-reset-all',
-				'title'  => '↻ ' . esc_html__( 'Reset All Steps', 'ConjureWP' ),
-				'href'   => wp_nonce_url(
-					admin_url( '?conjure_reset_step=all' ),
-					'conjure_reset_step_all',
-					'_conjure_nonce'
-				),
-				'meta'   => array(
-					'title' => esc_html__( 'Reset all steps and rerun complete onboarding', 'ConjureWP' ),
-				),
-			)
-		);
-
-		// Add "Open Wizard" option.
-		$wp_admin_bar->add_node(
-			array(
-				'parent' => 'conjure-rerun',
-				'id'     => 'conjure-open-wizard',
-				'title'  => '→ ' . esc_html__( 'Open Wizard', 'ConjureWP' ),
-				'href'   => $this->get_wizard_url(),
-				'meta'   => array(
-					'title' => esc_html__( 'Open Conjure WP setup wizard', 'ConjureWP' ),
-				),
-			)
-		);
-	}
-
-	/**
-	 * Handle step reset requests from admin bar.
-	 */
-	public function handle_step_reset() {
-		// Check if this is a reset request.
-		if ( ! isset( $_GET['conjure_reset_step'] ) || ! isset( $_GET['_conjure_nonce'] ) ) {
-			return;
-		}
-
-		$step  = sanitize_key( wp_unslash( $_GET['conjure_reset_step'] ) );
-		$nonce = sanitize_text_field( wp_unslash( $_GET['_conjure_nonce'] ) );
-
-		// Verify nonce.
-		if ( ! wp_verify_nonce( $nonce, 'conjure_reset_step_' . $step ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'ConjureWP' ) );
-		}
-
-		// Check permissions.
-		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'ConjureWP' ) );
-		}
-
-		// Handle reset.
-		if ( 'all' === $step ) {
-			$this->reset_all_steps();
-			$redirect_url = $this->get_wizard_url();
-			$message = __( 'All steps have been reset. You can now rerun the complete onboarding.', 'ConjureWP' );
-		} else {
-			$this->reset_step( $step );
-			$redirect_url = $this->get_wizard_url( array( 'step' => $step ) );
-			$message = sprintf(
-				/* translators: %s: step name */
-				__( 'Step "%s" has been reset. You can now rerun this step.', 'ConjureWP' ),
-				ucfirst( str_replace( '_', ' ', $step ) )
-			);
-		}
-
-		// Set admin notice.
-		set_transient( 'conjure_admin_notice', $message, 30 );
-
-		// Redirect to the wizard.
-		wp_safe_redirect( $redirect_url );
-		exit;
-	}
-
-	/**
-	 * Display admin notices for step resets.
-	 */
-	public function display_admin_notices() {
-		$message = get_transient( 'conjure_admin_notice' );
-
-		if ( $message ) {
-			delete_transient( 'conjure_admin_notice' );
-			?>
-			<div class="notice notice-success is-dismissible">
-				<p><strong><?php echo esc_html__( 'Conjure WP:', 'ConjureWP' ); ?></strong> <?php echo esc_html( $message ); ?></p>
-			</div>
-			<?php
-		}
+		$this->logger->info( __( 'All Conjure steps have been reset', 'conjurewp' ) );
 	}
 }

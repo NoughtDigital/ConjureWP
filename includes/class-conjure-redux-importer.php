@@ -37,12 +37,12 @@ class Conjure_Redux_Importer {
 			if ( null === $redux_options_data || ! is_array( $redux_options_data ) ) {
 				continue;
 			}
-			$redux_framework        = ReduxFrameworkInstances::get_instance( $redux_item['option_name'] );
+			$redux_framework = ReduxFrameworkInstances::get_instance( $redux_item['option_name'] );
 
 			if ( isset( $redux_framework->args['opt_name'] ) ) {
 				$redux_framework->set_options( $redux_options_data );
 
-				Conjure_Logger::get_instance()->debug( __( 'The Redux Framework data was imported', 'ConjureWP' ), $redux_item );
+				Conjure_Logger::get_instance()->debug( __( 'The Redux Framework data was imported', 'conjurewp' ), $redux_item );
 			}
 		}
 

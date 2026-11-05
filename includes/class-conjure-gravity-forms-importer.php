@@ -24,12 +24,12 @@ class Conjure_Gravity_Forms_Importer {
 		if ( ! self::is_gravity_forms_active() ) {
 			return new WP_Error(
 				'gf_inactive',
-				__( 'Gravity Forms is not active. Form import was skipped.', 'ConjureWP' )
+				__( 'Gravity Forms is not active. Form import was skipped.', 'conjurewp' )
 			);
 		}
 
 		if ( empty( $file_path ) ) {
-			return new WP_Error( 'gf_forms_missing', __( 'Gravity Forms import file was not found.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_forms_missing', __( 'Gravity Forms import file was not found.', 'conjurewp' ) );
 		}
 
 		if ( is_dir( $file_path ) ) {
@@ -37,7 +37,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		if ( ! file_exists( $file_path ) ) {
-			return new WP_Error( 'gf_forms_missing', __( 'Gravity Forms import file was not found.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_forms_missing', __( 'Gravity Forms import file was not found.', 'conjurewp' ) );
 		}
 
 		$extension = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
@@ -55,7 +55,7 @@ class Conjure_Gravity_Forms_Importer {
 		if ( $imported < 1 ) {
 			return new WP_Error(
 				'gf_forms_empty',
-				__( 'No Gravity Forms could be imported from the file provided.', 'ConjureWP' )
+				__( 'No Gravity Forms could be imported from the file provided.', 'conjurewp' )
 			);
 		}
 
@@ -72,7 +72,7 @@ class Conjure_Gravity_Forms_Importer {
 		if ( ! self::is_gravity_forms_active() ) {
 			return new WP_Error(
 				'gf_inactive',
-				__( 'Gravity Forms is not active. Entry import was skipped.', 'ConjureWP' )
+				__( 'Gravity Forms is not active. Entry import was skipped.', 'conjurewp' )
 			);
 		}
 
@@ -85,7 +85,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		if ( empty( $file_path ) ) {
-			return new WP_Error( 'gf_entries_missing', __( 'Gravity Forms entries file was not found.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_missing', __( 'Gravity Forms entries file was not found.', 'conjurewp' ) );
 		}
 
 		if ( is_dir( $file_path ) ) {
@@ -93,7 +93,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		if ( ! file_exists( $file_path ) ) {
-			return new WP_Error( 'gf_entries_missing', __( 'Gravity Forms entries file was not found.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_missing', __( 'Gravity Forms entries file was not found.', 'conjurewp' ) );
 		}
 
 		$extension = strtolower( pathinfo( $file_path, PATHINFO_EXTENSION ) );
@@ -112,11 +112,13 @@ class Conjure_Gravity_Forms_Importer {
 
 		return new WP_Error(
 			'gf_entries_invalid_type',
-			__( 'Gravity Forms entries import requires a .json, .csv, or .zip file.', 'ConjureWP' )
+			__( 'Gravity Forms entries import requires a .json, .csv, or .zip file.', 'conjurewp' )
 		);
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @return bool
 	 */
 	protected static function is_gravity_forms_active() {
@@ -137,7 +139,7 @@ class Conjure_Gravity_Forms_Importer {
 			if ( -1 === (int) $count ) {
 				return new WP_Error(
 					'gf_forms_version',
-					__( 'The Gravity Forms export version is not compatible with this site.', 'ConjureWP' )
+					__( 'The Gravity Forms export version is not compatible with this site.', 'conjurewp' )
 				);
 			}
 
@@ -147,7 +149,7 @@ class Conjure_Gravity_Forms_Importer {
 		$contents = file_get_contents( $file_path );
 
 		if ( false === $contents ) {
-			return new WP_Error( 'gf_forms_read_failed', __( 'Could not read the Gravity Forms export file.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_forms_read_failed', __( 'Could not read the Gravity Forms export file.', 'conjurewp' ) );
 		}
 
 		if ( class_exists( 'GFExport' ) && method_exists( 'GFExport', 'import_json' ) ) {
@@ -157,7 +159,7 @@ class Conjure_Gravity_Forms_Importer {
 			if ( -1 === (int) $count ) {
 				return new WP_Error(
 					'gf_forms_version',
-					__( 'The Gravity Forms export version is not compatible with this site.', 'ConjureWP' )
+					__( 'The Gravity Forms export version is not compatible with this site.', 'conjurewp' )
 				);
 			}
 
@@ -166,11 +168,13 @@ class Conjure_Gravity_Forms_Importer {
 
 		return new WP_Error(
 			'gf_forms_unavailable',
-			__( 'Gravity Forms export tools are not available on this site.', 'ConjureWP' )
+			__( 'Gravity Forms export tools are not available on this site.', 'conjurewp' )
 		);
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $directory Directory path.
 	 * @return bool|WP_Error
 	 */
@@ -189,7 +193,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		if ( $imported < 1 ) {
-			$message = ! empty( $errors ) ? implode( ' ', array_unique( $errors ) ) : __( 'No Gravity Forms export files were found in the directory.', 'ConjureWP' );
+			$message = ! empty( $errors ) ? implode( ' ', array_unique( $errors ) ) : __( 'No Gravity Forms export files were found in the directory.', 'conjurewp' );
 
 			return new WP_Error( 'gf_forms_empty', $message );
 		}
@@ -198,6 +202,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $zip_path Zip path.
 	 * @return bool|WP_Error
 	 */
@@ -215,6 +221,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $directory Directory path.
 	 * @param int    $form_id   Optional target form ID.
 	 * @return bool|WP_Error
@@ -240,7 +248,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		if ( $imported < 1 ) {
-			$message = ! empty( $errors ) ? implode( ' ', array_unique( $errors ) ) : __( 'No Gravity Forms entry files were found in the directory.', 'ConjureWP' );
+			$message = ! empty( $errors ) ? implode( ' ', array_unique( $errors ) ) : __( 'No Gravity Forms entry files were found in the directory.', 'conjurewp' );
 
 			return new WP_Error( 'gf_entries_empty', $message );
 		}
@@ -249,6 +257,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $zip_path Zip path.
 	 * @param int    $form_id  Optional target form ID.
 	 * @return bool|WP_Error
@@ -267,6 +277,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $file_path JSON file path.
 	 * @param int    $form_id   Optional form ID.
 	 * @return bool|WP_Error
@@ -275,7 +287,7 @@ class Conjure_Gravity_Forms_Importer {
 		$raw = file_get_contents( $file_path );
 
 		if ( false === $raw ) {
-			return new WP_Error( 'gf_entries_read_failed', __( 'Could not read the entries JSON file.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_read_failed', __( 'Could not read the entries JSON file.', 'conjurewp' ) );
 		}
 
 		$data = function_exists( 'conjurewp_json_decode' )
@@ -283,13 +295,15 @@ class Conjure_Gravity_Forms_Importer {
 			: json_decode( $raw, true );
 
 		if ( ! is_array( $data ) ) {
-			return new WP_Error( 'gf_entries_invalid_json', __( 'The entries file does not contain valid JSON.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_invalid_json', __( 'The entries file does not contain valid JSON.', 'conjurewp' ) );
 		}
 
 		return self::import_entries_data( $data, $form_id );
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $file_path CSV file path.
 	 * @param int    $form_id   Target form ID (required when not in file).
 	 * @return bool|WP_Error
@@ -298,34 +312,34 @@ class Conjure_Gravity_Forms_Importer {
 		if ( $form_id < 1 ) {
 			return new WP_Error(
 				'gf_entries_form_required',
-				__( 'CSV entry import requires the target form to exist on this site. Import forms first, or use a JSON export that includes form_id.', 'ConjureWP' )
+				__( 'CSV entry import requires the target form to exist on this site. Import forms first, or use a JSON export that includes form_id.', 'conjurewp' )
 			);
 		}
 
 		if ( ! method_exists( 'GFAPI', 'get_form' ) || ! GFAPI::get_form( $form_id ) ) {
 			return new WP_Error(
 				'gf_entries_form_missing',
-				__( 'The target Gravity Form for entry import does not exist.', 'ConjureWP' )
+				__( 'The target Gravity Form for entry import does not exist.', 'conjurewp' )
 			);
 		}
 
 		$handle = fopen( $file_path, 'r' ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
 
 		if ( false === $handle ) {
-			return new WP_Error( 'gf_entries_read_failed', __( 'Could not read the entries CSV file.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_read_failed', __( 'Could not read the entries CSV file.', 'conjurewp' ) );
 		}
 
 		$headers = fgetcsv( $handle );
 
 		if ( empty( $headers ) || ! is_array( $headers ) ) {
 			fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
-			return new WP_Error( 'gf_entries_csv_invalid', __( 'The entries CSV file has no header row.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_csv_invalid', __( 'The entries CSV file has no header row.', 'conjurewp' ) );
 		}
 
 		$field_map = self::map_csv_headers_to_field_ids( $form_id, $headers );
 		$entries   = array();
 
-		while ( ( $row = fgetcsv( $handle ) ) !== false ) { // phpcs:ignore WordPress.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
+		while ( ( $row = fgetcsv( $handle ) ) !== false ) { // phpcs:ignore Generic.CodeAnalysis.AssignmentInCondition.FoundInWhileCondition
 			if ( empty( $row ) || ! is_array( $row ) ) {
 				continue;
 			}
@@ -337,7 +351,7 @@ class Conjure_Gravity_Forms_Importer {
 					continue;
 				}
 
-				$field_id = $field_map[ $headers[ $index ] ];
+				$field_id                    = $field_map[ $headers[ $index ] ];
 				$entry[ (string) $field_id ] = $value;
 			}
 
@@ -349,13 +363,15 @@ class Conjure_Gravity_Forms_Importer {
 		fclose( $handle ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
 
 		if ( empty( $entries ) ) {
-			return new WP_Error( 'gf_entries_csv_empty', __( 'No entries could be mapped from the CSV file.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_entries_csv_empty', __( 'No entries could be mapped from the CSV file.', 'conjurewp' ) );
 		}
 
 		return self::persist_entries( $entries, $form_id );
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param array $data    Parsed JSON.
 	 * @param int   $form_id Optional form ID override.
 	 * @return bool|WP_Error
@@ -384,7 +400,7 @@ class Conjure_Gravity_Forms_Importer {
 		if ( empty( $entries ) ) {
 			return new WP_Error(
 				'gf_entries_invalid_json',
-				__( 'The entries JSON file does not contain recognisable Gravity Forms entry data.', 'ConjureWP' )
+				__( 'The entries JSON file does not contain recognisable Gravity Forms entry data.', 'conjurewp' )
 			);
 		}
 
@@ -392,13 +408,15 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param array $entries Entry payloads.
 	 * @param int   $form_id Optional default form ID.
 	 * @return bool|WP_Error
 	 */
 	protected static function persist_entries( $entries, $form_id = 0 ) {
 		if ( ! method_exists( 'GFAPI', 'add_entries' ) ) {
-			return new WP_Error( 'gf_api_unavailable', __( 'Gravity Forms API is not available for entry import.', 'ConjureWP' ) );
+			return new WP_Error( 'gf_api_unavailable', __( 'Gravity Forms API is not available for entry import.', 'conjurewp' ) );
 		}
 
 		$prepared = array();
@@ -430,7 +448,7 @@ class Conjure_Gravity_Forms_Importer {
 		if ( empty( $prepared ) ) {
 			return new WP_Error(
 				'gf_entries_no_form',
-				__( 'No entries could be imported. Import your forms first, or include form_id in the export.', 'ConjureWP' )
+				__( 'No entries could be imported. Import your forms first, or include form_id in the export.', 'conjurewp' )
 			);
 		}
 
@@ -442,7 +460,7 @@ class Conjure_Gravity_Forms_Importer {
 		}
 
 		Conjure_Logger::get_instance()->info(
-			__( 'Gravity Forms entries imported', 'ConjureWP' ),
+			__( 'Gravity Forms entries imported', 'conjurewp' ),
 			array( 'count' => count( $prepared ) )
 		);
 
@@ -450,6 +468,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param array $entry Possible entry.
 	 * @return bool
 	 */
@@ -518,6 +538,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $root       Search root.
 	 * @param array  $extensions Allowed extensions.
 	 * @return array
@@ -553,27 +575,23 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $zip_path   Zip file.
 	 * @param string $dir_prefix Temp directory prefix.
 	 * @return string|WP_Error
 	 */
 	protected static function extract_zip( $zip_path, $dir_prefix ) {
-		if ( ! function_exists( 'unzip_file' ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+		if ( ! class_exists( 'Conjure_Import_Archive_Helper' ) ) {
+			require_once __DIR__ . '/class-conjure-import-archive-helper.php';
 		}
 
-		$upload_dir = wp_upload_dir();
-		$extract_to = trailingslashit( $upload_dir['basedir'] ) . $dir_prefix . gmdate( 'Y-m-d-His' );
+		$extract_to = Conjure_Import_Archive_Helper::extract_zip( $zip_path, $dir_prefix );
 
-		wp_mkdir_p( $extract_to );
-
-		$unzipped = unzip_file( $zip_path, $extract_to );
-
-		if ( is_wp_error( $unzipped ) ) {
-			self::remove_directory( $extract_to );
+		if ( is_wp_error( $extract_to ) ) {
 			return new WP_Error(
 				'gf_zip_extract_failed',
-				__( 'Failed to extract the uploaded zip archive.', 'ConjureWP' )
+				__( 'Failed to extract the uploaded zip archive.', 'conjurewp' )
 			);
 		}
 
@@ -581,6 +599,8 @@ class Conjure_Gravity_Forms_Importer {
 	}
 
 	/**
+	 * Import or inspect Gravity Forms data.
+	 *
 	 * @param string $dir Directory.
 	 * @return void
 	 */

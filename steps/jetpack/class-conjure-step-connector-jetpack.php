@@ -53,28 +53,28 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'connect_wpcom'      => array(
-				'label'           => __( 'Connect WordPress.com', 'ConjureWP' ),
-				'description'     => __( 'Connect your site to WordPress.com for Jetpack services.', 'ConjureWP' ),
+				'label'           => __( 'Connect WordPress.com', 'conjurewp' ),
+				'description'     => __( 'Connect your site to WordPress.com for Jetpack services.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'enable_backups'     => array(
-				'label'           => __( 'Enable backups', 'ConjureWP' ),
-				'description'     => __( 'Configure Jetpack Backup (VaultPress) for automated site backups.', 'ConjureWP' ),
+				'label'           => __( 'Enable backups', 'conjurewp' ),
+				'description'     => __( 'Configure Jetpack Backup (VaultPress) for automated site backups.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'configure_security' => array(
-				'label'           => __( 'Configure security', 'ConjureWP' ),
-				'description'     => __( 'Enable Jetpack security features including brute force protection and downtime monitoring.', 'ConjureWP' ),
+				'label'           => __( 'Configure security', 'conjurewp' ),
+				'description'     => __( 'Enable Jetpack security features including brute force protection and downtime monitoring.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'setup_analytics'    => array(
-				'label'           => __( 'Setup analytics', 'ConjureWP' ),
-				'description'     => __( 'Enable Jetpack site stats and analytics tracking.', 'ConjureWP' ),
+				'label'           => __( 'Setup analytics', 'conjurewp' ),
+				'description'     => __( 'Enable Jetpack site stats and analytics tracking.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'enable_cdn'         => array(
-				'label'           => __( 'Enable CDN', 'ConjureWP' ),
-				'description'     => __( 'Activate Jetpack Site Accelerator for image and static file CDN.', 'ConjureWP' ),
+				'label'           => __( 'Enable CDN', 'conjurewp' ),
+				'description'     => __( 'Activate Jetpack Site Accelerator for image and static file CDN.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Jetpack Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Jetpack connection, security and performance settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Jetpack Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Jetpack connection, security and performance settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Jetpack is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Jetpack is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Jetpack features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Jetpack features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Jetpack Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Jetpack Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,17 +175,17 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	protected function render_connect_wpcom_fields() {
 		$this->render_checkbox_field(
 			'conjure_jetpack_connect_wpcom',
-			__( 'Enable WordPress.com connection prompt', 'ConjureWP' ),
+			__( 'Enable WordPress.com connection prompt', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_sso',
-			__( 'Enable WordPress.com single sign-on', 'ConjureWP' ),
+			__( 'Enable WordPress.com single sign-on', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_manage',
-			__( 'Enable remote site management', 'ConjureWP' ),
+			__( 'Enable remote site management', 'conjurewp' ),
 			true
 		);
 	}
@@ -195,17 +198,17 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	protected function render_backups_fields() {
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_backups',
-			__( 'Enable Jetpack backups', 'ConjureWP' ),
+			__( 'Enable Jetpack backups', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_backup_real_time',
-			__( 'Enable real-time backups (requires paid plan)', 'ConjureWP' ),
+			__( 'Enable real-time backups (requires paid plan)', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_restore',
-			__( 'Enable one-click restore', 'ConjureWP' ),
+			__( 'Enable one-click restore', 'conjurewp' ),
 			true
 		);
 	}
@@ -218,22 +221,22 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	protected function render_security_fields() {
 		$this->render_checkbox_field(
 			'conjure_jetpack_brute_force_protection',
-			__( 'Enable brute force login protection', 'ConjureWP' ),
+			__( 'Enable brute force login protection', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_downtime_monitoring',
-			__( 'Enable downtime monitoring', 'ConjureWP' ),
+			__( 'Enable downtime monitoring', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_spam_filtering',
-			__( 'Enable spam filtering (Akismet)', 'ConjureWP' ),
+			__( 'Enable spam filtering (Akismet)', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_secure_auth',
-			__( 'Enable secure authentication', 'ConjureWP' ),
+			__( 'Enable secure authentication', 'conjurewp' ),
 			true
 		);
 	}
@@ -246,22 +249,22 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	protected function render_analytics_fields() {
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_stats',
-			__( 'Enable Jetpack site stats', 'ConjureWP' ),
+			__( 'Enable Jetpack site stats', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_search',
-			__( 'Enable Jetpack search (requires paid plan)', 'ConjureWP' ),
+			__( 'Enable Jetpack search (requires paid plan)', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_related_posts',
-			__( 'Enable related posts', 'ConjureWP' ),
+			__( 'Enable related posts', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_hide_stats_smiley',
-			__( 'Hide stats smiley face', 'ConjureWP' ),
+			__( 'Hide stats smiley face', 'conjurewp' ),
 			true
 		);
 	}
@@ -274,17 +277,17 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	protected function render_cdn_fields() {
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_photon',
-			__( 'Enable Jetpack image CDN (Photon)', 'ConjureWP' ),
+			__( 'Enable Jetpack image CDN (Photon)', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_enable_static_cdn',
-			__( 'Enable static file CDN', 'ConjureWP' ),
+			__( 'Enable static file CDN', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_jetpack_lazy_images',
-			__( 'Enable lazy loading for images', 'ConjureWP' ),
+			__( 'Enable lazy loading for images', 'conjurewp' ),
 			true
 		);
 	}
@@ -318,7 +321,7 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Jetpack step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -404,7 +407,7 @@ class Conjure_Step_Connector_Jetpack extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

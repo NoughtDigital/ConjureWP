@@ -31,11 +31,11 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'caching' => array(
+		'caching'  => array(
 			'label'    => 'Caching',
 			'features' => array( 'page_caching' ),
 		),
-		'cloud' => array(
+		'cloud'    => array(
 			'label'    => 'Cloud services',
 			'features' => array( 'quic_cloud', 'image_optimisation' ),
 		),
@@ -52,29 +52,29 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	 */
 	public function get_features() {
 		return array(
-			'page_caching'        => array(
-				'label'           => __( 'Enable page caching', 'ConjureWP' ),
-				'description'     => __( 'Activate LiteSpeed page caching for improved server response times.', 'ConjureWP' ),
+			'page_caching'       => array(
+				'label'           => __( 'Enable page caching', 'conjurewp' ),
+				'description'     => __( 'Activate LiteSpeed page caching for improved server response times.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'quic_cloud'          => array(
-				'label'           => __( 'QUIC.cloud integration', 'ConjureWP' ),
-				'description'     => __( 'Connect to QUIC.cloud for CDN and optimisation services.', 'ConjureWP' ),
+			'quic_cloud'         => array(
+				'label'           => __( 'QUIC.cloud integration', 'conjurewp' ),
+				'description'     => __( 'Connect to QUIC.cloud for CDN and optimisation services.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'image_optimisation'  => array(
-				'label'           => __( 'Image optimisation', 'ConjureWP' ),
-				'description'     => __( 'Configure automatic image compression and WebP conversion.', 'ConjureWP' ),
+			'image_optimisation' => array(
+				'label'           => __( 'Image optimisation', 'conjurewp' ),
+				'description'     => __( 'Configure automatic image compression and WebP conversion.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'object_cache'        => array(
-				'label'           => __( 'Object cache configuration', 'ConjureWP' ),
-				'description'     => __( 'Enable object caching to reduce database queries.', 'ConjureWP' ),
+			'object_cache'       => array(
+				'label'           => __( 'Object cache configuration', 'conjurewp' ),
+				'description'     => __( 'Enable object caching to reduce database queries.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
-			'cdn_setup'           => array(
-				'label'           => __( 'CDN setup', 'ConjureWP' ),
-				'description'     => __( 'Configure CDN settings for static asset delivery.', 'ConjureWP' ),
+			'cdn_setup'          => array(
+				'label'           => __( 'CDN setup', 'conjurewp' ),
+				'description'     => __( 'Configure CDN settings for static asset delivery.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'LiteSpeed Cache Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your LiteSpeed Cache settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'LiteSpeed Cache Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your LiteSpeed Cache settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'LiteSpeed Cache is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'LiteSpeed Cache is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No LiteSpeed Cache features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No LiteSpeed Cache features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply LiteSpeed Cache Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply LiteSpeed Cache Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,22 +175,22 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	protected function render_page_caching_fields() {
 		$this->render_checkbox_field(
 			'conjure_lscache_enable_cache',
-			__( 'Enable page caching', 'ConjureWP' ),
+			__( 'Enable page caching', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_cache_mobile',
-			__( 'Enable separate mobile cache', 'ConjureWP' ),
+			__( 'Enable separate mobile cache', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_cache_logged_in',
-			__( 'Cache pages for logged-in users', 'ConjureWP' ),
+			__( 'Cache pages for logged-in users', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_cache_favicon',
-			__( 'Cache favicon requests', 'ConjureWP' ),
+			__( 'Cache favicon requests', 'conjurewp' ),
 			true
 		);
 	}
@@ -200,14 +203,14 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	protected function render_quic_cloud_fields() {
 		$this->render_checkbox_field(
 			'conjure_lscache_enable_quic_cloud',
-			__( 'Enable QUIC.cloud integration', 'ConjureWP' ),
+			__( 'Enable QUIC.cloud integration', 'conjurewp' ),
 			true
 		);
 		$quic_cloud_email = get_option( 'conjure_lscache_quic_cloud_email', '' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_lscache_quic_cloud_email" class="conjure__field-label">
-				<?php esc_html_e( 'QUIC.cloud account email', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'QUIC.cloud account email', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -220,7 +223,7 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 		<?php
 		$this->render_checkbox_field(
 			'conjure_lscache_quic_cloud_cdn',
-			__( 'Enable QUIC.cloud CDN', 'ConjureWP' ),
+			__( 'Enable QUIC.cloud CDN', 'conjurewp' ),
 			true
 		);
 	}
@@ -233,22 +236,22 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	protected function render_image_optimisation_fields() {
 		$this->render_checkbox_field(
 			'conjure_lscache_optimise_images',
-			__( 'Enable image optimisation', 'ConjureWP' ),
+			__( 'Enable image optimisation', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_webp_conversion',
-			__( 'Enable WebP conversion', 'ConjureWP' ),
+			__( 'Enable WebP conversion', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_lazy_load_images',
-			__( 'Enable lazy loading for images', 'ConjureWP' ),
+			__( 'Enable lazy loading for images', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_responsive_placeholders',
-			__( 'Generate responsive placeholders', 'ConjureWP' ),
+			__( 'Generate responsive placeholders', 'conjurewp' ),
 			false
 		);
 	}
@@ -261,14 +264,14 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	protected function render_object_cache_fields() {
 		$this->render_checkbox_field(
 			'conjure_lscache_enable_object_cache',
-			__( 'Enable object cache', 'ConjureWP' ),
+			__( 'Enable object cache', 'conjurewp' ),
 			false
 		);
 		$ttl = get_option( 'conjure_lscache_object_cache_ttl', '3600' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_lscache_object_cache_ttl" class="conjure__field-label">
-				<?php esc_html_e( 'Object cache TTL (seconds)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Object cache TTL (seconds)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -291,14 +294,14 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	protected function render_cdn_setup_fields() {
 		$this->render_checkbox_field(
 			'conjure_lscache_enable_cdn',
-			__( 'Enable CDN', 'ConjureWP' ),
+			__( 'Enable CDN', 'conjurewp' ),
 			false
 		);
 		$cdn_url = get_option( 'conjure_lscache_cdn_url', '' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_lscache_cdn_url" class="conjure__field-label">
-				<?php esc_html_e( 'CDN URL', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'CDN URL', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -311,17 +314,17 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 		<?php
 		$this->render_checkbox_field(
 			'conjure_lscache_cdn_include_images',
-			__( 'Include images in CDN', 'ConjureWP' ),
+			__( 'Include images in CDN', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_cdn_include_css',
-			__( 'Include CSS files in CDN', 'ConjureWP' ),
+			__( 'Include CSS files in CDN', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_lscache_cdn_include_js',
-			__( 'Include JavaScript files in CDN', 'ConjureWP' ),
+			__( 'Include JavaScript files in CDN', 'conjurewp' ),
 			true
 		);
 	}
@@ -355,7 +358,7 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 	/**
 	 * Handle the LiteSpeed Cache step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -446,7 +449,7 @@ class Conjure_Step_Connector_LiteSpeed_Cache extends Conjure_Step_Connector_Base
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

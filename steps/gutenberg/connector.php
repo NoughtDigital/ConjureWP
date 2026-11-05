@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'gutenberg',
-	'name'        => __( 'Gutenberg Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a block editor setup step to the wizard for pattern guidance, template presets and editor defaults.', 'ConjureWP' ),
+	'name'        => __( 'Gutenberg Connector', 'conjurewp' ),
+	'description' => __( 'Adds a block editor setup step to the wizard for pattern guidance, template presets and editor defaults.', 'conjurewp' ),
 	'step_key'    => 'gutenberg',
-	'step_name'   => __( 'Gutenberg', 'ConjureWP' ),
+	'step_name'   => __( 'Gutenberg', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-gutenberg.php',
 	'class_name'  => 'Conjure_Step_Connector_Gutenberg',
 	'plugin'      => array(

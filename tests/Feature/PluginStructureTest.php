@@ -14,6 +14,8 @@ test('plugin has required directories', function () {
         'languages',
         'examples',
         'steps',
+        'includes/importers',
+        'includes/traits',
     ];
     
     foreach ($requiredDirs as $dir) {
@@ -82,6 +84,7 @@ test('all include classes exist', function () {
         'class-conjure-downloader.php',
         'class-conjure-freemius.php',
         'class-conjure-plugin-installer.php',
+        'class-conjure-plugin-installer-skin.php',
         'class-conjure-premium-features.php',
         'class-conjure-redux-importer.php',
         'class-conjure-acf-json-importer.php',

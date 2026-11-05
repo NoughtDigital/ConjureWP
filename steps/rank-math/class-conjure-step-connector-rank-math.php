@@ -49,28 +49,28 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'search_console'  => array(
-				'label'           => __( 'Connect Google Search Console', 'ConjureWP' ),
-				'description'     => __( 'Connect your Google Search Console account for search analytics integration.', 'ConjureWP' ),
+				'label'           => __( 'Connect Google Search Console', 'conjurewp' ),
+				'description'     => __( 'Connect your Google Search Console account for search analytics integration.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'sitemap'         => array(
-				'label'           => __( 'Configure sitemap', 'ConjureWP' ),
-				'description'     => __( 'Configure XML sitemap settings and post type inclusion.', 'ConjureWP' ),
+				'label'           => __( 'Configure sitemap', 'conjurewp' ),
+				'description'     => __( 'Configure XML sitemap settings and post type inclusion.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'schema_defaults' => array(
-				'label'           => __( 'Schema defaults', 'ConjureWP' ),
-				'description'     => __( 'Configure default structured data schema type for posts and pages.', 'ConjureWP' ),
+				'label'           => __( 'Schema defaults', 'conjurewp' ),
+				'description'     => __( 'Configure default structured data schema type for posts and pages.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'titles_meta'     => array(
-				'label'           => __( 'SEO titles and meta patterns', 'ConjureWP' ),
-				'description'     => __( 'Set default SEO title and meta description patterns for posts, pages and archives.', 'ConjureWP' ),
+				'label'           => __( 'SEO titles and meta patterns', 'conjurewp' ),
+				'description'     => __( 'Set default SEO title and meta description patterns for posts, pages and archives.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'social_previews' => array(
-				'label'           => __( 'Social preview defaults', 'ConjureWP' ),
-				'description'     => __( 'Configure default Open Graph and Twitter card settings for social sharing.', 'ConjureWP' ),
+				'label'           => __( 'Social preview defaults', 'conjurewp' ),
+				'description'     => __( 'Configure default Open Graph and Twitter card settings for social sharing.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -91,21 +91,24 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Rank Math Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Rank Math SEO defaults and search integration below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Rank Math Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Rank Math SEO defaults and search integration below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Rank Math is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Rank Math is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Rank Math features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Rank Math features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -118,10 +121,10 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Rank Math Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Rank Math Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -168,14 +171,14 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	protected function render_search_console_fields() {
 		$this->render_checkbox_field(
 			'conjure_rm_connect_search_console',
-			__( 'Enable Google Search Console connection prompt', 'ConjureWP' ),
+			__( 'Enable Google Search Console connection prompt', 'conjurewp' ),
 			true
 		);
 		$property_url = get_option( 'conjure_rm_search_console_property', '' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_search_console_property" class="conjure__field-label">
-				<?php esc_html_e( 'Search Console property URL', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Search Console property URL', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -196,17 +199,17 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	protected function render_sitemap_fields() {
 		$this->render_checkbox_field(
 			'conjure_rm_enable_sitemap',
-			__( 'Enable XML sitemap', 'ConjureWP' ),
+			__( 'Enable XML sitemap', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_rm_sitemap_include_images',
-			__( 'Include images in sitemap', 'ConjureWP' ),
+			__( 'Include images in sitemap', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_rm_sitemap_ping_search_engines',
-			__( 'Ping search engines on sitemap update', 'ConjureWP' ),
+			__( 'Ping search engines on sitemap update', 'conjurewp' ),
 			true
 		);
 	}
@@ -219,15 +222,15 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	protected function render_schema_defaults_fields() {
 		$current_type = get_option( 'conjure_rm_default_schema_type', 'Article' );
 		$schema_types = array(
-			'Article'      => __( 'Article', 'ConjureWP' ),
-			'WebPage'      => __( 'WebPage', 'ConjureWP' ),
-			'NewsArticle'  => __( 'NewsArticle', 'ConjureWP' ),
-			'BlogPosting'  => __( 'BlogPosting', 'ConjureWP' ),
+			'Article'     => __( 'Article', 'conjurewp' ),
+			'WebPage'     => __( 'WebPage', 'conjurewp' ),
+			'NewsArticle' => __( 'NewsArticle', 'conjurewp' ),
+			'BlogPosting' => __( 'BlogPosting', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_default_schema_type" class="conjure__field-label">
-				<?php esc_html_e( 'Default schema type', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default schema type', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_rm_default_schema_type" name="conjure_rm_default_schema_type" class="conjure__select">
 				<?php foreach ( $schema_types as $val => $label ) : ?>
@@ -240,7 +243,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_rm_enable_schema_for_pages',
-			__( 'Enable schema markup for pages', 'ConjureWP' ),
+			__( 'Enable schema markup for pages', 'conjurewp' ),
 			true
 		);
 	}
@@ -255,7 +258,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_title_separator" class="conjure__field-label">
-				<?php esc_html_e( 'Title separator', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Title separator', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -270,7 +273,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_post_title_pattern" class="conjure__field-label">
-				<?php esc_html_e( 'Post title pattern', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Post title pattern', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -285,7 +288,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_page_title_pattern" class="conjure__field-label">
-				<?php esc_html_e( 'Page title pattern', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Page title pattern', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -298,7 +301,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_rm_noindex_empty_taxonomies',
-			__( 'Set empty taxonomies to noindex', 'ConjureWP' ),
+			__( 'Set empty taxonomies to noindex', 'conjurewp' ),
 			true
 		);
 	}
@@ -311,23 +314,23 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	protected function render_social_previews_fields() {
 		$this->render_checkbox_field(
 			'conjure_rm_enable_opengraph',
-			__( 'Enable Open Graph meta tags', 'ConjureWP' ),
+			__( 'Enable Open Graph meta tags', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_rm_enable_twitter_cards',
-			__( 'Enable Twitter card meta tags', 'ConjureWP' ),
+			__( 'Enable Twitter card meta tags', 'conjurewp' ),
 			true
 		);
 		$current_card_type = get_option( 'conjure_rm_twitter_card_type', 'summary_large_image' );
 		$card_types        = array(
-			'summary'             => __( 'summary', 'ConjureWP' ),
-			'summary_large_image' => __( 'summary_large_image', 'ConjureWP' ),
+			'summary'             => __( 'summary', 'conjurewp' ),
+			'summary_large_image' => __( 'summary_large_image', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_rm_twitter_card_type" class="conjure__field-label">
-				<?php esc_html_e( 'Default Twitter card type', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default Twitter card type', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_rm_twitter_card_type" name="conjure_rm_twitter_card_type" class="conjure__select">
 				<?php foreach ( $card_types as $val => $label ) : ?>
@@ -369,7 +372,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Rank Math step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -468,7 +471,7 @@ class Conjure_Step_Connector_Rank_Math extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'elementor',
-	'name'        => __( 'Elementor Connector', 'ConjureWP' ),
-	'description' => __( 'Adds an Elementor setup step to the wizard for guided template imports and builder-specific hand-off screens.', 'ConjureWP' ),
+	'name'        => __( 'Elementor Connector', 'conjurewp' ),
+	'description' => __( 'Adds an Elementor setup step to the wizard for guided template imports and builder-specific hand-off screens.', 'conjurewp' ),
 	'step_key'    => 'elementor',
-	'step_name'   => __( 'Elementor', 'ConjureWP' ),
+	'step_name'   => __( 'Elementor', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-elementor.php',
 	'class_name'  => 'Conjure_Step_Connector_Elementor',
 	'plugin'      => array(

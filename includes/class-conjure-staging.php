@@ -25,8 +25,9 @@ class Conjure_Staging {
 		$reasons  = array();
 		$provider = '';
 
-		$staging_hosts = array( 'localhost', '127.0.0.1', '.local', '.test', '.test', 'staging.', '.wpengine.com', '.kinsta.cloud', '.pantheonsite.io', '.myftpupload.com', '.flywheelsites.com', '.cloudwaysapps.com' );
+		$staging_hosts = array( 'localhost', '127.0.0.1', '.local', '.test', 'staging.', '.wpengine.com', '.kinsta.cloud', '.pantheonsite.io', '.myftpupload.com', '.flywheelsites.com', '.cloudwaysapps.com' );
 		foreach ( $staging_hosts as $needle ) {
+			// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda -- Both sides are dynamic host strings.
 			if ( false !== strpos( $host, $needle ) || $host === ltrim( $needle, '.' ) ) {
 				$reasons[] = 'hostname:' . $needle;
 				$provider  = $needle;
@@ -83,8 +84,8 @@ class Conjure_Staging {
 	public static function advisory_message() {
 		$detect = self::detect();
 		if ( empty( $detect['is_staging'] ) ) {
-			return __( 'This looks like a production site. Import demos on staging first when possible, and take a full backup before continuing.', 'ConjureWP' );
+			return __( 'This looks like a production site. Import demos on staging first when possible, and take a full backup before continuing.', 'conjurewp' );
 		}
-		return __( 'Staging/local environment detected. This is a safer place to import demos before promoting to production.', 'ConjureWP' );
+		return __( 'Staging/local environment detected. This is a safer place to import demos before promoting to production.', 'conjurewp' );
 	}
 }

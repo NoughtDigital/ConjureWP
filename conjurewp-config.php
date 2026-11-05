@@ -18,6 +18,11 @@ if ( ! class_exists( 'Conjure' ) ) {
 	return;
 }
 
+// The onboarding core is not needed for ordinary front-end requests.
+if ( function_exists( 'conjurewp_should_boot_core' ) && ! conjurewp_should_boot_core() ) {
+	return;
+}
+
 /**
  * Set directory locations, text strings, and settings.
  */
@@ -35,7 +40,7 @@ $config = array(
 	'dev_mode'             => defined( 'CONJUREWP_DEV_MODE' ) ? (bool) CONJUREWP_DEV_MODE : false, // Opt-in via CONJUREWP_DEV_MODE; unlocks Pro connectors without licence.
 	'license_step'         => $is_plugin_runtime, // Plugin mode shows ConjureWP licence flow by default, theme embeds default to hidden.
 	'license_required'     => false, // Require the licence activation step (set false to allow users to skip).
-	'license_help_url'     => '', // URL for the licence help icon. When empty: Freemius account (if registered), else https://ConjureWP.com/
+	'license_help_url'     => '', // URL for the licence help icon. When empty: Freemius account (if registered), else https://ConjureWP.com/.
 
 	/**
 	 * PREMIUM FEATURES (ConjureWP Licence Required):
@@ -87,68 +92,68 @@ $config = array(
 );
 
 $strings = array(
-	'admin-menu'               => $is_plugin_runtime ? esc_html__( 'Theme Setup Wizard', 'ConjureWP' ) : esc_html__( 'Theme Setup', 'ConjureWP' ),
+	'admin-menu'               => $is_plugin_runtime ? esc_html__( 'Theme Setup Wizard', 'conjurewp' ) : esc_html__( 'Theme Setup', 'conjurewp' ),
 
 	/* translators: 1: Title Tag 2: Theme Name 3: Closing Title Tag */
-	'title%s%s%s%s'            => esc_html__( '%1$s%2$s Themes &lsaquo; Theme Setup: %3$s%4$s', 'ConjureWP' ),
-	'return-to-dashboard'      => esc_html__( 'Return to the dashboard', 'ConjureWP' ),
-	'ignore'                   => esc_html__( 'Disable this wizard', 'ConjureWP' ),
+	'title%s%s%s%s'            => esc_html__( '%1$s%2$s Themes &lsaquo; Theme Setup: %3$s%4$s', 'conjurewp' ),
+	'return-to-dashboard'      => esc_html__( 'Return to the dashboard', 'conjurewp' ),
+	'ignore'                   => esc_html__( 'Disable this wizard', 'conjurewp' ),
 
-	'btn-skip'                 => esc_html__( 'Skip', 'ConjureWP' ),
-	'btn-next'                 => esc_html__( 'Next', 'ConjureWP' ),
-	'btn-start'                => esc_html__( 'Start', 'ConjureWP' ),
-	'btn-no'                   => esc_html__( 'Cancel', 'ConjureWP' ),
-	'btn-plugins-install'      => esc_html__( 'Install', 'ConjureWP' ),
-	'btn-child-install'        => esc_html__( 'Install', 'ConjureWP' ),
-	'btn-content-install'      => esc_html__( 'Install', 'ConjureWP' ),
-	'btn-import'               => esc_html__( 'Import', 'ConjureWP' ),
-	'btn-license-activate'     => esc_html__( 'Activate', 'ConjureWP' ),
-	'btn-license-skip'         => esc_html__( 'Free Version', 'ConjureWP' ),
+	'btn-skip'                 => esc_html__( 'Skip', 'conjurewp' ),
+	'btn-next'                 => esc_html__( 'Next', 'conjurewp' ),
+	'btn-start'                => esc_html__( 'Start', 'conjurewp' ),
+	'btn-no'                   => esc_html__( 'Cancel', 'conjurewp' ),
+	'btn-plugins-install'      => esc_html__( 'Install', 'conjurewp' ),
+	'btn-child-install'        => esc_html__( 'Install', 'conjurewp' ),
+	'btn-content-install'      => esc_html__( 'Install', 'conjurewp' ),
+	'btn-import'               => esc_html__( 'Import', 'conjurewp' ),
+	'btn-license-activate'     => esc_html__( 'Activate', 'conjurewp' ),
+	'btn-license-skip'         => esc_html__( 'Free Version', 'conjurewp' ),
 
 	/* translators: Theme Name (kept for backwards compatibility, but consider removing %s) */
-	'license-header%s'         => esc_html__( 'Enter Your ConjureWP Licence Key', 'ConjureWP' ),
+	'license-header%s'         => esc_html__( 'Enter Your ConjureWP Licence Key', 'conjurewp' ),
 	/* translators: Theme Name (kept for backwards compatibility, but consider removing %s) */
-	'license-header-success%s' => esc_html__( 'ConjureWP Premium Activated', 'ConjureWP' ),
+	'license-header-success%s' => esc_html__( 'ConjureWP Premium Activated', 'conjurewp' ),
 	/* translators: Theme Name */
-	'license%s'                => esc_html__( 'Enter your ConjureWP licence key to unlock premium features like automatic plugin installation and advanced importing. Theme licences are separate.', 'ConjureWP' ),
-	'license-label'            => esc_html__( 'ConjureWP licence key', 'ConjureWP' ),
-	'license-success%s'        => esc_html__( 'ConjureWP is already registered, so you can go to the next step!', 'ConjureWP' ),
-	'license-json-success%s'   => esc_html__( 'ConjureWP is activated! Premium features are now enabled.', 'ConjureWP' ),
-	'license-tooltip'          => esc_html__( 'Need help?', 'ConjureWP' ),
+	'license%s'                => esc_html__( 'Enter your ConjureWP licence key to unlock premium features like automatic plugin installation and advanced importing. Theme licences are separate.', 'conjurewp' ),
+	'license-label'            => esc_html__( 'ConjureWP licence key', 'conjurewp' ),
+	'license-success%s'        => esc_html__( 'ConjureWP is already registered, so you can go to the next step!', 'conjurewp' ),
+	'license-json-success%s'   => esc_html__( 'ConjureWP is activated! Premium features are now enabled.', 'conjurewp' ),
+	'license-tooltip'          => esc_html__( 'Need help?', 'conjurewp' ),
 
 	/* translators: Theme Name */
-	'welcome-header%s'         => esc_html__( 'Welcome to %s', 'ConjureWP' ),
-	'welcome-header-success%s' => esc_html__( 'Hi. Welcome back', 'ConjureWP' ),
-	'welcome%s'                => esc_html__( 'This wizard will set up your theme, install plugins, and import content. It is optional & should take only a few minutes.', 'ConjureWP' ),
-	'welcome-success%s'        => esc_html__( 'You may have already run this theme setup wizard. If you would like to proceed anyway, click on the "Start" button below.', 'ConjureWP' ),
+	'welcome-header%s'         => esc_html__( 'Welcome to %s', 'conjurewp' ),
+	'welcome-header-success%s' => esc_html__( 'Hi. Welcome back', 'conjurewp' ),
+	'welcome%s'                => esc_html__( 'This wizard will set up your theme, install plugins, and import content. It is optional & should take only a few minutes.', 'conjurewp' ),
+	'welcome-success%s'        => esc_html__( 'You may have already run this theme setup wizard. If you would like to proceed anyway, click on the "Start" button below.', 'conjurewp' ),
 
-	'child-header'             => esc_html__( 'Install Child Theme', 'ConjureWP' ),
-	'child-header-success'     => esc_html__( 'You\'re good to go!', 'ConjureWP' ),
-	'child'                    => esc_html__( 'Let\'s build & activate a child theme so you may easily make theme changes.', 'ConjureWP' ),
-	'child-success%s'          => esc_html__( 'Your child theme has already been installed and is now activated, if it wasn\'t already.', 'ConjureWP' ),
-	'child-action-link'        => esc_html__( 'Learn about child themes', 'ConjureWP' ),
-	'child-json-success%s'     => esc_html__( 'Awesome. Your child theme has already been installed and is now activated.', 'ConjureWP' ),
-	'child-json-already%s'     => esc_html__( 'Awesome. Your child theme has been created and is now activated.', 'ConjureWP' ),
+	'child-header'             => esc_html__( 'Install Child Theme', 'conjurewp' ),
+	'child-header-success'     => esc_html__( 'You\'re good to go!', 'conjurewp' ),
+	'child'                    => esc_html__( 'Let\'s build & activate a child theme so you may easily make theme changes.', 'conjurewp' ),
+	'child-success%s'          => esc_html__( 'Your child theme has already been installed and is now activated, if it wasn\'t already.', 'conjurewp' ),
+	'child-action-link'        => esc_html__( 'Learn about child themes', 'conjurewp' ),
+	'child-json-success%s'     => esc_html__( 'Awesome. Your child theme has already been installed and is now activated.', 'conjurewp' ),
+	'child-json-already%s'     => esc_html__( 'Awesome. Your child theme has been created and is now activated.', 'conjurewp' ),
 
-	'plugins-header'           => esc_html__( 'Install Plugins', 'ConjureWP' ),
-	'plugins-header-success'   => esc_html__( 'You\'re up to speed!', 'ConjureWP' ),
-	'plugins'                  => esc_html__( 'Let\'s install some essential WordPress plugins to get your site up to speed.', 'ConjureWP' ),
-	'plugins-success%s'        => esc_html__( 'The required WordPress plugins are all installed and up to date. Press "Next" to continue the setup wizard.', 'ConjureWP' ),
-	'plugins-action-link'      => esc_html__( 'Plugins', 'ConjureWP' ),
+	'plugins-header'           => esc_html__( 'Install Plugins', 'conjurewp' ),
+	'plugins-header-success'   => esc_html__( 'You\'re up to speed!', 'conjurewp' ),
+	'plugins'                  => esc_html__( 'Let\'s install some essential WordPress plugins to get your site up to speed.', 'conjurewp' ),
+	'plugins-success%s'        => esc_html__( 'The required WordPress plugins are all installed and up to date. Press "Next" to continue the setup wizard.', 'conjurewp' ),
+	'plugins-action-link'      => esc_html__( 'Plugins', 'conjurewp' ),
 
-	'import-header'            => esc_html__( 'Import Content', 'ConjureWP' ),
-	'import'                   => esc_html__( 'Let\'s import content to your website, to help you get familiar with the theme.', 'ConjureWP' ),
-	'import-action-link'       => esc_html__( 'Advanced', 'ConjureWP' ),
+	'import-header'            => esc_html__( 'Import Content', 'conjurewp' ),
+	'import'                   => esc_html__( 'Let\'s import content to your website, to help you get familiar with the theme.', 'conjurewp' ),
+	'import-action-link'       => esc_html__( 'Advanced', 'conjurewp' ),
 
-	'ready-header'             => esc_html__( 'All done. Have fun!', 'ConjureWP' ),
+	'ready-header'             => esc_html__( 'All done. Have fun!', 'conjurewp' ),
 
 	/* translators: Theme Author link */
-	'ready%s'                  => sprintf( 'Your website is all set up. Built with care by <a href="%1$s" target="_blank">%2$s</a>.', 'https://nought.digital', esc_html__( 'Nought Digital Team', 'ConjureWP' ) ),
-	'ready-action-link'        => esc_html__( 'Extras', 'ConjureWP' ),
-	'ready-big-button'         => esc_html__( 'View your website', 'ConjureWP' ),
-	'ready-link-1'             => sprintf( '<a href="%1$s" target="_blank">%2$s</a>', 'https://wordpress.org/support/', esc_html__( 'Explore WordPress', 'ConjureWP' ) ),
-	'ready-link-2'             => sprintf( '<a href="%1$s" target="_blank">%2$s</a>', 'https://github.com/NoughtDigital/ConjureWP', esc_html__( 'Get Help', 'ConjureWP' ) ),
-	'ready-link-3'             => sprintf( '<a href="%1$s">%2$s</a>', admin_url( 'customize.php' ), esc_html__( 'Start Customising', 'ConjureWP' ) ),
+	'ready%s'                  => sprintf( 'Your website is all set up. Built with care by <a href="%1$s" target="_blank">%2$s</a>.', 'https://nought.digital', esc_html__( 'Nought Digital Team', 'conjurewp' ) ),
+	'ready-action-link'        => esc_html__( 'Extras', 'conjurewp' ),
+	'ready-big-button'         => esc_html__( 'View your website', 'conjurewp' ),
+	'ready-link-1'             => sprintf( '<a href="%1$s" target="_blank">%2$s</a>', 'https://wordpress.org/support/', esc_html__( 'Explore WordPress', 'conjurewp' ) ),
+	'ready-link-2'             => sprintf( '<a href="%1$s" target="_blank">%2$s</a>', 'https://github.com/NoughtDigital/ConjureWP', esc_html__( 'Get Help', 'conjurewp' ) ),
+	'ready-link-3'             => sprintf( '<a href="%1$s">%2$s</a>', admin_url( 'customize.php' ), esc_html__( 'Start Customising', 'conjurewp' ) ),
 );
 
 /**

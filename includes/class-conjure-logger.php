@@ -1,150 +1,164 @@
 <?php
 /**
- * Logger Class
+ * Logger class.
  *
- * The logger class, which will abstract the use of the monolog library.
- * More about monolog: https://github.com/Seldaek/monolog
+ * Lightweight file logger for ConjureWP. It intentionally does not depend on
+ * a third-party logging package so another plugin loading a different version
+ * of Monolog cannot cause a fatal class/interface collision.
  *
- * @package Conjure WP
+ * @package ConjureWP
  */
 
-use Monolog\Logger as MonologLogger;
-use Monolog\Handler\StreamHandler;
-use Monolog\Formatter\LineFormatter;
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
 
 /**
- * Logger class for handling log operations.
+ * Logger for handling ConjureWP log operations.
  */
 class Conjure_Logger {
+
+	const DEBUG     = 100;
+	const INFO      = 200;
+	const NOTICE    = 250;
+	const WARNING   = 300;
+	const ERROR     = 400;
+	const CRITICAL  = 500;
+	const ALERT     = 550;
+	const EMERGENCY = 600;
+
 	/**
-	 * Instance of the monolog logger class.
+	 * Whether the logger is ready.
 	 *
-	 * @var object
+	 * @var bool
 	 */
-	private $log;
-
+	private $log = false;
 
 	/**
-	 * The absolute path to the log file.
+	 * Absolute path to the log file.
 	 *
 	 * @var string
 	 */
 	private $log_path;
 
-
 	/**
-	 * The name of the logger instance.
+	 * Logger name used in the log prefix.
 	 *
 	 * @var string
 	 */
 	private $logger_name;
 
-
 	/**
-	 * The instance *Singleton* of this class
+	 * Singleton instance.
 	 *
-	 * @var object
+	 * @var Conjure_Logger|null
 	 */
 	private static $instance;
 
-
 	/**
-	 * Logger configuration options.
+	 * Logger configuration.
 	 *
 	 * @var array
 	 */
 	private $config;
 
+	/**
+	 * Whether the log directory has been prepared.
+	 *
+	 * Deferred so ordinary front-end requests do not touch the filesystem.
+	 *
+	 * @var bool
+	 */
+	private $initialized = false;
 
 	/**
-	 * Returns the *Singleton* instance of this class.
+	 * Get the singleton instance.
 	 *
-	 * Priority order for config (theme-first approach):
-	 * 1. Passed $config parameter
-	 * 2. Filter hook 'conjurewp_logger_config' (THEME LEVEL CONTROL)
-	 * 3. wp-config.php constant CONJUREWP_LOGGER_CONFIG (SERVER LEVEL OVERRIDE)
-	 * 4. Default config from ConjureWP-config.php
-	 *
-	 * @param array $config Optional configuration array (only used on first instantiation).
-	 *
-	 * @return object EasyDigitalDownloadsFastspring *Singleton* instance.
-	 *
-	 * @codeCoverageIgnore Nothing to test, default PHP singleton functionality.
+	 * @param array $config Optional configuration (used on first call or updates).
+	 * @return Conjure_Logger
 	 */
 	public static function get_instance( $config = array() ) {
 		if ( null === static::$instance ) {
-			// If no config passed, check for filter (theme-level control).
 			if ( empty( $config ) ) {
 				$config = apply_filters( 'conjurewp_logger_config', array() );
 			}
 
-			// If still empty, check wp-config.php constant (server-level override).
 			if ( empty( $config ) && defined( 'CONJUREWP_LOGGER_CONFIG' ) ) {
 				$config = CONJUREWP_LOGGER_CONFIG;
 			}
 
 			static::$instance = new static( null, 'conjure-logger', $config );
 		} elseif ( ! empty( $config ) ) {
-			// Allow updating config after instantiation.
 			static::$instance->update_config( $config );
 		}
 
 		return static::$instance;
 	}
 
-
 	/**
-	 * Logger constructor.
+	 * Constructor.
 	 *
-	 * Protected constructor to prevent creating a new instance of the
-	 * *Singleton* via the `new` operator from outside of this class.
-	 *
-	 * @param string $log_path Path to the log file.
-	 * @param string $name     Name of the logger instance.
-	 * @param array  $config   Configuration options.
+	 * @param string|null $log_path Log file path.
+	 * @param string      $name     Logger name.
+	 * @param array       $config   Configuration.
 	 */
 	protected function __construct( $log_path = null, $name = 'conjure-logger', $config = array() ) {
 		$this->log_path    = $log_path;
 		$this->logger_name = $name;
 
-		// Default configuration.
 		$default_config = array(
 			'enable_rotation'  => true,
 			'max_files'        => 5,
 			'max_file_size_mb' => 10,
-			'min_log_level'    => MonologLogger::INFO,
+			'min_log_level'    => self::INFO,
 		);
 
 		$this->config = wp_parse_args( $config, $default_config );
 
-		// If WP_DEBUG is enabled, automatically use DEBUG level.
 		if ( $this->is_debug_mode() ) {
-			$this->config['min_log_level'] = MonologLogger::DEBUG;
+			$this->config['min_log_level'] = self::DEBUG;
 		}
 
-		// Convert string log levels to Monolog constants.
 		$this->config['min_log_level'] = $this->parse_log_level( $this->config['min_log_level'] );
+	}
+
+	/**
+	 * Prepare the log directory and file on first use.
+	 *
+	 * @return void
+	 */
+	private function ensure_initialized() {
+		if ( $this->initialized ) {
+			return;
+		}
+
+		$this->initialized = true;
 
 		if ( empty( $this->log_path ) ) {
 			$upload_dir = wp_upload_dir();
-			$logger_dir = $upload_dir['basedir'] . '/conjure-wp';
+
+			if ( ! empty( $upload_dir['error'] ) ) {
+				return;
+			}
+
+			$logger_dir = trailingslashit( $upload_dir['basedir'] ) . 'conjure-wp';
 
 			if ( ! file_exists( $logger_dir ) ) {
 				wp_mkdir_p( $logger_dir );
+			}
 
-				global $wp_filesystem;
-				if ( ! function_exists( 'WP_Filesystem' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/file.php';
-				}
-				WP_Filesystem();
+			global $wp_filesystem;
+			if ( ! function_exists( 'WP_Filesystem' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+			WP_Filesystem();
 
-				// Add index.php to prevent directory listing.
+			if ( $wp_filesystem instanceof WP_Filesystem_Base ) {
 				$index_file = $logger_dir . '/index.php';
 				if ( ! file_exists( $index_file ) ) {
 					$wp_filesystem->put_contents( $index_file, '<?php // Silence is golden', FS_CHMOD_FILE );
 				}
 
-				// Add .htaccess to protect log files (Apache 2.4+ syntax).
 				$htaccess_file = $logger_dir . '/.htaccess';
 				if ( ! file_exists( $htaccess_file ) ) {
 					$htaccess_content  = "# Protect log files\n";
@@ -167,50 +181,30 @@ class Conjure_Logger {
 		$this->initialize_logger();
 	}
 
-
 	/**
-	 * Initialize the monolog logger class.
+	 * Mark the logger ready.
+	 *
+	 * @return bool
 	 */
 	private function initialize_logger() {
+		$this->initialized = true;
+
 		if ( empty( $this->log_path ) || empty( $this->logger_name ) ) {
+			$this->log = false;
 			return false;
 		}
 
-		try {
-			$this->log = new MonologLogger( $this->logger_name );
-
-			// Use StreamHandler with manual size-based rotation.
-			$handler = new StreamHandler(
-				$this->log_path,
-				$this->config['min_log_level']
-			);
-
-			// Use a clean formatter.
-			$formatter = new LineFormatter(
-				"[%datetime%] %channel%.%level_name%: %message% %context% %extra%\n",
-				'Y-m-d H:i:s',
-				true,
-				true
-			);
-			$handler->setFormatter( $formatter );
-			$this->log->pushHandler( $handler );
-		} catch ( \Exception $e ) {
-			return false;
-		}
+		$this->log = true;
+		return true;
 	}
 
-
 	/**
-	 * Check and rotate log file if it exceeds size limit.
+	 * Check and rotate the log file when it exceeds the configured size.
 	 *
 	 * @return void
 	 */
 	private function maybe_rotate() {
-		if ( ! $this->config['enable_rotation'] ) {
-			return;
-		}
-
-		if ( ! $this->config['max_file_size_mb'] || $this->config['max_file_size_mb'] <= 0 ) {
+		if ( ! $this->config['enable_rotation'] || $this->config['max_file_size_mb'] <= 0 ) {
 			return;
 		}
 
@@ -221,11 +215,10 @@ class Conjure_Logger {
 		$max_bytes = $this->config['max_file_size_mb'] * 1024 * 1024;
 		$file_size = filesize( $this->log_path );
 
-		if ( $file_size >= $max_bytes ) {
+		if ( false !== $file_size && $file_size >= $max_bytes ) {
 			$this->rotate_log_file();
 		}
 	}
-
 
 	/**
 	 * Rotate the log file and clean up old files.
@@ -233,23 +226,13 @@ class Conjure_Logger {
 	 * @return void
 	 */
 	private function rotate_log_file() {
-		// Close existing handler to flush any pending writes.
-		if ( $this->log ) {
-			$handlers = $this->log->getHandlers();
-			foreach ( $handlers as $handler ) {
-				$handler->close();
-			}
-		}
-
 		$log_dir   = dirname( $this->log_path );
 		$log_base  = basename( $this->log_path, '.log' );
 		$date      = gmdate( 'Y-m-d' );
 		$timestamp = time();
 
-		// Generate rotated filename with date and timestamp to avoid collisions.
 		$rotated_file = $log_dir . '/' . $log_base . '-' . $date . '-' . $timestamp . '.log';
 
-		// Rename current log file.
 		if ( file_exists( $this->log_path ) ) {
 			$filesystem = $this->get_filesystem();
 			if ( $filesystem ) {
@@ -257,13 +240,9 @@ class Conjure_Logger {
 			}
 		}
 
-		// Clean up old log files if we exceed max_files.
 		$this->cleanup_old_logs();
-
-		// Reinitialize handler with new file.
 		$this->initialize_logger();
 	}
-
 
 	/**
 	 * Remove old log files beyond the max_files limit.
@@ -273,21 +252,21 @@ class Conjure_Logger {
 	private function cleanup_old_logs() {
 		$log_files = $this->get_all_log_files();
 
-		if ( count( $log_files ) > $this->config['max_files'] ) {
-			// Sort by modification time, oldest first.
-			usort(
-				$log_files,
-				function ( $a, $b ) {
-					return filemtime( $a ) - filemtime( $b );
-				}
-			);
+		if ( count( $log_files ) <= $this->config['max_files'] ) {
+			return;
+		}
 
-			// Remove oldest files beyond the limit.
-			$files_to_remove = array_slice( $log_files, 0, count( $log_files ) - $this->config['max_files'] );
-			foreach ( $files_to_remove as $file ) {
-				if ( file_exists( $file ) ) {
-					wp_delete_file( $file );
-				}
+		usort(
+			$log_files,
+			function ( $a, $b ) {
+				return filemtime( $a ) - filemtime( $b );
+			}
+		);
+
+		$files_to_remove = array_slice( $log_files, 0, count( $log_files ) - $this->config['max_files'] );
+		foreach ( $files_to_remove as $file ) {
+			if ( file_exists( $file ) ) {
+				wp_delete_file( $file );
 			}
 		}
 	}
@@ -295,7 +274,7 @@ class Conjure_Logger {
 	/**
 	 * Get a WP_Filesystem instance.
 	 *
-	 * @return WP_Filesystem_Base|null Filesystem instance or null on failure.
+	 * @return WP_Filesystem_Base|null
 	 */
 	private function get_filesystem() {
 		global $wp_filesystem;
@@ -313,24 +292,97 @@ class Conjure_Logger {
 		return $wp_filesystem instanceof WP_Filesystem_Base ? $wp_filesystem : null;
 	}
 
+	/**
+	 * Write one log line.
+	 *
+	 * @param int    $level   Log level.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
+	 */
+	private function write( $level, $message, $context = array() ) {
+		$this->ensure_initialized();
+
+		if ( ! $this->log || $level < (int) $this->config['min_log_level'] ) {
+			return false;
+		}
+
+		$this->maybe_rotate();
+
+		$line = sprintf(
+			"[%s] %s.%s: %s %s\n",
+			gmdate( 'Y-m-d H:i:s' ),
+			$this->logger_name,
+			$this->level_name( $level ),
+			$this->stringify( $message ),
+			empty( $context ) ? '' : $this->stringify( $context )
+		);
+
+		$written = @file_put_contents( $this->log_path, $line, FILE_APPEND | LOCK_EX ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents,WordPress.PHP.NoSilencedErrors.Discouraged
+
+		return false !== $written;
+	}
+
+	/**
+	 * Convert a log value to a string.
+	 *
+	 * @param mixed $value Value.
+	 * @return string
+	 */
+	private function stringify( $value ) {
+		if ( is_string( $value ) ) {
+			return $value;
+		}
+
+		if ( is_scalar( $value ) || null === $value ) {
+			return (string) $value;
+		}
+
+		$encoded = function_exists( 'wp_json_encode' ) ? wp_json_encode( $value ) : json_encode( $value ); // phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode
+		return false !== $encoded ? $encoded : print_r( $value, true ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_print_r
+	}
+
+	/**
+	 * Get a readable level name.
+	 *
+	 * @param int $level Level.
+	 * @return string
+	 */
+	private function level_name( $level ) {
+		$levels = array(
+			self::DEBUG     => 'DEBUG',
+			self::INFO      => 'INFO',
+			self::NOTICE    => 'NOTICE',
+			self::WARNING   => 'WARNING',
+			self::ERROR     => 'ERROR',
+			self::CRITICAL  => 'CRITICAL',
+			self::ALERT     => 'ALERT',
+			self::EMERGENCY => 'EMERGENCY',
+		);
+
+		return isset( $levels[ $level ] ) ? $levels[ $level ] : 'INFO';
+	}
 
 	/**
 	 * Get the log file path.
 	 *
-	 * @return string The absolute path to the log file.
+	 * @return string
 	 */
 	public function get_log_path() {
+		$this->ensure_initialized();
+
 		return $this->log_path;
 	}
 
-
 	/**
-	 * Get all log files (including rotated ones).
+	 * Get all log files, newest first.
 	 *
-	 * @return array Array of log file paths sorted by modification time (newest first).
+	 * @return array
 	 */
 	public function get_all_log_files() {
-		$log_dir   = dirname( $this->log_path );
+		$this->ensure_initialized();
+
+		$log_dir   = dirname( (string) $this->log_path );
 		$log_files = array();
 
 		if ( ! is_dir( $log_dir ) ) {
@@ -339,7 +391,6 @@ class Conjure_Logger {
 
 		$files = glob( $log_dir . '/main*.log' );
 		if ( ! empty( $files ) ) {
-			// Sort by modification time, newest first.
 			usort(
 				$files,
 				function ( $a, $b ) {
@@ -352,219 +403,158 @@ class Conjure_Logger {
 		return $log_files;
 	}
 
-
 	/**
 	 * Get logger configuration.
 	 *
-	 * @return array Logger configuration.
+	 * @return array
 	 */
 	public function get_config() {
 		return $this->config;
 	}
 
-
 	/**
 	 * Update logger configuration.
 	 *
-	 * @param array $config New configuration values.
+	 * @param array $config New configuration.
+	 * @return void
 	 */
 	public function update_config( $config ) {
 		$this->config = wp_parse_args( $config, $this->config );
 
-		// Convert string log levels to Monolog constants.
 		if ( isset( $config['min_log_level'] ) ) {
 			$this->config['min_log_level'] = $this->parse_log_level( $this->config['min_log_level'] );
 		}
 
-		// Re-initialize logger with new config.
-		$this->initialize_logger();
+		if ( $this->initialized ) {
+			$this->initialize_logger();
+		}
 	}
 
-
 	/**
-	 * Parse log level string to Monolog constant.
+	 * Parse a level string into its numeric value.
 	 *
-	 * @param string|int $level Log level string or constant.
-	 * @return int Monolog log level constant.
+	 * @param string|int $level Level.
+	 * @return int
 	 */
 	private function parse_log_level( $level ) {
-		// If already an integer, return it.
 		if ( is_int( $level ) ) {
 			return $level;
 		}
 
-		// Map string levels to Monolog constants.
 		$level_map = array(
-			'DEBUG'     => MonologLogger::DEBUG,
-			'INFO'      => MonologLogger::INFO,
-			'NOTICE'    => MonologLogger::NOTICE,
-			'WARNING'   => MonologLogger::WARNING,
-			'ERROR'     => MonologLogger::ERROR,
-			'CRITICAL'  => MonologLogger::CRITICAL,
-			'ALERT'     => MonologLogger::ALERT,
-			'EMERGENCY' => MonologLogger::EMERGENCY,
+			'DEBUG'     => self::DEBUG,
+			'INFO'      => self::INFO,
+			'NOTICE'    => self::NOTICE,
+			'WARNING'   => self::WARNING,
+			'ERROR'     => self::ERROR,
+			'CRITICAL'  => self::CRITICAL,
+			'ALERT'     => self::ALERT,
+			'EMERGENCY' => self::EMERGENCY,
 		);
 
-		$level = strtoupper( $level );
-		return isset( $level_map[ $level ] ) ? $level_map[ $level ] : MonologLogger::INFO;
+		$level = strtoupper( (string) $level );
+
+		return isset( $level_map[ $level ] ) ? $level_map[ $level ] : self::INFO;
 	}
 
-
 	/**
-	 * Log message for log level: debug.
+	 * Log a debug message.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function debug( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->debug( $message, $context );
+		return $this->write( self::DEBUG, $message, $context );
 	}
 
 	/**
-	 * Log message for log level: info.
+	 * Log an info message.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function info( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->info( $message, $context );
+		return $this->write( self::INFO, $message, $context );
 	}
 
-
 	/**
-	 * Log message for log level: notice.
+	 * Log a notice.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function notice( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->notice( $message, $context );
+		return $this->write( self::NOTICE, $message, $context );
 	}
 
-
 	/**
-	 * Log message for log level: warning.
+	 * Log a warning.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function warning( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->warning( $message, $context );
+		return $this->write( self::WARNING, $message, $context );
 	}
 
-
 	/**
-	 * Log message for log level: error.
+	 * Log an error.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function error( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->error( $message, $context );
+		return $this->write( self::ERROR, $message, $context );
 	}
 
-
 	/**
-	 * Log message for log level: alert.
+	 * Log an alert.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function alert( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->alert( $message, $context );
+		return $this->write( self::ALERT, $message, $context );
 	}
 
-
 	/**
-	 * Log message for log level: emergency.
+	 * Log an emergency.
 	 *
-	 * @param string $message The log message.
-	 * @param array  $context The log context.
-	 *
-	 * @return boolean Whether the record has been processed.
+	 * @param string $message Message.
+	 * @param array  $context Context.
+	 * @return bool
 	 */
 	public function emergency( $message, $context = array() ) {
-		if ( ! $this->log ) {
-			return false;
-		}
-		$this->maybe_rotate();
-		return $this->log->emergency( $message, $context );
+		return $this->write( self::EMERGENCY, $message, $context );
 	}
 
-
 	/**
-	 * Check if debug mode is active.
+	 * Check whether debug mode is active.
 	 *
-	 * Debug mode is active if:
-	 * - WP_DEBUG is enabled
-	 * - CONJUREWP_DEBUG constant is defined and true
-	 * - conjurewp_debug_mode filter returns true
-	 *
-	 * @return bool True if debug mode is active.
+	 * @return bool
 	 */
 	public function is_debug_mode() {
-		// Check constant.
 		if ( defined( 'CONJUREWP_DEBUG' ) && CONJUREWP_DEBUG ) {
 			return true;
 		}
 
-		// Check WP_DEBUG.
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
 			return true;
 		}
 
-		// Check filter.
-		return apply_filters( 'conjurewp_debug_mode', false );
+		return (bool) apply_filters( 'conjurewp_debug_mode', false );
 	}
 
 	/**
-	 * Private clone method to prevent cloning of the instance of the *Singleton* instance.
+	 * Prevent cloning.
 	 *
 	 * @return void
 	 */
 	private function __clone() {}
-
-
-	/**
-	 * Public unserialize method to prevent unserializing of the *Singleton* instance.
-	 *
-	 * @return void
-	 */
-	public function __wakeup() {}
 }

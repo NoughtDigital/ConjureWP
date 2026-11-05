@@ -33,7 +33,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'fields' => array(
+		'fields'    => array(
 			'label'    => 'Field groups',
 			'features' => array( 'field_group_config', 'starter_field_groups' ),
 		),
@@ -41,7 +41,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 			'label'    => 'Developer settings',
 			'features' => array( 'json_sync', 'options_pages' ),
 		),
-		'content' => array(
+		'content'   => array(
 			'label'    => 'Content structure',
 			'features' => array( 'content_structure' ),
 		),
@@ -54,29 +54,29 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	 */
 	public function get_features() {
 		return array(
-			'field_group_config'  => array(
-				'label'           => __( 'Field group configuration', 'ConjureWP' ),
-				'description'     => __( 'Configure default field group settings and editor compatibility options.', 'ConjureWP' ),
+			'field_group_config'   => array(
+				'label'           => __( 'Field group configuration', 'conjurewp' ),
+				'description'     => __( 'Configure default field group settings and editor compatibility options.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'starter_field_groups' => array(
-				'label'           => __( 'Starter field groups', 'ConjureWP' ),
-				'description'     => __( 'Create commonly used starter field groups during onboarding.', 'ConjureWP' ),
+				'label'           => __( 'Starter field groups', 'conjurewp' ),
+				'description'     => __( 'Create commonly used starter field groups during onboarding.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'json_sync'           => array(
-				'label'           => __( 'Local JSON sync', 'ConjureWP' ),
-				'description'     => __( 'Configure ACF local JSON for version-controlled field group storage.', 'ConjureWP' ),
+			'json_sync'            => array(
+				'label'           => __( 'Local JSON sync', 'conjurewp' ),
+				'description'     => __( 'Configure ACF local JSON for version-controlled field group storage.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'options_pages'       => array(
-				'label'           => __( 'Options pages', 'ConjureWP' ),
-				'description'     => __( 'Register commonly used ACF options pages for site-wide settings.', 'ConjureWP' ),
+			'options_pages'        => array(
+				'label'           => __( 'Options pages', 'conjurewp' ),
+				'description'     => __( 'Register commonly used ACF options pages for site-wide settings.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
-			'content_structure'   => array(
-				'label'           => __( 'Content structure', 'ConjureWP' ),
-				'description'     => __( 'Configure custom post type and taxonomy field assignments for structured content.', 'ConjureWP' ),
+			'content_structure'    => array(
+				'label'           => __( 'Content structure', 'conjurewp' ),
+				'description'     => __( 'Configure custom post type and taxonomy field assignments for structured content.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -97,21 +97,24 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'ACF Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Advanced Custom Fields defaults and developer settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'ACF Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Advanced Custom Fields defaults and developer settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Advanced Custom Fields is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Advanced Custom Fields is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No ACF features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No ACF features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -124,10 +127,10 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply ACF Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply ACF Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -174,29 +177,29 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	protected function render_field_group_config_fields() {
 		$this->render_checkbox_field(
 			'conjure_acf_show_in_rest',
-			__( 'Expose field groups to the REST API by default', 'ConjureWP' ),
+			__( 'Expose field groups to the REST API by default', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_gutenberg_compat',
-			__( 'Enable block editor (Gutenberg) compatibility mode', 'ConjureWP' ),
+			__( 'Enable block editor (Gutenberg) compatibility mode', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_hide_admin_menu',
-			__( 'Hide the ACF admin menu from non-administrators', 'ConjureWP' ),
+			__( 'Hide the ACF admin menu from non-administrators', 'conjurewp' ),
 			false
 		);
 
-		$style = get_option( 'conjure_acf_field_group_style', 'default' );
+		$style  = get_option( 'conjure_acf_field_group_style', 'default' );
 		$styles = array(
-			'default'  => __( 'Default (WP meta box)', 'ConjureWP' ),
-			'seamless' => __( 'Seamless (no meta box)', 'ConjureWP' ),
+			'default'  => __( 'Default (WP meta box)', 'conjurewp' ),
+			'seamless' => __( 'Seamless (no meta box)', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_acf_field_group_style" class="conjure__field-label">
-				<?php esc_html_e( 'Default field group style', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default field group style', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_acf_field_group_style" name="conjure_acf_field_group_style" class="conjure__select">
 				<?php foreach ( $styles as $val => $label ) : ?>
@@ -208,16 +211,16 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 		</div>
 
 		<?php
-		$position = get_option( 'conjure_acf_field_group_position', 'acf_after_title' );
+		$position  = get_option( 'conjure_acf_field_group_position', 'acf_after_title' );
 		$positions = array(
-			'acf_after_title' => __( 'After title', 'ConjureWP' ),
-			'normal'          => __( 'Normal (below content)', 'ConjureWP' ),
-			'side'            => __( 'Side', 'ConjureWP' ),
+			'acf_after_title' => __( 'After title', 'conjurewp' ),
+			'normal'          => __( 'Normal (below content)', 'conjurewp' ),
+			'side'            => __( 'Side', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_acf_field_group_position" class="conjure__field-label">
-				<?php esc_html_e( 'Default field group position', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default field group position', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_acf_field_group_position" name="conjure_acf_field_group_position" class="conjure__select">
 				<?php foreach ( $positions as $val => $label ) : ?>
@@ -238,22 +241,22 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	protected function render_starter_field_groups_fields() {
 		$this->render_checkbox_field(
 			'conjure_acf_create_page_meta',
-			__( 'Create a "Page Meta" field group (subtitle, hero image, CTA)', 'ConjureWP' ),
+			__( 'Create a "Page Meta" field group (subtitle, hero image, CTA)', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_post_meta',
-			__( 'Create a "Post Meta" field group (author bio, read time, featured)', 'ConjureWP' ),
+			__( 'Create a "Post Meta" field group (author bio, read time, featured)', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_testimonials',
-			__( 'Create a "Testimonials" repeater field group', 'ConjureWP' ),
+			__( 'Create a "Testimonials" repeater field group', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_flexible_content',
-			__( 'Create a "Page Builder" flexible content field group', 'ConjureWP' ),
+			__( 'Create a "Page Builder" flexible content field group', 'conjurewp' ),
 			false
 		);
 	}
@@ -266,7 +269,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	protected function render_json_sync_fields() {
 		$this->render_checkbox_field(
 			'conjure_acf_enable_local_json',
-			__( 'Enable ACF local JSON', 'ConjureWP' ),
+			__( 'Enable ACF local JSON', 'conjurewp' ),
 			true
 		);
 
@@ -279,7 +282,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_acf_json_save_path" class="conjure__field-label">
-				<?php esc_html_e( 'Local JSON save path (relative to active theme)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Local JSON save path (relative to active theme)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -292,12 +295,12 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_acf_create_json_directory',
-			__( 'Automatically create the JSON directory if it does not exist', 'ConjureWP' ),
+			__( 'Automatically create the JSON directory if it does not exist', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_auto_sync',
-			__( 'Enable automatic sync on field group save', 'ConjureWP' ),
+			__( 'Enable automatic sync on field group save', 'conjurewp' ),
 			true
 		);
 	}
@@ -310,22 +313,22 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	protected function render_options_pages_fields() {
 		$this->render_checkbox_field(
 			'conjure_acf_create_general_options',
-			__( 'Register a "Site Options" page', 'ConjureWP' ),
+			__( 'Register a "Site Options" page', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_header_footer_options',
-			__( 'Register "Header Settings" and "Footer Settings" sub-pages', 'ConjureWP' ),
+			__( 'Register "Header Settings" and "Footer Settings" sub-pages', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_social_options',
-			__( 'Register a "Social Media" sub-page', 'ConjureWP' ),
+			__( 'Register a "Social Media" sub-page', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_create_analytics_options',
-			__( 'Register an "Analytics and Tracking" sub-page', 'ConjureWP' ),
+			__( 'Register an "Analytics and Tracking" sub-page', 'conjurewp' ),
 			false
 		);
 	}
@@ -338,34 +341,34 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	protected function render_content_structure_fields() {
 		$this->render_checkbox_field(
 			'conjure_acf_assign_to_posts',
-			__( 'Assign default field groups to posts', 'ConjureWP' ),
+			__( 'Assign default field groups to posts', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_assign_to_pages',
-			__( 'Assign default field groups to pages', 'ConjureWP' ),
+			__( 'Assign default field groups to pages', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_enable_bidirectional',
-			__( 'Enable bidirectional relationship fields where applicable', 'ConjureWP' ),
+			__( 'Enable bidirectional relationship fields where applicable', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_acf_preload_blocks',
-			__( 'Pre-register ACF blocks for the block editor', 'ConjureWP' ),
+			__( 'Pre-register ACF blocks for the block editor', 'conjurewp' ),
 			false
 		);
 
 		$label_placement = get_option( 'conjure_acf_label_placement', 'top' );
-		$placements = array(
-			'top'  => __( 'Top aligned', 'ConjureWP' ),
-			'left' => __( 'Left aligned', 'ConjureWP' ),
+		$placements      = array(
+			'top'  => __( 'Top aligned', 'conjurewp' ),
+			'left' => __( 'Left aligned', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_acf_label_placement" class="conjure__field-label">
-				<?php esc_html_e( 'Default label placement', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default label placement', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_acf_label_placement" name="conjure_acf_label_placement" class="conjure__select">
 				<?php foreach ( $placements as $val => $label ) : ?>
@@ -407,7 +410,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the ACF step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -424,14 +427,14 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 			update_option( 'conjure_acf_gutenberg_compat', ! empty( $_POST['conjure_acf_gutenberg_compat'] ) );
 			update_option( 'conjure_acf_hide_admin_menu', ! empty( $_POST['conjure_acf_hide_admin_menu'] ) );
 
-			$style       = isset( $_POST['conjure_acf_field_group_style'] ) ? sanitize_key( wp_unslash( $_POST['conjure_acf_field_group_style'] ) ) : 'default';
+			$style        = isset( $_POST['conjure_acf_field_group_style'] ) ? sanitize_key( wp_unslash( $_POST['conjure_acf_field_group_style'] ) ) : 'default';
 			$valid_styles = array( 'default', 'seamless' );
 			if ( ! in_array( $style, $valid_styles, true ) ) {
 				$style = 'default';
 			}
 			update_option( 'conjure_acf_field_group_style', $style );
 
-			$position       = isset( $_POST['conjure_acf_field_group_position'] ) ? sanitize_key( wp_unslash( $_POST['conjure_acf_field_group_position'] ) ) : 'acf_after_title';
+			$position        = isset( $_POST['conjure_acf_field_group_position'] ) ? sanitize_key( wp_unslash( $_POST['conjure_acf_field_group_position'] ) ) : 'acf_after_title';
 			$valid_positions = array( 'acf_after_title', 'normal', 'side' );
 			if ( ! in_array( $position, $valid_positions, true ) ) {
 				$position = 'acf_after_title';
@@ -543,7 +546,7 @@ class Conjure_Step_Connector_ACF extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

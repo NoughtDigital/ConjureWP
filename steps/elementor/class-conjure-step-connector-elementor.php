@@ -31,11 +31,11 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'setup' => array(
+		'setup'   => array(
 			'label'    => 'Setup',
 			'features' => array( 'welcome_screens', 'template_import' ),
 		),
-		'design' => array(
+		'design'  => array(
 			'label'    => 'Design defaults',
 			'features' => array( 'global_colours_typography', 'addon_activation' ),
 		),
@@ -52,29 +52,29 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	 */
 	public function get_features() {
 		return array(
-			'welcome_screens'          => array(
-				'label'           => __( 'Welcome and setup screens', 'ConjureWP' ),
-				'description'     => __( 'Provide Elementor-specific welcome and setup screens during the wizard flow.', 'ConjureWP' ),
+			'welcome_screens'           => array(
+				'label'           => __( 'Welcome and setup screens', 'conjurewp' ),
+				'description'     => __( 'Provide Elementor-specific welcome and setup screens during the wizard flow.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'template_import'          => array(
-				'label'           => __( 'Template import guidance', 'ConjureWP' ),
-				'description'     => __( 'Guide users through importing Elementor templates and kits inside the wizard.', 'ConjureWP' ),
+			'template_import'           => array(
+				'label'           => __( 'Template import guidance', 'conjurewp' ),
+				'description'     => __( 'Guide users through importing Elementor templates and kits inside the wizard.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'global_colours_typography' => array(
-				'label'           => __( 'Global colours and typography', 'ConjureWP' ),
-				'description'     => __( 'Set default global colours and typography settings for Elementor.', 'ConjureWP' ),
+				'label'           => __( 'Global colours and typography', 'conjurewp' ),
+				'description'     => __( 'Set default global colours and typography settings for Elementor.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'addon_activation'         => array(
-				'label'           => __( 'Add-on and kit activation', 'ConjureWP' ),
-				'description'     => __( 'Prompt activation of optional Elementor add-ons and starter kits during setup.', 'ConjureWP' ),
+			'addon_activation'          => array(
+				'label'           => __( 'Add-on and kit activation', 'conjurewp' ),
+				'description'     => __( 'Prompt activation of optional Elementor add-ons and starter kits during setup.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
-			'client_handoff'           => array(
-				'label'           => __( 'Client editing hand-off', 'ConjureWP' ),
-				'description'     => __( 'Provide a clean hand-off workflow so clients can confidently edit Elementor pages.', 'ConjureWP' ),
+			'client_handoff'            => array(
+				'label'           => __( 'Client editing hand-off', 'conjurewp' ),
+				'description'     => __( 'Provide a clean hand-off workflow so clients can confidently edit Elementor pages.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Elementor Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Elementor builder settings and design defaults below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Elementor Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Elementor builder settings and design defaults below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Elementor is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Elementor is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Elementor features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Elementor features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Elementor Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Elementor Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,12 +175,12 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	protected function render_welcome_fields() {
 		$this->render_checkbox_field(
 			'conjure_elementor_disable_onboarding',
-			__( 'Disable default Elementor onboarding wizard (use ConjureWP instead)', 'ConjureWP' ),
+			__( 'Disable default Elementor onboarding wizard (use ConjureWP instead)', 'conjurewp' ),
 			(bool) get_option( 'elementor_onboarded', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_disable_getting_started',
-			__( 'Hide Elementor "Getting Started" admin notice', 'ConjureWP' ),
+			__( 'Hide Elementor "Getting Started" admin notice', 'conjurewp' ),
 			true
 		);
 	}
@@ -190,17 +193,17 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	protected function render_template_import_fields() {
 		$this->render_checkbox_field(
 			'conjure_elementor_enable_template_library',
-			__( 'Enable Elementor template library access', 'ConjureWP' ),
+			__( 'Enable Elementor template library access', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_import_starter_kit',
-			__( 'Import starter kit templates during setup', 'ConjureWP' ),
+			__( 'Import starter kit templates during setup', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_create_landing_page',
-			__( 'Create a sample landing page template', 'ConjureWP' ),
+			__( 'Create a sample landing page template', 'conjurewp' ),
 			true
 		);
 	}
@@ -215,7 +218,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_elementor_container_width" class="conjure__field-label">
-				<?php esc_html_e( 'Content width (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Content width (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -232,7 +235,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_elementor_space_between" class="conjure__field-label">
-				<?php esc_html_e( 'Space between widgets (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Space between widgets (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -249,7 +252,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_elementor_stretched_selector" class="conjure__field-label">
-				<?php esc_html_e( 'Stretched section fit to selector (CSS selector)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Stretched section fit to selector (CSS selector)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -265,7 +268,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_elementor_page_title_selector" class="conjure__field-label">
-				<?php esc_html_e( 'Page title selector (CSS selector to hide)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Page title selector (CSS selector to hide)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -279,17 +282,17 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_elementor_disable_colours',
-			__( 'Disable default Elementor colour palette', 'ConjureWP' ),
+			__( 'Disable default Elementor colour palette', 'conjurewp' ),
 			(bool) get_option( 'elementor_disable_color_schemes', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_disable_typography',
-			__( 'Disable default Elementor typography schemes', 'ConjureWP' ),
+			__( 'Disable default Elementor typography schemes', 'conjurewp' ),
 			(bool) get_option( 'elementor_disable_typography_schemes', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_enable_unfiltered_uploads',
-			__( 'Enable unfiltered file uploads (SVG support)', 'ConjureWP' ),
+			__( 'Enable unfiltered file uploads (SVG support)', 'conjurewp' ),
 			(bool) get_option( 'elementor_unfiltered_files_upload', false )
 		);
 	}
@@ -302,17 +305,17 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	protected function render_addon_fields() {
 		$this->render_checkbox_field(
 			'conjure_elementor_activate_pro_widgets',
-			__( 'Activate Elementor Pro widgets (if Pro is installed)', 'ConjureWP' ),
+			__( 'Activate Elementor Pro widgets (if Pro is installed)', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_enable_custom_fonts',
-			__( 'Enable custom font uploads', 'ConjureWP' ),
+			__( 'Enable custom font uploads', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_enable_custom_icons',
-			__( 'Enable custom icon library uploads', 'ConjureWP' ),
+			__( 'Enable custom icon library uploads', 'conjurewp' ),
 			true
 		);
 	}
@@ -325,14 +328,14 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	protected function render_handoff_fields() {
 		$editor_role = get_option( 'conjure_elementor_editor_role', 'editor' );
 		$roles       = array(
-			'administrator' => __( 'Administrator only', 'ConjureWP' ),
-			'editor'        => __( 'Editor and above', 'ConjureWP' ),
-			'author'        => __( 'Author and above', 'ConjureWP' ),
+			'administrator' => __( 'Administrator only', 'conjurewp' ),
+			'editor'        => __( 'Editor and above', 'conjurewp' ),
+			'author'        => __( 'Author and above', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_elementor_editor_role" class="conjure__field-label">
-				<?php esc_html_e( 'Minimum role for Elementor editor access', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Minimum role for Elementor editor access', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_elementor_editor_role" name="conjure_elementor_editor_role" class="conjure__select">
 				<?php foreach ( $roles as $val => $label ) : ?>
@@ -345,12 +348,12 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_elementor_hide_admin_bar_for_clients',
-			__( 'Hide WordPress admin bar for non-admin users on the front end', 'ConjureWP' ),
+			__( 'Hide WordPress admin bar for non-admin users on the front end', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_elementor_disable_dashboard_widget',
-			__( 'Disable Elementor dashboard overview widget', 'ConjureWP' ),
+			__( 'Disable Elementor dashboard overview widget', 'conjurewp' ),
 			true
 		);
 	}
@@ -384,7 +387,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Elementor step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -488,7 +491,7 @@ class Conjure_Step_Connector_Elementor extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

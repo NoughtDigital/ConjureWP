@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'wordfence',
-	'name'        => __( 'Wordfence Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Wordfence security setup step to the wizard for firewall, login protection, malware scanning and alerts.', 'ConjureWP' ),
+	'name'        => __( 'Wordfence Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Wordfence security setup step to the wizard for firewall, login protection, malware scanning and alerts.', 'conjurewp' ),
 	'step_key'    => 'wordfence',
-	'step_name'   => __( 'Wordfence', 'ConjureWP' ),
+	'step_name'   => __( 'Wordfence', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-wordfence.php',
 	'class_name'  => 'Conjure_Step_Connector_Wordfence',
 	'plugin'      => array(

@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'gravity-forms',
-	'name'        => __( 'Gravity Forms Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Gravity Forms setup step to the wizard for feed configuration, starter forms and lead capture readiness.', 'ConjureWP' ),
+	'name'        => __( 'Gravity Forms Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Gravity Forms setup step to the wizard for feed configuration, starter forms and lead capture readiness.', 'conjurewp' ),
 	'step_key'    => 'gravity-forms',
-	'step_name'   => __( 'Gravity Forms', 'ConjureWP' ),
+	'step_name'   => __( 'Gravity Forms', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-gravity-forms.php',
 	'class_name'  => 'Conjure_Step_Connector_Gravity_Forms',
 	'plugin'      => array(

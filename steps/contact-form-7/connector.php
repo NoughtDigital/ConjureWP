@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'contact-form-7',
-	'name'        => __( 'Contact Form 7 Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Contact Form 7 setup step to the wizard for quick form configuration and mail settings guidance.', 'ConjureWP' ),
+	'name'        => __( 'Contact Form 7 Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Contact Form 7 setup step to the wizard for quick form configuration and mail settings guidance.', 'conjurewp' ),
 	'step_key'    => 'contact-form-7',
-	'step_name'   => __( 'Contact Form 7', 'ConjureWP' ),
+	'step_name'   => __( 'Contact Form 7', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-contact-form-7.php',
 	'class_name'  => 'Conjure_Step_Connector_Contact_Form_7',
 	'plugin'      => array(

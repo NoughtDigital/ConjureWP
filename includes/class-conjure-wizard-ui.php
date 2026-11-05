@@ -77,7 +77,7 @@ class Conjure_Wizard_UI {
 		<!DOCTYPE html>
 		<html xmlns="http://www.w3.org/1999/xhtml" <?php language_attributes(); ?>>
 		<head>
-			<meta name="viewport" content="width=device-width"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
 			<meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
 			<?php printf( esc_html( $strings['title%s%s%s%s'] ), '<ti', 'tle>', esc_html( $this->conjure->theme->name ), '</title>' ); ?>
 			<?php do_action( 'admin_print_styles' ); ?>
@@ -88,8 +88,8 @@ class Conjure_Wizard_UI {
 		<?php if ( $this->conjure->is_step_preview_active() ) : ?>
 			<div class="notice notice-warning inline" style="max-width: 1080px; margin: 16px auto 0; padding-right: 12px;">
 				<p>
-					<strong><?php esc_html_e( 'Preview mode:', 'ConjureWP' ); ?></strong>
-					<?php esc_html_e( 'You are viewing unsaved connector and step order changes. You can move around the wizard, but setup actions are disabled until you save.', 'ConjureWP' ); ?>
+					<strong><?php esc_html_e( 'Preview mode:', 'conjurewp' ); ?></strong>
+					<?php esc_html_e( 'You are viewing unsaved connector and step order changes. You can move around the wizard, but setup actions are disabled until you save.', 'conjurewp' ); ?>
 				</p>
 			</div>
 		<?php endif; ?>
@@ -102,13 +102,13 @@ class Conjure_Wizard_UI {
 	public function body() {
 		if ( empty( $this->conjure->step ) || ! isset( $this->conjure->steps[ $this->conjure->step ] ) ) {
 			/* translators: %s: Requested wizard step key. */
-			$this->logger->error( sprintf( __( 'Invalid step requested: %s', 'ConjureWP' ), $this->conjure->step ) );
+			$this->logger->error( sprintf( __( 'Invalid step requested: %s', 'conjurewp' ), $this->conjure->step ) );
 			return;
 		}
 
 		if ( ! isset( $this->conjure->steps[ $this->conjure->step ]['view'] ) || ! is_callable( $this->conjure->steps[ $this->conjure->step ]['view'] ) ) {
 			/* translators: %s: Requested wizard step key. */
-			$this->logger->error( sprintf( __( 'Step view is not callable: %s', 'ConjureWP' ), $this->conjure->step ) );
+			$this->logger->error( sprintf( __( 'Step view is not callable: %s', 'conjurewp' ), $this->conjure->step ) );
 			return;
 		}
 
@@ -116,8 +116,8 @@ class Conjure_Wizard_UI {
 			call_user_func( $this->conjure->steps[ $this->conjure->step ]['view'] );
 		} catch ( Exception $e ) {
 			/* translators: 1: Wizard step key, 2: Exception message. */
-			$this->logger->error( sprintf( __( 'Error rendering step %1$s: %2$s', 'ConjureWP' ), $this->conjure->step, $e->getMessage() ) );
-			echo '<div class="error"><p>' . esc_html__( 'An error occurred while loading this step. Please check the error logs.', 'ConjureWP' ) . '</p></div>';
+			$this->logger->error( sprintf( __( 'Error rendering step %1$s: %2$s', 'conjurewp' ), $this->conjure->step, $e->getMessage() ) );
+			echo '<div class="error"><p>' . esc_html__( 'An error occurred while loading this step. Please check the error logs.', 'conjurewp' ) . '</p></div>';
 		}
 	}
 
@@ -129,7 +129,7 @@ class Conjure_Wizard_UI {
 		<?php if ( $this->conjure->is_step_preview_active() ) : ?>
 			<script>
 				document.addEventListener("DOMContentLoaded", function () {
-					var previewMessage = <?php echo wp_json_encode( __( 'Preview mode is read-only. Save your connector changes to run the wizard.', 'ConjureWP' ) ); ?>;
+					var previewMessage = <?php echo wp_json_encode( __( 'Preview mode is read-only. Save your connector changes to run the wizard.', 'conjurewp' ) ); ?>;
 
 					document.addEventListener("click", function (event) {
 						var actionLink = event.target.closest("a[data-callback]");
@@ -161,23 +161,25 @@ class Conjure_Wizard_UI {
 	 * Output the steps navigation.
 	 */
 	public function step_output() {
-		$ouput_steps  = $this->conjure->steps;
+		$output_steps = $this->conjure->steps;
 		$array_keys   = array_keys( $this->conjure->steps );
 		$current_step = array_search( $this->conjure->step, $array_keys, true );
 
-		array_shift( $ouput_steps );
+		array_shift( $output_steps );
 		?>
 
-		<ol class="dots">
+		<ol class="dots" aria-label="<?php esc_attr_e( 'Setup progress', 'conjurewp' ); ?>">
 
 			<?php
-			foreach ( $ouput_steps as $step_key => $step ) :
+			foreach ( $output_steps as $step_key => $step ) :
 
 				$class_attr = '';
 				$show_link  = false;
+				$is_current = $step_key === $this->conjure->step;
 
-				if ( $step_key === $this->conjure->step ) {
+				if ( $is_current ) {
 					$class_attr = 'active';
+					$show_link  = true;
 				} elseif ( $current_step > array_search( $step_key, $array_keys, true ) ) {
 					$class_attr = 'done';
 					$show_link  = true;
@@ -185,7 +187,12 @@ class Conjure_Wizard_UI {
 				?>
 
 				<li class="<?php echo esc_attr( $class_attr ); ?>">
-					<a href="<?php echo esc_url( $this->step_link( $step_key ) ); ?>" title="<?php echo esc_attr( $step['name'] ); ?>"></a>
+					<a
+						href="<?php echo esc_url( $this->step_link( $step_key ) ); ?>"
+						aria-label="<?php echo esc_attr( sprintf( /* translators: %s: wizard step name. */ __( 'Step: %s', 'conjurewp' ), $step['name'] ) ); ?>"
+						<?php echo $is_current ? 'aria-current="step"' : ''; ?>
+						<?php echo $show_link ? '' : 'tabindex="-1" aria-disabled="true"'; ?>
+					></a>
 				</li>
 
 			<?php endforeach; ?>
@@ -262,12 +269,12 @@ class Conjure_Wizard_UI {
 
 		// Make sure $args are an array.
 		if ( empty( $args ) ) {
-			return __( 'Please define default parameters in the form of an array.', 'ConjureWP' );
+			return __( 'Please define default parameters in the form of an array.', 'conjurewp' );
 		}
 
 		// Define an icon.
 		if ( false === array_key_exists( 'icon', $args ) ) {
-			return __( 'Please define an SVG icon filename.', 'ConjureWP' );
+			return __( 'Please define an SVG icon filename.', 'conjurewp' );
 		}
 
 		// Set defaults.
@@ -285,31 +292,31 @@ class Conjure_Wizard_UI {
 		$icon_slug = sanitize_key( $args['icon'] );
 		$view_box  = $this->get_svg_icon_view_box( $icon_slug );
 
-		// Set aria hidden.
-		$aria_hidden = '';
+		static $instance = 0;
+		++$instance;
+		$id_suffix = $icon_slug . '-' . $instance;
 
-		if ( true === $args['aria_hidden'] ) {
-			$aria_hidden = ' aria-hidden="true"';
-		}
+		$has_label = ! empty( $args['title'] ) || ! empty( $args['desc'] );
+		$title_id  = ! empty( $args['title'] ) ? 'conjure-icon-title-' . $id_suffix : '';
+		$desc_id   = ! empty( $args['desc'] ) ? 'conjure-icon-desc-' . $id_suffix : '';
+		$labelled  = array_filter( array( $title_id, $desc_id ) );
 
-		// Set ARIA.
-		$aria_labelledby = '';
-
-		if ( $args['title'] && $args['desc'] ) {
-			$aria_labelledby = ' aria-labelledby="title desc"';
-		}
+		// Decorative icons stay hidden; labelled icons expose their title/desc.
+		$aria_hidden     = ( ! $has_label && true === $args['aria_hidden'] ) ? ' aria-hidden="true"' : '';
+		$aria_labelledby = $labelled ? ' aria-labelledby="' . esc_attr( implode( ' ', $labelled ) ) . '"' : '';
+		$role            = $has_label ? ' role="img"' : '';
 
 		// Begin SVG markup.
-		$svg = '<svg class="icon icon--' . esc_attr( $icon_slug ) . '" viewBox="' . esc_attr( $view_box ) . '"' . $aria_hidden . $aria_labelledby . ' role="img">';
+		$svg = '<svg class="icon icon--' . esc_attr( $icon_slug ) . '" viewBox="' . esc_attr( $view_box ) . '"' . $aria_hidden . $aria_labelledby . $role . '>';
 
 		// If there is a title, display it.
 		if ( $args['title'] ) {
-			$svg .= '<title>' . esc_html( $args['title'] ) . '</title>';
+			$svg .= '<title id="' . esc_attr( $title_id ) . '">' . esc_html( $args['title'] ) . '</title>';
 		}
 
 		// If there is a description, display it.
 		if ( $args['desc'] ) {
-			$svg .= '<desc>' . esc_html( $args['desc'] ) . '</desc>';
+			$svg .= '<desc id="' . esc_attr( $desc_id ) . '">' . esc_html( $args['desc'] ) . '</desc>';
 		}
 
 		$icon_ref = '#icon-' . $icon_slug;
@@ -354,13 +361,20 @@ class Conjure_Wizard_UI {
 	public function svg_allowed_html() {
 
 		$array = array(
-			'svg' => array(
-				'class'       => array(),
-				'viewBox'     => array(),
-				'aria-hidden' => array(),
-				'role'        => array(),
+			'svg'   => array(
+				'class'           => array(),
+				'viewBox'         => array(),
+				'aria-hidden'     => array(),
+				'aria-labelledby' => array(),
+				'role'            => array(),
 			),
-			'use' => array(
+			'title' => array(
+				'id' => array(),
+			),
+			'desc'  => array(
+				'id' => array(),
+			),
+			'use'   => array(
 				'href'       => array(),
 				'xlink:href' => array(),
 			),
@@ -401,15 +415,17 @@ class Conjure_Wizard_UI {
 
 		$array = array(
 			'span'   => array(
-				'class' => array(),
+				'class'       => array(),
+				'aria-hidden' => array(),
 			),
 			'div'    => array(
 				'class' => array(),
 			),
 			'svg'    => array(
-				'class'   => array(),
-				'viewbox' => array(),
-				'viewBox' => array(),
+				'class'     => array(),
+				'viewbox'   => array(),
+				'viewBox'   => array(),
+				'focusable' => array(),
 			),
 			'circle' => array(
 				'class'             => array(),

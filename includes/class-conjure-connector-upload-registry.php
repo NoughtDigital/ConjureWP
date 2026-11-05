@@ -15,11 +15,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Conjure_Connector_Upload_Registry {
 
 	/**
+	 * Get connector upload definitions.
+	 *
 	 * @return array
 	 */
 	public static function get_definitions() {
 		$definitions = array(
-			'elementor' => array(
+			'elementor'   => array(
 				'extensions'       => array( 'json', 'zip' ),
 				'local_config_key' => 'local_import_elementor',
 				'inactive_code'    => 'elementor_inactive',
@@ -27,18 +29,18 @@ class Conjure_Connector_Upload_Registry {
 				'demo_filenames'   => array( 'elementor.json', 'elementor-templates.json', 'elementor-kit.zip' ),
 				'demo_directories' => array( 'elementor', 'elementor-templates' ),
 				'section'          => array(
-					'title'       => __( 'Elementor Templates', 'ConjureWP' ),
-					'description' => __( 'Import Elementor template .json files or a template kit .zip', 'ConjureWP' ),
-					'tooltip'     => __( 'Export templates from Elementor → Templates → Export, or upload a Site Kit zip.', 'ConjureWP' ),
+					'title'       => __( 'Elementor Templates', 'conjurewp' ),
+					'description' => __( 'Import Elementor template .json files or a template kit .zip', 'conjurewp' ),
+					'tooltip'     => __( 'Export templates from Elementor → Templates → Export, or upload a Site Kit zip.', 'conjurewp' ),
 					'accept'      => '.json,.zip',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Elementor Templates', 'ConjureWP' ),
-					'description' => __( 'Elementor templates and kits.', 'ConjureWP' ),
+					'title'       => __( 'Elementor Templates', 'conjurewp' ),
+					'description' => __( 'Elementor templates and kits.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_elementor',
 			),
-			'cf7' => array(
+			'cf7'         => array(
 				'extensions'       => array( 'txt', 'json', 'zip' ),
 				'local_config_key' => 'local_import_cf7',
 				'inactive_code'    => 'cf7_inactive',
@@ -46,54 +48,54 @@ class Conjure_Connector_Upload_Registry {
 				'demo_filenames'   => array( 'contact-form-7.txt', 'cf7-form.txt', 'cf7-forms.json' ),
 				'demo_directories' => array( 'cf7', 'contact-form-7' ),
 				'section'          => array(
-					'title'       => __( 'Contact Form 7', 'ConjureWP' ),
-					'description' => __( 'Import exported CF7 form .txt or .json files', 'ConjureWP' ),
-					'tooltip'     => __( 'Use the form export text from Contact Form 7, or a JSON file with form properties.', 'ConjureWP' ),
+					'title'       => __( 'Contact Form 7', 'conjurewp' ),
+					'description' => __( 'Import exported CF7 form .txt or .json files', 'conjurewp' ),
+					'tooltip'     => __( 'Use the form export text from Contact Form 7, or a JSON file with form properties.', 'conjurewp' ),
 					'accept'      => '.txt,.json,.zip',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Contact Form 7', 'ConjureWP' ),
-					'description' => __( 'Contact Form 7 forms.', 'ConjureWP' ),
+					'title'       => __( 'Contact Form 7', 'conjurewp' ),
+					'description' => __( 'Contact Form 7 forms.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_cf7',
 			),
-			'wp_rocket' => array(
+			'wp_rocket'   => array(
 				'extensions'       => array( 'json' ),
 				'local_config_key' => 'local_import_wp_rocket',
 				'inactive_code'    => 'wp_rocket_inactive',
 				'import_callback'  => array( 'Conjure_WP_Rocket_Importer', 'import' ),
 				'demo_filenames'   => array( 'wp-rocket-settings.json', 'wp-rocket.json' ),
 				'section'          => array(
-					'title'       => __( 'WP Rocket Settings', 'ConjureWP' ),
-					'description' => __( 'Import WP Rocket settings JSON from Tools → Import settings', 'ConjureWP' ),
-					'tooltip'     => __( 'Upload the .json file exported from WP Rocket. Filename format is preserved when possible.', 'ConjureWP' ),
+					'title'       => __( 'WP Rocket Settings', 'conjurewp' ),
+					'description' => __( 'Import WP Rocket settings JSON from Tools → Import settings', 'conjurewp' ),
+					'tooltip'     => __( 'Upload the .json file exported from WP Rocket. Filename format is preserved when possible.', 'conjurewp' ),
 					'accept'      => '.json',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'WP Rocket Settings', 'ConjureWP' ),
-					'description' => __( 'WP Rocket configuration.', 'ConjureWP' ),
+					'title'       => __( 'WP Rocket Settings', 'conjurewp' ),
+					'description' => __( 'WP Rocket configuration.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_wp_rocket',
 			),
-			'whippet' => array(
+			'whippet'     => array(
 				'extensions'       => array( 'json' ),
 				'local_config_key' => 'local_import_whippet',
 				'inactive_code'    => 'whippet_inactive',
 				'import_callback'  => array( 'Conjure_Whippet_Importer', 'import' ),
 				'demo_filenames'   => array( 'whippet-settings.json', 'whippet.json' ),
 				'section'          => array(
-					'title'       => __( 'Whippet Settings', 'ConjureWP' ),
-					'description' => __( 'Import Whippet performance settings JSON', 'ConjureWP' ),
-					'tooltip'     => __( 'JSON object of Whippet option names and values, or an { "options": { ... } } wrapper.', 'ConjureWP' ),
+					'title'       => __( 'Whippet Settings', 'conjurewp' ),
+					'description' => __( 'Import Whippet performance settings JSON', 'conjurewp' ),
+					'tooltip'     => __( 'JSON object of Whippet option names and values, or an { "options": { ... } } wrapper.', 'conjurewp' ),
 					'accept'      => '.json',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Whippet Settings', 'ConjureWP' ),
-					'description' => __( 'Whippet performance settings.', 'ConjureWP' ),
+					'title'       => __( 'Whippet Settings', 'conjurewp' ),
+					'description' => __( 'Whippet performance settings.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_whippet',
 			),
-			'wpforms' => array(
+			'wpforms'     => array(
 				'extensions'       => array( 'json', 'zip' ),
 				'local_config_key' => 'local_import_wpforms',
 				'inactive_code'    => 'wpforms_inactive',
@@ -101,18 +103,18 @@ class Conjure_Connector_Upload_Registry {
 				'demo_filenames'   => array( 'wpforms.json', 'wpforms-export.json' ),
 				'demo_directories' => array( 'wpforms' ),
 				'section'          => array(
-					'title'       => __( 'WPForms', 'ConjureWP' ),
-					'description' => __( 'Import WPForms export .json or a .zip of form exports', 'ConjureWP' ),
-					'tooltip'     => __( 'Use WPForms Tools → Export Forms, then upload the JSON export here.', 'ConjureWP' ),
+					'title'       => __( 'WPForms', 'conjurewp' ),
+					'description' => __( 'Import WPForms export .json or a .zip of form exports', 'conjurewp' ),
+					'tooltip'     => __( 'Use WPForms Tools → Export Forms, then upload the JSON export here.', 'conjurewp' ),
 					'accept'      => '.json,.zip',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'WPForms', 'ConjureWP' ),
-					'description' => __( 'WPForms form definitions.', 'ConjureWP' ),
+					'title'       => __( 'WPForms', 'conjurewp' ),
+					'description' => __( 'WPForms form definitions.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_wpforms',
 			),
-			'bricks' => array(
+			'bricks'      => array(
 				'extensions'       => array( 'json', 'zip' ),
 				'local_config_key' => 'local_import_bricks',
 				'inactive_code'    => 'bricks_inactive',
@@ -120,65 +122,65 @@ class Conjure_Connector_Upload_Registry {
 				'demo_filenames'   => array( 'bricks-template.json', 'bricks.json' ),
 				'demo_directories' => array( 'bricks', 'bricks-templates' ),
 				'section'          => array(
-					'title'       => __( 'Bricks Templates', 'ConjureWP' ),
-					'description' => __( 'Import Bricks template .json files or a .zip archive', 'ConjureWP' ),
-					'tooltip'     => __( 'Upload JSON exported from Bricks templates library.', 'ConjureWP' ),
+					'title'       => __( 'Bricks Templates', 'conjurewp' ),
+					'description' => __( 'Import Bricks template .json files or a .zip archive', 'conjurewp' ),
+					'tooltip'     => __( 'Upload JSON exported from Bricks templates library.', 'conjurewp' ),
 					'accept'      => '.json,.zip',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Bricks Templates', 'ConjureWP' ),
-					'description' => __( 'Bricks builder templates.', 'ConjureWP' ),
+					'title'       => __( 'Bricks Templates', 'conjurewp' ),
+					'description' => __( 'Bricks builder templates.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_bricks',
 			),
-			'litespeed' => array(
+			'litespeed'   => array(
 				'extensions'       => array( 'json', 'dat' ),
 				'local_config_key' => 'local_import_litespeed',
 				'inactive_code'    => 'litespeed_inactive',
 				'import_callback'  => array( 'Conjure_LiteSpeed_Importer', 'import' ),
 				'demo_filenames'   => array( 'litespeed.json', 'litespeed-cache.json' ),
 				'section'          => array(
-					'title'       => __( 'LiteSpeed Cache', 'ConjureWP' ),
-					'description' => __( 'Import LiteSpeed Cache configuration (.json or .dat export)', 'ConjureWP' ),
+					'title'       => __( 'LiteSpeed Cache', 'conjurewp' ),
+					'description' => __( 'Import LiteSpeed Cache configuration (.json or .dat export)', 'conjurewp' ),
 					'accept'      => '.json,.dat',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'LiteSpeed Cache', 'ConjureWP' ),
-					'description' => __( 'LiteSpeed Cache configuration.', 'ConjureWP' ),
+					'title'       => __( 'LiteSpeed Cache', 'conjurewp' ),
+					'description' => __( 'LiteSpeed Cache configuration.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_litespeed',
 			),
-			'yoast_seo' => array(
+			'yoast_seo'   => array(
 				'extensions'       => array( 'json' ),
 				'local_config_key' => 'local_import_yoast_seo',
 				'inactive_code'    => 'yoast_inactive',
 				'import_callback'  => array( 'Conjure_Yoast_SEO_Importer', 'import' ),
 				'demo_filenames'   => array( 'yoast-seo.json', 'yoast-settings.json' ),
 				'section'          => array(
-					'title'       => __( 'Yoast SEO Settings', 'ConjureWP' ),
-					'description' => __( 'Import Yoast SEO settings JSON export', 'ConjureWP' ),
+					'title'       => __( 'Yoast SEO Settings', 'conjurewp' ),
+					'description' => __( 'Import Yoast SEO settings JSON export', 'conjurewp' ),
 					'accept'      => '.json',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Yoast SEO Settings', 'ConjureWP' ),
-					'description' => __( 'Yoast SEO configuration.', 'ConjureWP' ),
+					'title'       => __( 'Yoast SEO Settings', 'conjurewp' ),
+					'description' => __( 'Yoast SEO configuration.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_yoast_seo',
 			),
-			'rank_math' => array(
+			'rank_math'   => array(
 				'extensions'       => array( 'json' ),
 				'local_config_key' => 'local_import_rank_math',
 				'inactive_code'    => 'rank_math_inactive',
 				'import_callback'  => array( 'Conjure_Rank_Math_Importer', 'import' ),
 				'demo_filenames'   => array( 'rank-math.json', 'rank-math-settings.json' ),
 				'section'          => array(
-					'title'       => __( 'Rank Math Settings', 'ConjureWP' ),
-					'description' => __( 'Import Rank Math SEO settings JSON export', 'ConjureWP' ),
+					'title'       => __( 'Rank Math Settings', 'conjurewp' ),
+					'description' => __( 'Import Rank Math SEO settings JSON export', 'conjurewp' ),
 					'accept'      => '.json',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'Rank Math Settings', 'ConjureWP' ),
-					'description' => __( 'Rank Math SEO configuration.', 'ConjureWP' ),
+					'title'       => __( 'Rank Math Settings', 'conjurewp' ),
+					'description' => __( 'Rank Math SEO configuration.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_rank_math',
 			),
@@ -189,14 +191,14 @@ class Conjure_Connector_Upload_Registry {
 				'import_callback'  => array( 'Conjure_WooCommerce_Importer', 'import' ),
 				'demo_filenames'   => array( 'woocommerce-products.csv', 'products.csv' ),
 				'section'          => array(
-					'title'       => __( 'WooCommerce Products', 'ConjureWP' ),
-					'description' => __( 'Import WooCommerce product CSV (standard export format)', 'ConjureWP' ),
-					'tooltip'     => __( 'Use a product CSV export from WooCommerce → Products → Export.', 'ConjureWP' ),
+					'title'       => __( 'WooCommerce Products', 'conjurewp' ),
+					'description' => __( 'Import WooCommerce product CSV (standard export format)', 'conjurewp' ),
+					'tooltip'     => __( 'Use a product CSV export from WooCommerce → Products → Export.', 'conjurewp' ),
 					'accept'      => '.csv,.zip',
 				),
 				'import_labels'    => array(
-					'title'       => __( 'WooCommerce Products', 'ConjureWP' ),
-					'description' => __( 'WooCommerce product catalogue.', 'ConjureWP' ),
+					'title'       => __( 'WooCommerce Products', 'conjurewp' ),
+					'description' => __( 'WooCommerce product catalogue.', 'conjurewp' ),
 				),
 				'skip_rest_param'  => 'skip_woocommerce',
 			),
@@ -206,6 +208,8 @@ class Conjure_Connector_Upload_Registry {
 	}
 
 	/**
+	 * Get one connector definition.
+	 *
 	 * @param string $slug Connector slug.
 	 * @return array|null
 	 */
@@ -216,6 +220,8 @@ class Conjure_Connector_Upload_Registry {
 	}
 
 	/**
+	 * Get active connector slugs.
+	 *
 	 * @return array Slug => bool active.
 	 */
 	public static function get_active_slugs() {
@@ -231,6 +237,8 @@ class Conjure_Connector_Upload_Registry {
 	}
 
 	/**
+	 * Whether a connector is active.
+	 *
 	 * @param string $slug Connector slug.
 	 * @return bool
 	 */
@@ -379,6 +387,8 @@ class Conjure_Connector_Upload_Registry {
 	}
 
 	/**
+	 * Get import info defaults.
+	 *
 	 * @return array Import data info defaults (slug => false).
 	 */
 	public static function get_import_info_defaults() {
@@ -410,9 +420,9 @@ class Conjure_Connector_Upload_Registry {
 			$content[ $slug ] = array(
 				'title'            => $labels['title'],
 				'description'      => $labels['description'],
-				'pending'          => esc_html__( 'Pending', 'ConjureWP' ),
-				'installing'       => esc_html__( 'Installing', 'ConjureWP' ),
-				'success'          => esc_html__( 'Success', 'ConjureWP' ),
+				'pending'          => esc_html__( 'Pending', 'conjurewp' ),
+				'installing'       => esc_html__( 'Installing', 'conjurewp' ),
+				'success'          => esc_html__( 'Success', 'conjurewp' ),
 				'install_callback' => $definition['import_callback'],
 				'checked'          => $conjure->is_possible_upgrade() ? 0 : 1,
 				'data'             => $import_files[ $slug ],
@@ -435,7 +445,7 @@ class Conjure_Connector_Upload_Registry {
 		if ( null === $definition || ! is_callable( $definition['import_callback'] ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Import handler is not available.', 'ConjureWP' ),
+				'message' => __( 'Import handler is not available.', 'conjurewp' ),
 			);
 		}
 
@@ -461,7 +471,7 @@ class Conjure_Connector_Upload_Registry {
 		if ( false === $result ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Import failed.', 'ConjureWP' ),
+				'message' => __( 'Import failed.', 'conjurewp' ),
 			);
 		}
 
@@ -469,7 +479,7 @@ class Conjure_Connector_Upload_Registry {
 			'success' => true,
 			'message' => sprintf(
 				/* translators: %s: connector label */
-				__( '%s imported successfully.', 'ConjureWP' ),
+				__( '%s imported successfully.', 'conjurewp' ),
 				$definition['import_labels']['title']
 			),
 		);

@@ -19,7 +19,7 @@ test('composer.json has required fields', function () {
     
     expect($composerData)->toHaveKeys(['name', 'description', 'license', 'require']);
     expect($composerData['name'])->toBe('conjurewp/conjurewp');
-    expect($composerData['license'])->toBe('GPL-3.0+');
+    expect($composerData['license'])->toBe('GPL-3.0-or-later');
 });
 
 test('composer.json requires correct php version', function () {

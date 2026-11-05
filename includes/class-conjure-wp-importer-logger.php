@@ -1,4 +1,13 @@
 <?php
+/**
+ * WXR importer logger adapter.
+ *
+ * @package ConjureWP
+ */
+
+// Upstream WXR importer code keeps its original documentation style.
+// phpcs:disable WordPress.Files.FileName, WordPress-Docs, Squiz.Commenting, WordPress.PHP.YodaConditions, WordPress.NamingConventions.ValidVariableName.UsedPropertyNotSnakeCase, WordPress.NamingConventions.ValidHookName.UseUnderscores
+
 namespace ConjureWP\Importer;
 
 /**

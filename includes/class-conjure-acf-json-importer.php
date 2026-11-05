@@ -26,14 +26,14 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! class_exists( 'ACF' ) && ! function_exists( 'acf' ) ) {
 			return new WP_Error(
 				'acf_inactive',
-				__( 'Advanced Custom Fields is not active. ACF JSON import was skipped.', 'ConjureWP' )
+				__( 'Advanced Custom Fields is not active. ACF JSON import was skipped.', 'conjurewp' )
 			);
 		}
 
 		if ( empty( $file_path ) ) {
 			return new WP_Error(
 				'acf_json_missing',
-				__( 'ACF JSON import file was not found.', 'ConjureWP' )
+				__( 'ACF JSON import file was not found.', 'conjurewp' )
 			);
 		}
 
@@ -44,7 +44,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! file_exists( $file_path ) ) {
 			return new WP_Error(
 				'acf_json_missing',
-				__( 'ACF JSON import file was not found.', 'ConjureWP' )
+				__( 'ACF JSON import file was not found.', 'conjurewp' )
 			);
 		}
 
@@ -72,7 +72,7 @@ class Conjure_ACF_JSON_Importer {
 
 		return new WP_Error(
 			'acf_json_invalid_type',
-			__( 'ACF JSON import requires a .json or .zip file.', 'ConjureWP' )
+			__( 'ACF JSON import requires a .json or .zip file.', 'conjurewp' )
 		);
 	}
 
@@ -86,14 +86,14 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! class_exists( 'ACF' ) && ! function_exists( 'acf' ) ) {
 			return new WP_Error(
 				'acf_inactive',
-				__( 'Advanced Custom Fields is not active. ACF JSON import was skipped.', 'ConjureWP' )
+				__( 'Advanced Custom Fields is not active. ACF JSON import was skipped.', 'conjurewp' )
 			);
 		}
 
 		if ( empty( $directory_path ) || ! is_dir( $directory_path ) ) {
 			return new WP_Error(
 				'acf_json_dir_missing',
-				__( 'ACF JSON directory was not found.', 'ConjureWP' )
+				__( 'ACF JSON directory was not found.', 'conjurewp' )
 			);
 		}
 
@@ -123,7 +123,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( 0 === $imported ) {
 			return new WP_Error(
 				'acf_json_empty',
-				__( 'No valid ACF field group JSON files were found.', 'ConjureWP' )
+				__( 'No valid ACF field group JSON files were found.', 'conjurewp' )
 			);
 		}
 
@@ -148,7 +148,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! wp_mkdir_p( $target_dir ) ) {
 			return new WP_Error(
 				'acf_json_dir_create_failed',
-				__( 'Could not create the ACF JSON directory in the active theme.', 'ConjureWP' )
+				__( 'Could not create the ACF JSON directory in the active theme.', 'conjurewp' )
 			);
 		}
 
@@ -168,7 +168,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( false === $raw ) {
 			return new WP_Error(
 				'acf_json_read_failed',
-				__( 'Could not read the ACF JSON file.', 'ConjureWP' )
+				__( 'Could not read the ACF JSON file.', 'conjurewp' )
 			);
 		}
 
@@ -179,7 +179,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! self::is_valid_field_group_json( $data ) ) {
 			return new WP_Error(
 				'acf_json_invalid',
-				__( 'The file does not contain a valid ACF field group export.', 'ConjureWP' )
+				__( 'The file does not contain a valid ACF field group export.', 'conjurewp' )
 			);
 		}
 
@@ -199,12 +199,12 @@ class Conjure_ACF_JSON_Importer {
 		if ( ! $written && ! file_put_contents( $destination, $raw ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents
 			return new WP_Error(
 				'acf_json_write_failed',
-				__( 'Could not write the ACF JSON file to the theme directory.', 'ConjureWP' )
+				__( 'Could not write the ACF JSON file to the theme directory.', 'conjurewp' )
 			);
 		}
 
 		Conjure_Logger::get_instance()->debug(
-			__( 'ACF field group JSON imported', 'ConjureWP' ),
+			__( 'ACF field group JSON imported', 'conjurewp' ),
 			array( 'file' => $filename )
 		);
 
@@ -223,18 +223,16 @@ class Conjure_ACF_JSON_Importer {
 			require_once ABSPATH . 'wp-admin/includes/file.php';
 		}
 
-		$upload_dir = wp_upload_dir();
-		$extract_to = trailingslashit( $upload_dir['basedir'] ) . 'conjure-acf-json-' . gmdate( 'Y-m-d-His' );
+		if ( ! class_exists( 'Conjure_Import_Archive_Helper' ) ) {
+			require_once __DIR__ . '/class-conjure-import-archive-helper.php';
+		}
 
-		wp_mkdir_p( $extract_to );
+		$extract_to = Conjure_Import_Archive_Helper::extract_zip( $zip_path, 'conjure-acf-json-' );
 
-		$unzipped = unzip_file( $zip_path, $extract_to );
-
-		if ( is_wp_error( $unzipped ) ) {
-			self::remove_directory( $extract_to );
+		if ( is_wp_error( $extract_to ) ) {
 			return new WP_Error(
 				'acf_json_zip_extract_failed',
-				__( 'Failed to extract the ACF JSON zip archive.', 'ConjureWP' )
+				__( 'Failed to extract the ACF JSON zip archive.', 'conjurewp' )
 			);
 		}
 
@@ -257,7 +255,7 @@ class Conjure_ACF_JSON_Importer {
 		if ( 0 === $imported ) {
 			$message = ! empty( $errors )
 				? implode( ' ', array_unique( $errors ) )
-				: __( 'No valid ACF field group JSON files were found in the zip archive.', 'ConjureWP' );
+				: __( 'No valid ACF field group JSON files were found in the zip archive.', 'conjurewp' );
 
 			return new WP_Error( 'acf_json_zip_empty', $message );
 		}

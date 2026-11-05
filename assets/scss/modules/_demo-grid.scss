@@ -34,6 +34,11 @@
 		transform: translateY(-2px);
 	}
 
+	&:focus-visible {
+		outline: 2px solid $blue;
+		outline-offset: 2px;
+	}
+
 	&.is-selected {
 		border-color: $blue;
 		box-shadow: 0 0 0 3px rgba($blue, 0.2);

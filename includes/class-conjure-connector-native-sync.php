@@ -105,180 +105,736 @@ class Conjure_Connector_Native_Sync {
 		switch ( $connector_id ) {
 			case 'yoast-seo':
 				$registry = array(
-					array( 'key' => 'conjure_yoast_title_separator', 'status' => 'syncable', 'label' => 'Title separator' ),
-					array( 'key' => 'conjure_yoast_post_title_template', 'status' => 'syncable', 'label' => 'Post title template' ),
-					array( 'key' => 'conjure_yoast_page_title_template', 'status' => 'syncable', 'label' => 'Page title template' ),
-					array( 'key' => 'conjure_yoast_strip_category_base', 'status' => 'syncable', 'label' => 'Strip category base' ),
-					array( 'key' => 'conjure_yoast_noindex_author_archives', 'status' => 'syncable', 'label' => 'Noindex author archives' ),
-					array( 'key' => 'conjure_yoast_noindex_date_archives', 'status' => 'syncable', 'label' => 'Noindex date archives' ),
-					array( 'key' => 'conjure_yoast_noindex_format_archives', 'status' => 'syncable', 'label' => 'Noindex format archives' ),
-					array( 'key' => 'conjure_yoast_noindex_tags', 'status' => 'syncable', 'label' => 'Noindex tags' ),
-					array( 'key' => 'conjure_yoast_enable_sitemap', 'status' => 'syncable', 'label' => 'XML sitemap' ),
-					array( 'key' => 'conjure_yoast_sitemap_include_images', 'status' => 'syncable', 'label' => 'Sitemap images' ),
-					array( 'key' => 'conjure_yoast_sitemap_entries_per_page', 'status' => 'syncable', 'label' => 'Sitemap entries per page' ),
-					array( 'key' => 'conjure_yoast_enable_opengraph', 'status' => 'syncable', 'label' => 'Open Graph' ),
-					array( 'key' => 'conjure_yoast_enable_twitter_cards', 'status' => 'syncable', 'label' => 'Twitter cards' ),
-					array( 'key' => 'conjure_yoast_facebook_url', 'status' => 'syncable', 'label' => 'Facebook URL' ),
-					array( 'key' => 'conjure_yoast_twitter_username', 'status' => 'syncable', 'label' => 'Twitter username' ),
-					array( 'key' => 'conjure_yoast_enable_breadcrumbs', 'status' => 'syncable', 'label' => 'Breadcrumbs' ),
-					array( 'key' => 'conjure_yoast_breadcrumb_separator', 'status' => 'syncable', 'label' => 'Breadcrumb separator' ),
-					array( 'key' => 'conjure_yoast_breadcrumb_show_home', 'status' => 'syncable', 'label' => 'Breadcrumb home crumb' ),
+					array(
+						'key'    => 'conjure_yoast_title_separator',
+						'status' => 'syncable',
+						'label'  => 'Title separator',
+					),
+					array(
+						'key'    => 'conjure_yoast_post_title_template',
+						'status' => 'syncable',
+						'label'  => 'Post title template',
+					),
+					array(
+						'key'    => 'conjure_yoast_page_title_template',
+						'status' => 'syncable',
+						'label'  => 'Page title template',
+					),
+					array(
+						'key'    => 'conjure_yoast_strip_category_base',
+						'status' => 'syncable',
+						'label'  => 'Strip category base',
+					),
+					array(
+						'key'    => 'conjure_yoast_noindex_author_archives',
+						'status' => 'syncable',
+						'label'  => 'Noindex author archives',
+					),
+					array(
+						'key'    => 'conjure_yoast_noindex_date_archives',
+						'status' => 'syncable',
+						'label'  => 'Noindex date archives',
+					),
+					array(
+						'key'    => 'conjure_yoast_noindex_format_archives',
+						'status' => 'syncable',
+						'label'  => 'Noindex format archives',
+					),
+					array(
+						'key'    => 'conjure_yoast_noindex_tags',
+						'status' => 'syncable',
+						'label'  => 'Noindex tags',
+					),
+					array(
+						'key'    => 'conjure_yoast_enable_sitemap',
+						'status' => 'syncable',
+						'label'  => 'XML sitemap',
+					),
+					array(
+						'key'    => 'conjure_yoast_sitemap_include_images',
+						'status' => 'syncable',
+						'label'  => 'Sitemap images',
+					),
+					array(
+						'key'    => 'conjure_yoast_sitemap_entries_per_page',
+						'status' => 'syncable',
+						'label'  => 'Sitemap entries per page',
+					),
+					array(
+						'key'    => 'conjure_yoast_enable_opengraph',
+						'status' => 'syncable',
+						'label'  => 'Open Graph',
+					),
+					array(
+						'key'    => 'conjure_yoast_enable_twitter_cards',
+						'status' => 'syncable',
+						'label'  => 'Twitter cards',
+					),
+					array(
+						'key'    => 'conjure_yoast_facebook_url',
+						'status' => 'syncable',
+						'label'  => 'Facebook URL',
+					),
+					array(
+						'key'    => 'conjure_yoast_twitter_username',
+						'status' => 'syncable',
+						'label'  => 'Twitter username',
+					),
+					array(
+						'key'    => 'conjure_yoast_enable_breadcrumbs',
+						'status' => 'syncable',
+						'label'  => 'Breadcrumbs',
+					),
+					array(
+						'key'    => 'conjure_yoast_breadcrumb_separator',
+						'status' => 'syncable',
+						'label'  => 'Breadcrumb separator',
+					),
+					array(
+						'key'    => 'conjure_yoast_breadcrumb_show_home',
+						'status' => 'syncable',
+						'label'  => 'Breadcrumb home crumb',
+					),
 				);
 				break;
 
 			case 'rank-math':
 				$registry = array(
-					array( 'key' => 'conjure_rm_title_separator', 'status' => 'syncable', 'label' => 'Title separator' ),
-					array( 'key' => 'conjure_rm_post_title_pattern', 'status' => 'syncable', 'label' => 'Post title pattern' ),
-					array( 'key' => 'conjure_rm_page_title_pattern', 'status' => 'syncable', 'label' => 'Page title pattern' ),
-					array( 'key' => 'conjure_rm_enable_sitemap', 'status' => 'syncable', 'label' => 'Sitemap' ),
-					array( 'key' => 'conjure_rm_sitemap_include_images', 'status' => 'syncable', 'label' => 'Sitemap images' ),
-					array( 'key' => 'conjure_rm_sitemap_ping_search_engines', 'status' => 'syncable', 'label' => 'Ping search engines' ),
-					array( 'key' => 'conjure_rm_default_schema_type', 'status' => 'syncable', 'label' => 'Default schema type' ),
-					array( 'key' => 'conjure_rm_enable_schema_for_pages', 'status' => 'syncable', 'label' => 'Schema for pages' ),
-					array( 'key' => 'conjure_rm_noindex_empty_taxonomies', 'status' => 'syncable', 'label' => 'Noindex empty taxonomies' ),
-					array( 'key' => 'conjure_rm_enable_opengraph', 'status' => 'syncable', 'label' => 'Open Graph' ),
-					array( 'key' => 'conjure_rm_enable_twitter_cards', 'status' => 'syncable', 'label' => 'Twitter cards' ),
-					array( 'key' => 'conjure_rm_twitter_card_type', 'status' => 'syncable', 'label' => 'Twitter card type' ),
-					array( 'key' => 'conjure_rm_connect_search_console', 'status' => 'manual', 'label' => 'Google Search Console (OAuth)' ),
-					array( 'key' => 'conjure_rm_search_console_property', 'status' => 'manual', 'label' => 'Search Console property' ),
+					array(
+						'key'    => 'conjure_rm_title_separator',
+						'status' => 'syncable',
+						'label'  => 'Title separator',
+					),
+					array(
+						'key'    => 'conjure_rm_post_title_pattern',
+						'status' => 'syncable',
+						'label'  => 'Post title pattern',
+					),
+					array(
+						'key'    => 'conjure_rm_page_title_pattern',
+						'status' => 'syncable',
+						'label'  => 'Page title pattern',
+					),
+					array(
+						'key'    => 'conjure_rm_enable_sitemap',
+						'status' => 'syncable',
+						'label'  => 'Sitemap',
+					),
+					array(
+						'key'    => 'conjure_rm_sitemap_include_images',
+						'status' => 'syncable',
+						'label'  => 'Sitemap images',
+					),
+					array(
+						'key'    => 'conjure_rm_sitemap_ping_search_engines',
+						'status' => 'syncable',
+						'label'  => 'Ping search engines',
+					),
+					array(
+						'key'    => 'conjure_rm_default_schema_type',
+						'status' => 'syncable',
+						'label'  => 'Default schema type',
+					),
+					array(
+						'key'    => 'conjure_rm_enable_schema_for_pages',
+						'status' => 'syncable',
+						'label'  => 'Schema for pages',
+					),
+					array(
+						'key'    => 'conjure_rm_noindex_empty_taxonomies',
+						'status' => 'syncable',
+						'label'  => 'Noindex empty taxonomies',
+					),
+					array(
+						'key'    => 'conjure_rm_enable_opengraph',
+						'status' => 'syncable',
+						'label'  => 'Open Graph',
+					),
+					array(
+						'key'    => 'conjure_rm_enable_twitter_cards',
+						'status' => 'syncable',
+						'label'  => 'Twitter cards',
+					),
+					array(
+						'key'    => 'conjure_rm_twitter_card_type',
+						'status' => 'syncable',
+						'label'  => 'Twitter card type',
+					),
+					array(
+						'key'    => 'conjure_rm_connect_search_console',
+						'status' => 'manual',
+						'label'  => 'Google Search Console (OAuth)',
+					),
+					array(
+						'key'    => 'conjure_rm_search_console_property',
+						'status' => 'manual',
+						'label'  => 'Search Console property',
+					),
 				);
 				break;
 
 			case 'jetpack':
 				$registry = array(
-					array( 'key' => 'conjure_jetpack_enable_stats', 'status' => 'syncable', 'label' => 'Stats' ),
-					array( 'key' => 'conjure_jetpack_enable_related_posts', 'status' => 'syncable', 'label' => 'Related posts' ),
-					array( 'key' => 'conjure_jetpack_brute_force_protection', 'status' => 'syncable', 'label' => 'Protect' ),
-					array( 'key' => 'conjure_jetpack_enable_photon', 'status' => 'syncable', 'label' => 'Photon' ),
-					array( 'key' => 'conjure_jetpack_enable_sso', 'status' => 'syncable', 'label' => 'SSO' ),
-					array( 'key' => 'conjure_jetpack_downtime_monitoring', 'status' => 'syncable', 'label' => 'Downtime monitor' ),
-					array( 'key' => 'conjure_jetpack_spam_filtering', 'status' => 'syncable', 'label' => 'Anti-spam' ),
-					array( 'key' => 'conjure_jetpack_enable_search', 'status' => 'syncable', 'label' => 'Search' ),
-					array( 'key' => 'conjure_jetpack_lazy_images', 'status' => 'syncable', 'label' => 'Lazy images' ),
-					array( 'key' => 'conjure_jetpack_enable_static_cdn', 'status' => 'syncable', 'label' => 'Static CDN' ),
-					array( 'key' => 'conjure_jetpack_hide_stats_smiley', 'status' => 'syncable', 'label' => 'Hide stats smiley' ),
-					array( 'key' => 'conjure_jetpack_connect_wpcom', 'status' => 'manual', 'label' => 'WordPress.com connection' ),
-					array( 'key' => 'conjure_jetpack_enable_backups', 'status' => 'manual', 'label' => 'Backups (plan required)' ),
-					array( 'key' => 'conjure_jetpack_backup_real_time', 'status' => 'manual', 'label' => 'Real-time backups' ),
-					array( 'key' => 'conjure_jetpack_enable_restore', 'status' => 'manual', 'label' => 'Restore' ),
-					array( 'key' => 'conjure_jetpack_enable_manage', 'status' => 'manual', 'label' => 'Manage via WordPress.com' ),
-					array( 'key' => 'conjure_jetpack_secure_auth', 'status' => 'manual', 'label' => 'Secure sign-on extras' ),
+					array(
+						'key'    => 'conjure_jetpack_enable_stats',
+						'status' => 'syncable',
+						'label'  => 'Stats',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_related_posts',
+						'status' => 'syncable',
+						'label'  => 'Related posts',
+					),
+					array(
+						'key'    => 'conjure_jetpack_brute_force_protection',
+						'status' => 'syncable',
+						'label'  => 'Protect',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_photon',
+						'status' => 'syncable',
+						'label'  => 'Photon',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_sso',
+						'status' => 'syncable',
+						'label'  => 'SSO',
+					),
+					array(
+						'key'    => 'conjure_jetpack_downtime_monitoring',
+						'status' => 'syncable',
+						'label'  => 'Downtime monitor',
+					),
+					array(
+						'key'    => 'conjure_jetpack_spam_filtering',
+						'status' => 'syncable',
+						'label'  => 'Anti-spam',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_search',
+						'status' => 'syncable',
+						'label'  => 'Search',
+					),
+					array(
+						'key'    => 'conjure_jetpack_lazy_images',
+						'status' => 'syncable',
+						'label'  => 'Lazy images',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_static_cdn',
+						'status' => 'syncable',
+						'label'  => 'Static CDN',
+					),
+					array(
+						'key'    => 'conjure_jetpack_hide_stats_smiley',
+						'status' => 'syncable',
+						'label'  => 'Hide stats smiley',
+					),
+					array(
+						'key'    => 'conjure_jetpack_connect_wpcom',
+						'status' => 'manual',
+						'label'  => 'WordPress.com connection',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_backups',
+						'status' => 'manual',
+						'label'  => 'Backups (plan required)',
+					),
+					array(
+						'key'    => 'conjure_jetpack_backup_real_time',
+						'status' => 'manual',
+						'label'  => 'Real-time backups',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_restore',
+						'status' => 'manual',
+						'label'  => 'Restore',
+					),
+					array(
+						'key'    => 'conjure_jetpack_enable_manage',
+						'status' => 'manual',
+						'label'  => 'Manage via WordPress.com',
+					),
+					array(
+						'key'    => 'conjure_jetpack_secure_auth',
+						'status' => 'manual',
+						'label'  => 'Secure sign-on extras',
+					),
 				);
 				break;
 
 			case 'wordfence':
 				$registry = array(
-					array( 'key' => 'conjure_wf_enable_firewall', 'status' => 'syncable', 'label' => 'Firewall' ),
-					array( 'key' => 'conjure_wf_auto_update_firewall_rules', 'status' => 'syncable', 'label' => 'Auto-update firewall rules' ),
-					array( 'key' => 'conjure_wf_enable_rate_limiting', 'status' => 'syncable', 'label' => 'Rate limiting' ),
-					array( 'key' => 'conjure_wf_block_fake_crawlers', 'status' => 'syncable', 'label' => 'Block fake crawlers' ),
-					array( 'key' => 'conjure_wf_enforce_strong_passwords', 'status' => 'syncable', 'label' => 'Strong passwords' ),
-					array( 'key' => 'conjure_wf_disable_xml_rpc', 'status' => 'syncable', 'label' => 'Disable XML-RPC' ),
-					array( 'key' => 'conjure_wf_mask_login_errors', 'status' => 'syncable', 'label' => 'Mask login errors' ),
-					array( 'key' => 'conjure_wf_enable_auto_scan', 'status' => 'syncable', 'label' => 'Auto scan' ),
-					array( 'key' => 'conjure_wf_scan_core_files', 'status' => 'syncable', 'label' => 'Scan core files' ),
-					array( 'key' => 'conjure_wf_scan_themes', 'status' => 'syncable', 'label' => 'Scan themes' ),
-					array( 'key' => 'conjure_wf_scan_plugins', 'status' => 'syncable', 'label' => 'Scan plugins' ),
-					array( 'key' => 'conjure_wf_alert_email', 'status' => 'syncable', 'label' => 'Alert email' ),
-					array( 'key' => 'conjure_wf_alert_on_critical', 'status' => 'syncable', 'label' => 'Alert on critical' ),
-					array( 'key' => 'conjure_wf_alert_on_warnings', 'status' => 'syncable', 'label' => 'Alert on warnings' ),
-					array( 'key' => 'conjure_wf_alert_on_block', 'status' => 'syncable', 'label' => 'Alert on block' ),
-					array( 'key' => 'conjure_wf_max_login_failures', 'status' => 'syncable', 'label' => 'Max login failures' ),
-					array( 'key' => 'conjure_wf_lockout_duration', 'status' => 'syncable', 'label' => 'Lockout duration' ),
-					array( 'key' => 'conjure_wf_count_failures_period', 'status' => 'syncable', 'label' => 'Failure count period' ),
-					array( 'key' => 'conjure_wf_immediately_block_invalid_users', 'status' => 'syncable', 'label' => 'Block invalid usernames' ),
-					array( 'key' => 'conjure_wf_enable_2fa', 'status' => 'manual', 'label' => 'Two-factor authentication' ),
+					array(
+						'key'    => 'conjure_wf_enable_firewall',
+						'status' => 'syncable',
+						'label'  => 'Firewall',
+					),
+					array(
+						'key'    => 'conjure_wf_auto_update_firewall_rules',
+						'status' => 'syncable',
+						'label'  => 'Auto-update firewall rules',
+					),
+					array(
+						'key'    => 'conjure_wf_enable_rate_limiting',
+						'status' => 'syncable',
+						'label'  => 'Rate limiting',
+					),
+					array(
+						'key'    => 'conjure_wf_block_fake_crawlers',
+						'status' => 'syncable',
+						'label'  => 'Block fake crawlers',
+					),
+					array(
+						'key'    => 'conjure_wf_enforce_strong_passwords',
+						'status' => 'syncable',
+						'label'  => 'Strong passwords',
+					),
+					array(
+						'key'    => 'conjure_wf_disable_xml_rpc',
+						'status' => 'syncable',
+						'label'  => 'Disable XML-RPC',
+					),
+					array(
+						'key'    => 'conjure_wf_mask_login_errors',
+						'status' => 'syncable',
+						'label'  => 'Mask login errors',
+					),
+					array(
+						'key'    => 'conjure_wf_enable_auto_scan',
+						'status' => 'syncable',
+						'label'  => 'Auto scan',
+					),
+					array(
+						'key'    => 'conjure_wf_scan_core_files',
+						'status' => 'syncable',
+						'label'  => 'Scan core files',
+					),
+					array(
+						'key'    => 'conjure_wf_scan_themes',
+						'status' => 'syncable',
+						'label'  => 'Scan themes',
+					),
+					array(
+						'key'    => 'conjure_wf_scan_plugins',
+						'status' => 'syncable',
+						'label'  => 'Scan plugins',
+					),
+					array(
+						'key'    => 'conjure_wf_alert_email',
+						'status' => 'syncable',
+						'label'  => 'Alert email',
+					),
+					array(
+						'key'    => 'conjure_wf_alert_on_critical',
+						'status' => 'syncable',
+						'label'  => 'Alert on critical',
+					),
+					array(
+						'key'    => 'conjure_wf_alert_on_warnings',
+						'status' => 'syncable',
+						'label'  => 'Alert on warnings',
+					),
+					array(
+						'key'    => 'conjure_wf_alert_on_block',
+						'status' => 'syncable',
+						'label'  => 'Alert on block',
+					),
+					array(
+						'key'    => 'conjure_wf_max_login_failures',
+						'status' => 'syncable',
+						'label'  => 'Max login failures',
+					),
+					array(
+						'key'    => 'conjure_wf_lockout_duration',
+						'status' => 'syncable',
+						'label'  => 'Lockout duration',
+					),
+					array(
+						'key'    => 'conjure_wf_count_failures_period',
+						'status' => 'syncable',
+						'label'  => 'Failure count period',
+					),
+					array(
+						'key'    => 'conjure_wf_immediately_block_invalid_users',
+						'status' => 'syncable',
+						'label'  => 'Block invalid usernames',
+					),
+					array(
+						'key'    => 'conjure_wf_enable_2fa',
+						'status' => 'manual',
+						'label'  => 'Two-factor authentication',
+					),
 				);
 				break;
 
 			case 'wp-rocket':
 				$registry = array(
-					array( 'key' => 'conjure_wprocket_enable_page_cache', 'status' => 'syncable', 'label' => 'Page cache' ),
-					array( 'key' => 'conjure_wprocket_enable_mobile_cache', 'status' => 'syncable', 'label' => 'Mobile cache' ),
-					array( 'key' => 'conjure_wprocket_cache_logged_in', 'status' => 'syncable', 'label' => 'Cache logged-in users' ),
-					array( 'key' => 'conjure_wprocket_minify_css', 'status' => 'syncable', 'label' => 'Minify CSS' ),
-					array( 'key' => 'conjure_wprocket_minify_js', 'status' => 'syncable', 'label' => 'Minify JS' ),
-					array( 'key' => 'conjure_wprocket_combine_css', 'status' => 'syncable', 'label' => 'Combine CSS' ),
-					array( 'key' => 'conjure_wprocket_combine_js', 'status' => 'syncable', 'label' => 'Combine JS' ),
-					array( 'key' => 'conjure_wprocket_defer_js', 'status' => 'syncable', 'label' => 'Defer JS' ),
-					array( 'key' => 'conjure_wprocket_delay_js', 'status' => 'syncable', 'label' => 'Delay JS' ),
-					array( 'key' => 'conjure_wprocket_lazy_images', 'status' => 'syncable', 'label' => 'Lazy images' ),
-					array( 'key' => 'conjure_wprocket_lazy_iframes', 'status' => 'syncable', 'label' => 'Lazy iframes' ),
-					array( 'key' => 'conjure_wprocket_lazy_css_bg', 'status' => 'syncable', 'label' => 'Lazy CSS backgrounds' ),
-					array( 'key' => 'conjure_wprocket_enable_preload', 'status' => 'syncable', 'label' => 'Preload' ),
-					array( 'key' => 'conjure_wprocket_preload_links', 'status' => 'syncable', 'label' => 'Preload links' ),
-					array( 'key' => 'conjure_wprocket_preload_fonts', 'status' => 'syncable', 'label' => 'Preload fonts' ),
-					array( 'key' => 'conjure_wprocket_enable_cdn', 'status' => 'syncable', 'label' => 'CDN' ),
-					array( 'key' => 'conjure_wprocket_cdn_url', 'status' => 'syncable', 'label' => 'CDN URL' ),
+					array(
+						'key'    => 'conjure_wprocket_enable_page_cache',
+						'status' => 'syncable',
+						'label'  => 'Page cache',
+					),
+					array(
+						'key'    => 'conjure_wprocket_enable_mobile_cache',
+						'status' => 'syncable',
+						'label'  => 'Mobile cache',
+					),
+					array(
+						'key'    => 'conjure_wprocket_cache_logged_in',
+						'status' => 'syncable',
+						'label'  => 'Cache logged-in users',
+					),
+					array(
+						'key'    => 'conjure_wprocket_minify_css',
+						'status' => 'syncable',
+						'label'  => 'Minify CSS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_minify_js',
+						'status' => 'syncable',
+						'label'  => 'Minify JS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_combine_css',
+						'status' => 'syncable',
+						'label'  => 'Combine CSS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_combine_js',
+						'status' => 'syncable',
+						'label'  => 'Combine JS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_defer_js',
+						'status' => 'syncable',
+						'label'  => 'Defer JS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_delay_js',
+						'status' => 'syncable',
+						'label'  => 'Delay JS',
+					),
+					array(
+						'key'    => 'conjure_wprocket_lazy_images',
+						'status' => 'syncable',
+						'label'  => 'Lazy images',
+					),
+					array(
+						'key'    => 'conjure_wprocket_lazy_iframes',
+						'status' => 'syncable',
+						'label'  => 'Lazy iframes',
+					),
+					array(
+						'key'    => 'conjure_wprocket_lazy_css_bg',
+						'status' => 'syncable',
+						'label'  => 'Lazy CSS backgrounds',
+					),
+					array(
+						'key'    => 'conjure_wprocket_enable_preload',
+						'status' => 'syncable',
+						'label'  => 'Preload',
+					),
+					array(
+						'key'    => 'conjure_wprocket_preload_links',
+						'status' => 'syncable',
+						'label'  => 'Preload links',
+					),
+					array(
+						'key'    => 'conjure_wprocket_preload_fonts',
+						'status' => 'syncable',
+						'label'  => 'Preload fonts',
+					),
+					array(
+						'key'    => 'conjure_wprocket_enable_cdn',
+						'status' => 'syncable',
+						'label'  => 'CDN',
+					),
+					array(
+						'key'    => 'conjure_wprocket_cdn_url',
+						'status' => 'syncable',
+						'label'  => 'CDN URL',
+					),
 				);
 				break;
 
 			case 'litespeed-cache':
 				$registry = array(
-					array( 'key' => 'conjure_lscache_enable_cache', 'status' => 'syncable', 'label' => 'Page cache' ),
-					array( 'key' => 'conjure_lscache_cache_mobile', 'status' => 'syncable', 'label' => 'Mobile cache' ),
-					array( 'key' => 'conjure_lscache_cache_logged_in', 'status' => 'syncable', 'label' => 'Cache logged-in' ),
-					array( 'key' => 'conjure_lscache_cache_favicon', 'status' => 'syncable', 'label' => 'Cache favicon' ),
-					array( 'key' => 'conjure_lscache_optimise_images', 'status' => 'syncable', 'label' => 'Image optimisation' ),
-					array( 'key' => 'conjure_lscache_webp_conversion', 'status' => 'syncable', 'label' => 'WebP' ),
-					array( 'key' => 'conjure_lscache_lazy_load_images', 'status' => 'syncable', 'label' => 'Lazy load images' ),
-					array( 'key' => 'conjure_lscache_responsive_placeholders', 'status' => 'syncable', 'label' => 'Responsive placeholders' ),
-					array( 'key' => 'conjure_lscache_enable_object_cache', 'status' => 'syncable', 'label' => 'Object cache' ),
-					array( 'key' => 'conjure_lscache_object_cache_ttl', 'status' => 'syncable', 'label' => 'Object cache TTL' ),
-					array( 'key' => 'conjure_lscache_enable_cdn', 'status' => 'syncable', 'label' => 'CDN' ),
-					array( 'key' => 'conjure_lscache_cdn_url', 'status' => 'syncable', 'label' => 'CDN URL' ),
-					array( 'key' => 'conjure_lscache_cdn_include_images', 'status' => 'syncable', 'label' => 'CDN images' ),
-					array( 'key' => 'conjure_lscache_cdn_include_css', 'status' => 'syncable', 'label' => 'CDN CSS' ),
-					array( 'key' => 'conjure_lscache_cdn_include_js', 'status' => 'syncable', 'label' => 'CDN JS' ),
-					array( 'key' => 'conjure_lscache_enable_quic_cloud', 'status' => 'manual', 'label' => 'QUIC.cloud account' ),
-					array( 'key' => 'conjure_lscache_quic_cloud_email', 'status' => 'manual', 'label' => 'QUIC.cloud email' ),
-					array( 'key' => 'conjure_lscache_quic_cloud_cdn', 'status' => 'manual', 'label' => 'QUIC.cloud CDN' ),
+					array(
+						'key'    => 'conjure_lscache_enable_cache',
+						'status' => 'syncable',
+						'label'  => 'Page cache',
+					),
+					array(
+						'key'    => 'conjure_lscache_cache_mobile',
+						'status' => 'syncable',
+						'label'  => 'Mobile cache',
+					),
+					array(
+						'key'    => 'conjure_lscache_cache_logged_in',
+						'status' => 'syncable',
+						'label'  => 'Cache logged-in',
+					),
+					array(
+						'key'    => 'conjure_lscache_cache_favicon',
+						'status' => 'syncable',
+						'label'  => 'Cache favicon',
+					),
+					array(
+						'key'    => 'conjure_lscache_optimise_images',
+						'status' => 'syncable',
+						'label'  => 'Image optimisation',
+					),
+					array(
+						'key'    => 'conjure_lscache_webp_conversion',
+						'status' => 'syncable',
+						'label'  => 'WebP',
+					),
+					array(
+						'key'    => 'conjure_lscache_lazy_load_images',
+						'status' => 'syncable',
+						'label'  => 'Lazy load images',
+					),
+					array(
+						'key'    => 'conjure_lscache_responsive_placeholders',
+						'status' => 'syncable',
+						'label'  => 'Responsive placeholders',
+					),
+					array(
+						'key'    => 'conjure_lscache_enable_object_cache',
+						'status' => 'syncable',
+						'label'  => 'Object cache',
+					),
+					array(
+						'key'    => 'conjure_lscache_object_cache_ttl',
+						'status' => 'syncable',
+						'label'  => 'Object cache TTL',
+					),
+					array(
+						'key'    => 'conjure_lscache_enable_cdn',
+						'status' => 'syncable',
+						'label'  => 'CDN',
+					),
+					array(
+						'key'    => 'conjure_lscache_cdn_url',
+						'status' => 'syncable',
+						'label'  => 'CDN URL',
+					),
+					array(
+						'key'    => 'conjure_lscache_cdn_include_images',
+						'status' => 'syncable',
+						'label'  => 'CDN images',
+					),
+					array(
+						'key'    => 'conjure_lscache_cdn_include_css',
+						'status' => 'syncable',
+						'label'  => 'CDN CSS',
+					),
+					array(
+						'key'    => 'conjure_lscache_cdn_include_js',
+						'status' => 'syncable',
+						'label'  => 'CDN JS',
+					),
+					array(
+						'key'    => 'conjure_lscache_enable_quic_cloud',
+						'status' => 'manual',
+						'label'  => 'QUIC.cloud account',
+					),
+					array(
+						'key'    => 'conjure_lscache_quic_cloud_email',
+						'status' => 'manual',
+						'label'  => 'QUIC.cloud email',
+					),
+					array(
+						'key'    => 'conjure_lscache_quic_cloud_cdn',
+						'status' => 'manual',
+						'label'  => 'QUIC.cloud CDN',
+					),
 				);
 				break;
 
 			case 'wpforms':
 				$registry = array(
-					array( 'key' => 'conjure_wpforms_notification_email', 'status' => 'syncable', 'label' => 'Notification email' ),
-					array( 'key' => 'conjure_wpforms_notification_from_name', 'status' => 'syncable', 'label' => 'From name' ),
-					array( 'key' => 'conjure_wpforms_notification_subject', 'status' => 'syncable', 'label' => 'Subject' ),
-					array( 'key' => 'conjure_wpforms_enable_anti_spam', 'status' => 'syncable', 'label' => 'Anti-spam / GDPR' ),
-					array( 'key' => 'conjure_wpforms_enable_honeypot', 'status' => 'syncable', 'label' => 'Honeypot' ),
-					array( 'key' => 'conjure_wpforms_enable_akismet', 'status' => 'syncable', 'label' => 'Akismet' ),
-					array( 'key' => 'conjure_wpforms_store_spam_entries', 'status' => 'syncable', 'label' => 'Store spam entries' ),
-					array( 'key' => 'conjure_wpforms_confirmation_type', 'status' => 'syncable', 'label' => 'Confirmation type' ),
-					array( 'key' => 'conjure_wpforms_confirmation_message', 'status' => 'syncable', 'label' => 'Confirmation message' ),
-					array( 'key' => 'conjure_wpforms_create_contact_form', 'status' => 'handle_step', 'label' => 'Create contact form' ),
-					array( 'key' => 'conjure_wpforms_smtp_host', 'status' => 'manual', 'label' => 'SMTP host (configure mailer plugin)' ),
-					array( 'key' => 'conjure_wpforms_smtp_port', 'status' => 'manual', 'label' => 'SMTP port' ),
-					array( 'key' => 'conjure_wpforms_smtp_encryption', 'status' => 'manual', 'label' => 'SMTP encryption' ),
-					array( 'key' => 'conjure_wpforms_smtp_username', 'status' => 'manual', 'label' => 'SMTP username' ),
-					array( 'key' => 'conjure_wpforms_smtp_auth', 'status' => 'manual', 'label' => 'SMTP auth' ),
+					array(
+						'key'    => 'conjure_wpforms_notification_email',
+						'status' => 'syncable',
+						'label'  => 'Notification email',
+					),
+					array(
+						'key'    => 'conjure_wpforms_notification_from_name',
+						'status' => 'syncable',
+						'label'  => 'From name',
+					),
+					array(
+						'key'    => 'conjure_wpforms_notification_subject',
+						'status' => 'syncable',
+						'label'  => 'Subject',
+					),
+					array(
+						'key'    => 'conjure_wpforms_enable_anti_spam',
+						'status' => 'syncable',
+						'label'  => 'Anti-spam / GDPR',
+					),
+					array(
+						'key'    => 'conjure_wpforms_enable_honeypot',
+						'status' => 'syncable',
+						'label'  => 'Honeypot',
+					),
+					array(
+						'key'    => 'conjure_wpforms_enable_akismet',
+						'status' => 'syncable',
+						'label'  => 'Akismet',
+					),
+					array(
+						'key'    => 'conjure_wpforms_store_spam_entries',
+						'status' => 'syncable',
+						'label'  => 'Store spam entries',
+					),
+					array(
+						'key'    => 'conjure_wpforms_confirmation_type',
+						'status' => 'syncable',
+						'label'  => 'Confirmation type',
+					),
+					array(
+						'key'    => 'conjure_wpforms_confirmation_message',
+						'status' => 'syncable',
+						'label'  => 'Confirmation message',
+					),
+					array(
+						'key'    => 'conjure_wpforms_create_contact_form',
+						'status' => 'handle_step',
+						'label'  => 'Create contact form',
+					),
+					array(
+						'key'    => 'conjure_wpforms_smtp_host',
+						'status' => 'manual',
+						'label'  => 'SMTP host (configure mailer plugin)',
+					),
+					array(
+						'key'    => 'conjure_wpforms_smtp_port',
+						'status' => 'manual',
+						'label'  => 'SMTP port',
+					),
+					array(
+						'key'    => 'conjure_wpforms_smtp_encryption',
+						'status' => 'manual',
+						'label'  => 'SMTP encryption',
+					),
+					array(
+						'key'    => 'conjure_wpforms_smtp_username',
+						'status' => 'manual',
+						'label'  => 'SMTP username',
+					),
+					array(
+						'key'    => 'conjure_wpforms_smtp_auth',
+						'status' => 'manual',
+						'label'  => 'SMTP auth',
+					),
 				);
 				break;
 
 			case 'whippet':
 				$registry = array(
-					array( 'key' => 'conjure_whippet_enable_asset_unloading', 'status' => 'syncable', 'label' => 'Asset unloading' ),
-					array( 'key' => 'conjure_whippet_unload_dashicons', 'status' => 'syncable', 'label' => 'Unload Dashicons' ),
-					array( 'key' => 'conjure_whippet_unload_jquery_migrate', 'status' => 'syncable', 'label' => 'Unload jQuery Migrate' ),
-					array( 'key' => 'conjure_whippet_unload_gutenberg_css', 'status' => 'syncable', 'label' => 'Unload Gutenberg CSS' ),
-					array( 'key' => 'conjure_whippet_disable_emoji_scripts', 'status' => 'syncable', 'label' => 'Disable emoji scripts' ),
-					array( 'key' => 'conjure_whippet_disable_emoji_dns_prefetch', 'status' => 'syncable', 'label' => 'Disable emoji DNS prefetch' ),
-					array( 'key' => 'conjure_whippet_disable_emoji_tinymce', 'status' => 'syncable', 'label' => 'Disable emoji TinyMCE' ),
-					array( 'key' => 'conjure_whippet_disable_embeds', 'status' => 'syncable', 'label' => 'Disable embeds' ),
-					array( 'key' => 'conjure_whippet_disable_embed_discover', 'status' => 'syncable', 'label' => 'Disable embed discover' ),
-					array( 'key' => 'conjure_whippet_remove_embed_rewrite', 'status' => 'syncable', 'label' => 'Remove embed rewrite' ),
-					array( 'key' => 'conjure_whippet_disable_users_endpoint', 'status' => 'syncable', 'label' => 'Disable users endpoint' ),
-					array( 'key' => 'conjure_whippet_disable_xmlrpc', 'status' => 'syncable', 'label' => 'Disable XML-RPC' ),
-					array( 'key' => 'conjure_whippet_remove_rsd_link', 'status' => 'syncable', 'label' => 'Remove RSD link' ),
-					array( 'key' => 'conjure_whippet_remove_wlwmanifest', 'status' => 'syncable', 'label' => 'Remove wlwmanifest' ),
-					array( 'key' => 'conjure_whippet_remove_shortlink', 'status' => 'syncable', 'label' => 'Remove shortlink' ),
-					array( 'key' => 'conjure_whippet_defer_scripts', 'status' => 'syncable', 'label' => 'Defer scripts' ),
-					array( 'key' => 'conjure_whippet_async_scripts', 'status' => 'syncable', 'label' => 'Async scripts' ),
-					array( 'key' => 'conjure_whippet_remove_query_strings', 'status' => 'syncable', 'label' => 'Remove query strings' ),
-					array( 'key' => 'conjure_whippet_disable_heartbeat', 'status' => 'syncable', 'label' => 'Disable Heartbeat' ),
-					array( 'key' => 'conjure_whippet_heartbeat_admin_frequency', 'status' => 'syncable', 'label' => 'Heartbeat frequency' ),
+					array(
+						'key'    => 'conjure_whippet_enable_asset_unloading',
+						'status' => 'syncable',
+						'label'  => 'Asset unloading',
+					),
+					array(
+						'key'    => 'conjure_whippet_unload_dashicons',
+						'status' => 'syncable',
+						'label'  => 'Unload Dashicons',
+					),
+					array(
+						'key'    => 'conjure_whippet_unload_jquery_migrate',
+						'status' => 'syncable',
+						'label'  => 'Unload jQuery Migrate',
+					),
+					array(
+						'key'    => 'conjure_whippet_unload_gutenberg_css',
+						'status' => 'syncable',
+						'label'  => 'Unload Gutenberg CSS',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_emoji_scripts',
+						'status' => 'syncable',
+						'label'  => 'Disable emoji scripts',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_emoji_dns_prefetch',
+						'status' => 'syncable',
+						'label'  => 'Disable emoji DNS prefetch',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_emoji_tinymce',
+						'status' => 'syncable',
+						'label'  => 'Disable emoji TinyMCE',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_embeds',
+						'status' => 'syncable',
+						'label'  => 'Disable embeds',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_embed_discover',
+						'status' => 'syncable',
+						'label'  => 'Disable embed discover',
+					),
+					array(
+						'key'    => 'conjure_whippet_remove_embed_rewrite',
+						'status' => 'syncable',
+						'label'  => 'Remove embed rewrite',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_users_endpoint',
+						'status' => 'syncable',
+						'label'  => 'Disable users endpoint',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_xmlrpc',
+						'status' => 'syncable',
+						'label'  => 'Disable XML-RPC',
+					),
+					array(
+						'key'    => 'conjure_whippet_remove_rsd_link',
+						'status' => 'syncable',
+						'label'  => 'Remove RSD link',
+					),
+					array(
+						'key'    => 'conjure_whippet_remove_wlwmanifest',
+						'status' => 'syncable',
+						'label'  => 'Remove wlwmanifest',
+					),
+					array(
+						'key'    => 'conjure_whippet_remove_shortlink',
+						'status' => 'syncable',
+						'label'  => 'Remove shortlink',
+					),
+					array(
+						'key'    => 'conjure_whippet_defer_scripts',
+						'status' => 'syncable',
+						'label'  => 'Defer scripts',
+					),
+					array(
+						'key'    => 'conjure_whippet_async_scripts',
+						'status' => 'syncable',
+						'label'  => 'Async scripts',
+					),
+					array(
+						'key'    => 'conjure_whippet_remove_query_strings',
+						'status' => 'syncable',
+						'label'  => 'Remove query strings',
+					),
+					array(
+						'key'    => 'conjure_whippet_disable_heartbeat',
+						'status' => 'syncable',
+						'label'  => 'Disable Heartbeat',
+					),
+					array(
+						'key'    => 'conjure_whippet_heartbeat_admin_frequency',
+						'status' => 'syncable',
+						'label'  => 'Heartbeat frequency',
+					),
 				);
 				break;
 
@@ -290,7 +846,11 @@ class Conjure_Connector_Native_Sync {
 			case 'gravity-forms':
 			case 'contact-form-7':
 				$registry = array(
-					array( 'key' => '_handle_step', 'status' => 'handle_step', 'label' => __( 'Applied during wizard step', 'ConjureWP' ) ),
+					array(
+						'key'    => '_handle_step',
+						'status' => 'handle_step',
+						'label'  => __( 'Applied during wizard step', 'conjurewp' ),
+					),
 				);
 				break;
 		}
@@ -447,6 +1007,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -529,6 +1091,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -550,7 +1114,7 @@ class Conjure_Connector_Native_Sync {
 		$post_pattern = get_option( 'conjure_rm_post_title_pattern', '' );
 		if ( '' !== $post_pattern ) {
 			$titles['pt_post_title'] = $post_pattern;
-			$titles['title_post']   = $post_pattern;
+			$titles['title_post']    = $post_pattern;
 		}
 
 		$page_pattern = get_option( 'conjure_rm_page_title_pattern', '' );
@@ -601,6 +1165,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -636,6 +1202,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -647,16 +1215,16 @@ class Conjure_Connector_Native_Sync {
 		$modules = array();
 
 		$map = array(
-			'conjure_jetpack_enable_stats'          => 'stats',
-			'conjure_jetpack_enable_related_posts'  => 'related-posts',
-			'conjure_jetpack_brute_force_protection'=> 'protect',
-			'conjure_jetpack_enable_photon'         => 'photon',
-			'conjure_jetpack_enable_sso'            => 'sso',
-			'conjure_jetpack_downtime_monitoring'   => 'monitor',
-			'conjure_jetpack_spam_filtering'        => 'antispam',
-			'conjure_jetpack_enable_search'         => 'search',
-			'conjure_jetpack_lazy_images'           => 'lazy-images',
-			'conjure_jetpack_enable_static_cdn'     => 'photon-cdn',
+			'conjure_jetpack_enable_stats'           => 'stats',
+			'conjure_jetpack_enable_related_posts'   => 'related-posts',
+			'conjure_jetpack_brute_force_protection' => 'protect',
+			'conjure_jetpack_enable_photon'          => 'photon',
+			'conjure_jetpack_enable_sso'             => 'sso',
+			'conjure_jetpack_downtime_monitoring'    => 'monitor',
+			'conjure_jetpack_spam_filtering'         => 'antispam',
+			'conjure_jetpack_enable_search'          => 'search',
+			'conjure_jetpack_lazy_images'            => 'lazy-images',
+			'conjure_jetpack_enable_static_cdn'      => 'photon-cdn',
 		);
 
 		foreach ( $map as $option => $module ) {
@@ -673,6 +1241,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -728,6 +1298,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -782,6 +1354,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -791,17 +1365,17 @@ class Conjure_Connector_Native_Sync {
 		}
 
 		$values = array(
-			'cache'        => get_option( 'conjure_lscache_enable_cache' ) ? 1 : 0,
-			'cache-mobile' => get_option( 'conjure_lscache_cache_mobile' ) ? 1 : 0,
-			'cache-priv'   => get_option( 'conjure_lscache_cache_logged_in' ) ? 1 : 0,
-			'cache-favicon'=> get_option( 'conjure_lscache_cache_favicon' ) ? 1 : 0,
-			'img_optm'     => get_option( 'conjure_lscache_optimise_images' ) ? 1 : 0,
-			'media-webp'   => get_option( 'conjure_lscache_webp_conversion' ) ? 1 : 0,
-			'media-lazy'   => get_option( 'conjure_lscache_lazy_load_images' ) ? 1 : 0,
+			'cache'             => get_option( 'conjure_lscache_enable_cache' ) ? 1 : 0,
+			'cache-mobile'      => get_option( 'conjure_lscache_cache_mobile' ) ? 1 : 0,
+			'cache-priv'        => get_option( 'conjure_lscache_cache_logged_in' ) ? 1 : 0,
+			'cache-favicon'     => get_option( 'conjure_lscache_cache_favicon' ) ? 1 : 0,
+			'img_optm'          => get_option( 'conjure_lscache_optimise_images' ) ? 1 : 0,
+			'media-webp'        => get_option( 'conjure_lscache_webp_conversion' ) ? 1 : 0,
+			'media-lazy'        => get_option( 'conjure_lscache_lazy_load_images' ) ? 1 : 0,
 			'media-placeholder' => get_option( 'conjure_lscache_responsive_placeholders' ) ? 1 : 0,
-			'object'       => get_option( 'conjure_lscache_enable_object_cache' ) ? 1 : 0,
-			'object-life'  => absint( get_option( 'conjure_lscache_object_cache_ttl', 3600 ) ),
-			'cdn'          => get_option( 'conjure_lscache_enable_cdn' ) ? 1 : 0,
+			'object'            => get_option( 'conjure_lscache_enable_object_cache' ) ? 1 : 0,
+			'object-life'       => absint( get_option( 'conjure_lscache_object_cache_ttl', 3600 ) ),
+			'cdn'               => get_option( 'conjure_lscache_enable_cdn' ) ? 1 : 0,
 		);
 
 		$cdn_url = get_option( 'conjure_lscache_cdn_url', '' );
@@ -834,6 +1408,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -889,30 +1465,32 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
 	protected static function sync_whippet( $enabled_keys ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter
 		$flags = array(
-			'conjure_whippet_enable_asset_unloading'    => 'enable_asset_unloading',
-			'conjure_whippet_unload_dashicons'          => 'unload_dashicons',
-			'conjure_whippet_unload_jquery_migrate'     => 'unload_jquery_migrate',
-			'conjure_whippet_unload_gutenberg_css'      => 'unload_gutenberg_css',
-			'conjure_whippet_disable_emoji_scripts'     => 'disable_emojis',
-			'conjure_whippet_disable_emoji_dns_prefetch'=> 'disable_emoji_dns_prefetch',
-			'conjure_whippet_disable_emoji_tinymce'     => 'disable_emoji_tinymce',
-			'conjure_whippet_disable_embeds'            => 'disable_embeds',
-			'conjure_whippet_disable_embed_discover'    => 'disable_embed_discover',
-			'conjure_whippet_remove_embed_rewrite'      => 'remove_embed_rewrite',
-			'conjure_whippet_disable_users_endpoint'    => 'disable_users_endpoint',
-			'conjure_whippet_disable_xmlrpc'            => 'disable_xmlrpc',
-			'conjure_whippet_remove_rsd_link'           => 'remove_rsd_link',
-			'conjure_whippet_remove_wlwmanifest'        => 'remove_wlwmanifest',
-			'conjure_whippet_remove_shortlink'          => 'remove_shortlink',
-			'conjure_whippet_defer_scripts'             => 'defer_scripts',
-			'conjure_whippet_async_scripts'             => 'async_scripts',
-			'conjure_whippet_remove_query_strings'      => 'remove_query_strings',
-			'conjure_whippet_disable_heartbeat'         => 'disable_heartbeat',
+			'conjure_whippet_enable_asset_unloading'     => 'enable_asset_unloading',
+			'conjure_whippet_unload_dashicons'           => 'unload_dashicons',
+			'conjure_whippet_unload_jquery_migrate'      => 'unload_jquery_migrate',
+			'conjure_whippet_unload_gutenberg_css'       => 'unload_gutenberg_css',
+			'conjure_whippet_disable_emoji_scripts'      => 'disable_emojis',
+			'conjure_whippet_disable_emoji_dns_prefetch' => 'disable_emoji_dns_prefetch',
+			'conjure_whippet_disable_emoji_tinymce'      => 'disable_emoji_tinymce',
+			'conjure_whippet_disable_embeds'             => 'disable_embeds',
+			'conjure_whippet_disable_embed_discover'     => 'disable_embed_discover',
+			'conjure_whippet_remove_embed_rewrite'       => 'remove_embed_rewrite',
+			'conjure_whippet_disable_users_endpoint'     => 'disable_users_endpoint',
+			'conjure_whippet_disable_xmlrpc'             => 'disable_xmlrpc',
+			'conjure_whippet_remove_rsd_link'            => 'remove_rsd_link',
+			'conjure_whippet_remove_wlwmanifest'         => 'remove_wlwmanifest',
+			'conjure_whippet_remove_shortlink'           => 'remove_shortlink',
+			'conjure_whippet_defer_scripts'              => 'defer_scripts',
+			'conjure_whippet_async_scripts'              => 'async_scripts',
+			'conjure_whippet_remove_query_strings'       => 'remove_query_strings',
+			'conjure_whippet_disable_heartbeat'          => 'disable_heartbeat',
 		);
 
 		$active = array();
@@ -933,6 +1511,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -953,6 +1533,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -973,6 +1555,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -984,6 +1568,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -992,6 +1578,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -1000,6 +1588,8 @@ class Conjure_Connector_Native_Sync {
 	}
 
 	/**
+	 * Sync connector settings.
+	 *
 	 * @param array $enabled_keys Enabled features.
 	 * @return void
 	 */
@@ -1028,7 +1618,7 @@ class Conjure_Connector_Native_Sync {
 				$pass       = false;
 				$messages[] = sprintf(
 					/* translators: %s: option name */
-					__( 'Native option "%s" is not set.', 'ConjureWP' ),
+					__( 'Native option "%s" is not set.', 'conjurewp' ),
 					$key
 				);
 			}

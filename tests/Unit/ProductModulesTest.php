@@ -30,6 +30,31 @@ test( 'import batch start and finish stores registry', function () {
 	expect( $batches[ $id ]['status'] )->toBe( 'completed' );
 } );
 
+test( 'import batch buffers post and term counts until finish', function () {
+	$id = Conjure_Import_Batch::start( 'Count demo' );
+
+	Conjure_Import_Batch::tag_post( 101 );
+	Conjure_Import_Batch::tag_post( 102 );
+	Conjure_Import_Batch::tag_term( 201 );
+	Conjure_Import_Batch::finish_current_batch();
+
+	$batches = Conjure_Import_Batch::get_batches();
+
+	expect( $batches[ $id ]['post_count'] )->toBe( 2 );
+	expect( $batches[ $id ]['term_count'] )->toBe( 1 );
+} );
+
+test( 'import batch does not reuse a completed batch', function () {
+	$first = Conjure_Import_Batch::start( 'First demo' );
+	Conjure_Import_Batch::finish_current_batch();
+
+	Conjure_Import_Batch::maybe_start_batch();
+	$second = Conjure_Import_Batch::get_current_id();
+
+	expect( $second )->not->toBeEmpty();
+	expect( $second )->not->toBe( $first );
+} );
+
 test( 'import diagnostics matches memory exhaustion rule', function () {
 	$diagnosis = Conjure_Import_Diagnostics::diagnose( 'Allowed memory size of 134217728 bytes exhausted' );
 	expect( $diagnosis['code'] )->toBe( 'memory_exhausted' );

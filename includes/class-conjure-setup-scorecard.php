@@ -14,8 +14,8 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Conjure_Setup_Scorecard {
 
-	const OPTION_KEY     = 'conjurewp_setup_scorecard';
-	const SNAPSHOT_KEY   = 'conjurewp_setup_snapshot';
+	const OPTION_KEY      = 'conjurewp_setup_scorecard';
+	const SNAPSHOT_KEY    = 'conjurewp_setup_snapshot';
 	const DRIFT_TRANSIENT = 'conjurewp_setup_drift';
 
 	/**
@@ -37,34 +37,34 @@ class Conjure_Setup_Scorecard {
 	public static function evaluate() {
 		$checks = array();
 
-		$permalink = get_option( 'permalink_structure', '' );
+		$permalink            = get_option( 'permalink_structure', '' );
 		$checks['permalinks'] = array(
-			'label'  => __( 'Pretty permalinks', 'ConjureWP' ),
+			'label'  => __( 'Pretty permalinks', 'conjurewp' ),
 			'pass'   => '' !== $permalink,
-			'fix'  => __( 'Set a permalink structure under Settings → Permalinks.', 'ConjureWP' ),
+			'fix'    => __( 'Set a permalink structure under Settings → Permalinks.', 'conjurewp' ),
 			'weight' => 10,
 		);
 
-		$front = (int) get_option( 'page_on_front', 0 );
+		$front              = (int) get_option( 'page_on_front', 0 );
 		$checks['homepage'] = array(
-			'label'  => __( 'Front page assigned', 'ConjureWP' ),
+			'label'  => __( 'Front page assigned', 'conjurewp' ),
 			'pass'   => $front > 0 || 'posts' === get_option( 'show_on_front' ),
-			'fix'  => __( 'Assign a homepage under Settings → Reading.', 'ConjureWP' ),
+			'fix'    => __( 'Assign a homepage under Settings → Reading.', 'conjurewp' ),
 			'weight' => 15,
 		);
 
-		$menus = wp_get_nav_menus();
+		$menus           = wp_get_nav_menus();
 		$checks['menus'] = array(
-			'label'  => __( 'Navigation menus', 'ConjureWP' ),
+			'label'  => __( 'Navigation menus', 'conjurewp' ),
 			'pass'   => is_array( $menus ) && count( $menus ) > 0,
-			'fix'  => __( 'Create or assign at least one menu.', 'ConjureWP' ),
+			'fix'    => __( 'Create or assign at least one menu.', 'conjurewp' ),
 			'weight' => 10,
 		);
 
 		$checks['ssl'] = array(
-			'label'  => __( 'HTTPS', 'ConjureWP' ),
+			'label'  => __( 'HTTPS', 'conjurewp' ),
 			'pass'   => is_ssl() || ( defined( 'FORCE_SSL_ADMIN' ) && FORCE_SSL_ADMIN ),
-			'fix'  => __( 'Serve the site over HTTPS in production.', 'ConjureWP' ),
+			'fix'    => __( 'Serve the site over HTTPS in production.', 'conjurewp' ),
 			'weight' => 10,
 		);
 
@@ -79,9 +79,9 @@ class Conjure_Setup_Scorecard {
 			}
 		}
 		$checks['required_plugins'] = array(
-			'label'  => __( 'Required plugins active', 'ConjureWP' ),
+			'label'  => __( 'Required plugins active', 'conjurewp' ),
 			'pass'   => $plugins_ok,
-			'fix'  => __( 'Re-activate required theme plugins.', 'ConjureWP' ),
+			'fix'    => __( 'Re-activate required theme plugins.', 'conjurewp' ),
 			'weight' => 20,
 		);
 
@@ -92,17 +92,17 @@ class Conjure_Setup_Scorecard {
 			}
 		}
 		$checks['connector_manual'] = array(
-			'label'  => __( 'Connector follow-ups cleared', 'ConjureWP' ),
+			'label'  => __( 'Connector follow-ups cleared', 'conjurewp' ),
 			'pass'   => 0 === $manual_followups,
-			'fix'  => sprintf(
+			'fix'    => sprintf(
 				/* translators: %d: count */
-				__( '%d connector item(s) still need manual action.', 'ConjureWP' ),
+				__( '%d connector item(s) still need manual action.', 'conjurewp' ),
 				$manual_followups
 			),
 			'weight' => 15,
 		);
 
-		$batches = class_exists( 'Conjure_Import_Batch' ) ? Conjure_Import_Batch::get_batches() : array();
+		$batches  = class_exists( 'Conjure_Import_Batch' ) ? Conjure_Import_Batch::get_batches() : array();
 		$has_demo = false;
 		foreach ( $batches as $batch ) {
 			if ( isset( $batch['status'] ) && 'completed' === $batch['status'] ) {
@@ -111,19 +111,19 @@ class Conjure_Setup_Scorecard {
 			}
 		}
 		$checks['demo_imported'] = array(
-			'label'  => __( 'Demo content imported (or skipped)', 'ConjureWP' ),
+			'label'  => __( 'Demo content imported (or skipped)', 'conjurewp' ),
 			'pass'   => $has_demo || (bool) get_option( 'conjure_' . self::theme_slug() . '_completed', false ),
-			'fix'  => __( 'Run the content step or mark setup complete.', 'ConjureWP' ),
+			'fix'    => __( 'Run the content step or mark setup complete.', 'conjurewp' ),
 			'weight' => 10,
 		);
 
-		$staging = class_exists( 'Conjure_Staging' ) ? Conjure_Staging::detect() : array( 'is_staging' => false );
+		$staging               = class_exists( 'Conjure_Staging' ) ? Conjure_Staging::detect() : array( 'is_staging' => false );
 		$checks['environment'] = array(
-			'label'  => __( 'Environment awareness', 'ConjureWP' ),
+			'label'  => __( 'Environment awareness', 'conjurewp' ),
 			'pass'   => true,
 			'info'   => ! empty( $staging['is_staging'] )
-				? __( 'Staging environment detected — prefer importing here before production.', 'ConjureWP' )
-				: __( 'Production-like environment.', 'ConjureWP' ),
+				? __( 'Staging environment detected — prefer importing here before production.', 'conjurewp' )
+				: __( 'Production-like environment.', 'conjurewp' ),
 			'weight' => 5,
 		);
 
@@ -189,10 +189,10 @@ class Conjure_Setup_Scorecard {
 
 		$drift = array();
 		if ( ( $snapshot['permalink_structure'] ?? '' ) !== get_option( 'permalink_structure', '' ) ) {
-			$drift[] = __( 'Permalink structure changed since setup.', 'ConjureWP' );
+			$drift[] = __( 'Permalink structure changed since setup.', 'conjurewp' );
 		}
 		if ( (int) ( $snapshot['page_on_front'] ?? 0 ) !== (int) get_option( 'page_on_front', 0 ) ) {
-			$drift[] = __( 'Front page assignment changed since setup.', 'ConjureWP' );
+			$drift[] = __( 'Front page assignment changed since setup.', 'conjurewp' );
 		}
 
 		$was = array_values( (array) ( $snapshot['active_plugins'] ?? array() ) );
@@ -203,7 +203,7 @@ class Conjure_Setup_Scorecard {
 		if ( ! empty( $deactivated ) ) {
 			$drift[] = sprintf(
 				/* translators: %d: plugin count */
-				__( '%d plugin(s) that were active at setup are now inactive.', 'ConjureWP' ),
+				__( '%d plugin(s) that were active at setup are now inactive.', 'conjurewp' ),
 				count( $deactivated )
 			);
 		}
@@ -239,7 +239,7 @@ class Conjure_Setup_Scorecard {
 		}
 		wp_add_dashboard_widget(
 			'conjurewp_setup_health',
-			__( 'Theme setup health', 'ConjureWP' ),
+			__( 'Theme setup health', 'conjurewp' ),
 			array( __CLASS__, 'render_dashboard_widget' )
 		);
 	}
@@ -255,17 +255,17 @@ class Conjure_Setup_Scorecard {
 		?>
 		<p>
 			<strong><?php echo esc_html( (string) $card['percentage'] ); ?>%</strong>
-			<?php esc_html_e( 'setup health score', 'ConjureWP' ); ?>
+			<?php esc_html_e( 'setup health score', 'conjurewp' ); ?>
 		</p>
 		<?php if ( ! empty( $card['drift'] ) ) : ?>
-			<p><strong><?php esc_html_e( 'Drift detected:', 'ConjureWP' ); ?></strong></p>
+			<p><strong><?php esc_html_e( 'Drift detected:', 'conjurewp' ); ?></strong></p>
 			<ul>
 				<?php foreach ( $card['drift'] as $item ) : ?>
 					<li><?php echo esc_html( $item ); ?></li>
 				<?php endforeach; ?>
 			</ul>
 		<?php endif; ?>
-		<p><a href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Open Connector Control Centre', 'ConjureWP' ); ?></a></p>
+		<p><a href="<?php echo esc_url( $url ); ?>"><?php esc_html_e( 'Open Connector Control Centre', 'conjurewp' ); ?></a></p>
 		<?php
 	}
 

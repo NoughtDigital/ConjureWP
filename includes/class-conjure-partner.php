@@ -132,7 +132,7 @@ class Conjure_Partner {
 	 * @return array
 	 */
 	public static function demo_quality_summary() {
-		$stats = get_option( 'conjurewp_partner_stats', array() );
+		$stats     = get_option( 'conjurewp_partner_stats', array() );
 		$completed = isset( $stats['imports_completed'] ) ? (int) $stats['imports_completed'] : 0;
 		$purged    = isset( $stats['imports_purged'] ) ? (int) $stats['imports_purged'] : 0;
 		$retention = $completed > 0 ? (int) round( ( ( $completed - $purged ) / $completed ) * 100 ) : 0;

@@ -77,7 +77,8 @@ var Conjure = (function ($) {
 		drawer_trigger.on(
 			"click",
 			function () {
-				body.toggleClass( drawer_opened );
+				var isOpen = body.toggleClass( drawer_opened ).hasClass( drawer_opened );
+				$( this ).attr( "aria-expanded", isOpen ? "true" : "false" );
 			}
 		);
 
@@ -269,8 +270,10 @@ var Conjure = (function ($) {
 				}
 
 				// Update selected state visually.
-				$( ".js-conjure-demo-card-import" ).removeClass( "is-selected" );
-				$card.addClass( "is-selected" );
+				$( ".js-conjure-demo-card-import" )
+					.removeClass( "is-selected" )
+					.attr( "aria-pressed", "false" );
+				$card.addClass( "is-selected" ).attr( "aria-pressed", "true" );
 
 				$( ".js-conjure-select-spinner" ).show();
 
@@ -328,8 +331,10 @@ var Conjure = (function ($) {
 				}
 
 				// Update selected state visually.
-				$( ".js-conjure-demo-card-plugins" ).removeClass( "is-selected" );
-				$card.addClass( "is-selected" );
+				$( ".js-conjure-demo-card-plugins" )
+					.removeClass( "is-selected" )
+					.attr( "aria-pressed", "false" );
+				$card.addClass( "is-selected" ).attr( "aria-pressed", "true" );
 
 				// Save the selection and reload to show filtered plugins.
 				$.post(
@@ -352,6 +357,18 @@ var Conjure = (function ($) {
 						conjure_show_notice( conjure_params.texts.something_went_wrong );
 					}
 				);
+			}
+		);
+
+		// Keyboard activation for demo cards.
+		$( document ).on(
+			"keydown",
+			".js-conjure-demo-card-import, .js-conjure-demo-card-plugins",
+			function (event) {
+				if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+					event.preventDefault();
+					$( this ).trigger( "click" );
+				}
 			}
 		);
 	}
@@ -936,6 +953,11 @@ var Conjure = (function ($) {
 				Math.round( $percentage ) + "%"
 			);
 
+			$( ".conjure__progress-bar" ).attr(
+				"aria-valuenow",
+				Math.round( $percentage )
+			);
+
 			if (
 				1 ===
 				current_content_import_items / total_content_import_items
@@ -1344,6 +1366,19 @@ var Conjure = (function ($) {
 			function (zone) {
 				var fileType = zone.getAttribute( "data-type" );
 				var acceptedTypes = zone.getAttribute( "data-accept" );
+				var prompt = zone.querySelector( ".conjure__upload-prompt" );
+
+				if (prompt) {
+					prompt.addEventListener(
+						"keydown",
+						function (e) {
+							if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+								e.preventDefault();
+								zone.click();
+							}
+						}
+					);
+				}
 
 				zone.addEventListener(
 					"click",

@@ -38,11 +38,11 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'editor' => array(
+		'editor'   => array(
 			'label'    => 'Editor setup',
 			'features' => array( 'block_editor_setup', 'theme_json_alignment' ),
 		),
-		'content' => array(
+		'content'  => array(
 			'label'    => 'Content structure',
 			'features' => array( 'pattern_template_guidance', 'page_post_presets' ),
 		),
@@ -60,28 +60,28 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'block_editor_setup'        => array(
-				'label'           => __( 'Block editor-first setup', 'ConjureWP' ),
-				'description'     => __( 'Provide a block editor-first setup experience with sensible editor defaults.', 'ConjureWP' ),
+				'label'           => __( 'Block editor-first setup', 'conjurewp' ),
+				'description'     => __( 'Provide a block editor-first setup experience with sensible editor defaults.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'pattern_template_guidance' => array(
-				'label'           => __( 'Pattern and template guidance', 'ConjureWP' ),
-				'description'     => __( 'Guide users through available block patterns and templates for new sites.', 'ConjureWP' ),
+				'label'           => __( 'Pattern and template guidance', 'conjurewp' ),
+				'description'     => __( 'Guide users through available block patterns and templates for new sites.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'page_post_presets'         => array(
-				'label'           => __( 'Page and post structure presets', 'ConjureWP' ),
-				'description'     => __( 'Configure default page and post structure presets for consistent content.', 'ConjureWP' ),
+				'label'           => __( 'Page and post structure presets', 'conjurewp' ),
+				'description'     => __( 'Configure default page and post structure presets for consistent content.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'theme_json_alignment'      => array(
-				'label'           => __( 'Theme.json and editor preferences', 'ConjureWP' ),
-				'description'     => __( 'Align theme.json settings with editor preferences for a consistent editing experience.', 'ConjureWP' ),
+				'label'           => __( 'Theme.json and editor preferences', 'conjurewp' ),
+				'description'     => __( 'Align theme.json settings with editor preferences for a consistent editing experience.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'training_prompts'          => array(
-				'label'           => __( 'Training prompts', 'ConjureWP' ),
-				'description'     => __( 'Display training prompts for content teams and clients working with the block editor.', 'ConjureWP' ),
+				'label'           => __( 'Training prompts', 'conjurewp' ),
+				'description'     => __( 'Display training prompts for content teams and clients working with the block editor.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 		);
@@ -102,21 +102,24 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Gutenberg Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure block editor defaults and content structure presets below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Gutenberg Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure block editor defaults and content structure presets below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'The block editor is not currently available. The Classic Editor plugin may be overriding it.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'The block editor is not currently available. The Classic Editor plugin may be overriding it.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Gutenberg features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Gutenberg features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -129,10 +132,10 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Gutenberg Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Gutenberg Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -179,22 +182,22 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	protected function render_editor_setup_fields() {
 		$this->render_checkbox_field(
 			'conjure_gutenberg_wide_align',
-			__( 'Enable wide and full-width alignment support', 'ConjureWP' ),
+			__( 'Enable wide and full-width alignment support', 'conjurewp' ),
 			(bool) get_theme_support( 'align-wide' )
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_responsive_embeds',
-			__( 'Enable responsive embed support', 'ConjureWP' ),
+			__( 'Enable responsive embed support', 'conjurewp' ),
 			(bool) get_theme_support( 'responsive-embeds' )
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_editor_styles',
-			__( 'Enable editor styles', 'ConjureWP' ),
+			__( 'Enable editor styles', 'conjurewp' ),
 			(bool) get_theme_support( 'editor-styles' )
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_appearance_tools',
-			__( 'Enable appearance tools (spacing, border, typography controls)', 'ConjureWP' ),
+			__( 'Enable appearance tools (spacing, border, typography controls)', 'conjurewp' ),
 			(bool) get_theme_support( 'appearance-tools' )
 		);
 	}
@@ -207,13 +210,13 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	protected function render_preset_fields() {
 		$show_on_front = get_option( 'show_on_front', 'posts' );
 		$options       = array(
-			'posts' => __( 'Latest posts', 'ConjureWP' ),
-			'page'  => __( 'Static page', 'ConjureWP' ),
+			'posts' => __( 'Latest posts', 'conjurewp' ),
+			'page'  => __( 'Static page', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gutenberg_show_on_front" class="conjure__field-label">
-				<?php esc_html_e( 'Homepage display', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Homepage display', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_gutenberg_show_on_front" name="conjure_gutenberg_show_on_front" class="conjure__select">
 				<?php foreach ( $options as $val => $label ) : ?>
@@ -228,7 +231,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gutenberg_posts_per_page" class="conjure__field-label">
-				<?php esc_html_e( 'Posts per page', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Posts per page', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -241,16 +244,16 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 			/>
 		</div>
 		<?php
-		$permalink = get_option( 'permalink_structure', '' );
+		$permalink  = get_option( 'permalink_structure', '' );
 		$structures = array(
-			''            => __( 'Plain', 'ConjureWP' ),
-			'/%postname%/' => __( 'Post name', 'ConjureWP' ),
-			'/%year%/%monthnum%/%postname%/' => __( 'Day and name', 'ConjureWP' ),
+			''                               => __( 'Plain', 'conjurewp' ),
+			'/%postname%/'                   => __( 'Post name', 'conjurewp' ),
+			'/%year%/%monthnum%/%postname%/' => __( 'Day and name', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gutenberg_permalink" class="conjure__field-label">
-				<?php esc_html_e( 'Permalink structure', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Permalink structure', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_gutenberg_permalink" name="conjure_gutenberg_permalink" class="conjure__select">
 				<?php foreach ( $structures as $val => $label ) : ?>
@@ -271,17 +274,17 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	protected function render_pattern_guidance_fields() {
 		$this->render_checkbox_field(
 			'conjure_gutenberg_register_patterns',
-			__( 'Register starter block patterns for common page sections', 'ConjureWP' ),
+			__( 'Register starter block patterns for common page sections', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_register_templates',
-			__( 'Register page templates (About, Contact, Services)', 'ConjureWP' ),
+			__( 'Register page templates (About, Contact, Services)', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_enable_pattern_directory',
-			__( 'Enable WordPress.org pattern directory access', 'ConjureWP' ),
+			__( 'Enable WordPress.org pattern directory access', 'conjurewp' ),
 			true
 		);
 	}
@@ -296,7 +299,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gutenberg_content_width" class="conjure__field-label">
-				<?php esc_html_e( 'Content width for theme.json (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Content width for theme.json (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -313,7 +316,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gutenberg_wide_width" class="conjure__field-label">
-				<?php esc_html_e( 'Wide width for theme.json (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Wide width for theme.json (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -328,17 +331,17 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_gutenberg_enable_custom_spacing',
-			__( 'Enable custom spacing scale in editor', 'ConjureWP' ),
+			__( 'Enable custom spacing scale in editor', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_enable_custom_line_height',
-			__( 'Enable custom line height control', 'ConjureWP' ),
+			__( 'Enable custom line height control', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_enable_link_colour',
-			__( 'Enable link colour controls', 'ConjureWP' ),
+			__( 'Enable link colour controls', 'conjurewp' ),
 			true
 		);
 	}
@@ -351,22 +354,22 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	protected function render_training_fields() {
 		$this->render_checkbox_field(
 			'conjure_gutenberg_show_block_tips',
-			__( 'Show block editor tips for new users', 'ConjureWP' ),
+			__( 'Show block editor tips for new users', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_show_welcome_guide',
-			__( 'Show the block editor welcome guide on first visit', 'ConjureWP' ),
+			__( 'Show the block editor welcome guide on first visit', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_enable_fullscreen',
-			__( 'Default to full-screen editing mode', 'ConjureWP' ),
+			__( 'Default to full-screen editing mode', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gutenberg_disable_block_directory',
-			__( 'Disable block directory (prevent clients installing blocks)', 'ConjureWP' ),
+			__( 'Disable block directory (prevent clients installing blocks)', 'conjurewp' ),
 			false
 		);
 	}
@@ -418,7 +421,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Gutenberg step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -473,7 +476,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 			}
 			update_option( 'posts_per_page', $posts_per_page );
 
-			$permalink = isset( $_POST['conjure_gutenberg_permalink'] ) ? sanitize_text_field( wp_unslash( $_POST['conjure_gutenberg_permalink'] ) ) : '';
+			$permalink        = isset( $_POST['conjure_gutenberg_permalink'] ) ? sanitize_text_field( wp_unslash( $_POST['conjure_gutenberg_permalink'] ) ) : '';
 			$valid_structures = array( '', '/%postname%/', '/%year%/%monthnum%/%postname%/' );
 			if ( in_array( $permalink, $valid_structures, true ) ) {
 				update_option( 'permalink_structure', $permalink );
@@ -524,7 +527,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 	 */
 	protected function apply_editor_defaults() {
 		$settings = array(
-			'conjure_gutenberg_wide_align'       => 'align-wide',
+			'conjure_gutenberg_wide_align'        => 'align-wide',
 			'conjure_gutenberg_responsive_embeds' => 'responsive-embeds',
 			'conjure_gutenberg_editor_styles'     => 'editor-styles',
 			'conjure_gutenberg_appearance_tools'  => 'appearance-tools',
@@ -552,7 +555,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		if ( $front_page_id < 1 || 'publish' !== get_post_status( $front_page_id ) ) {
 			$front_page_id = wp_insert_post(
 				array(
-					'post_title'  => __( 'Home', 'ConjureWP' ),
+					'post_title'  => __( 'Home', 'conjurewp' ),
 					'post_name'   => 'home',
 					'post_status' => 'publish',
 					'post_type'   => 'page',
@@ -569,7 +572,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 		if ( $blog_page_id < 1 || 'publish' !== get_post_status( $blog_page_id ) ) {
 			$blog_page_id = wp_insert_post(
 				array(
-					'post_title'  => __( 'Blog', 'ConjureWP' ),
+					'post_title'  => __( 'Blog', 'conjurewp' ),
 					'post_name'   => 'blog',
 					'post_status' => 'publish',
 					'post_type'   => 'page',
@@ -621,7 +624,7 @@ class Conjure_Step_Connector_Gutenberg extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

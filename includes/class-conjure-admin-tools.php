@@ -30,8 +30,8 @@ class Conjure_Admin_Tools {
 	public function add_tools_page() {
 		add_submenu_page(
 			'tools.php',
-			__( 'ConjureWP Logs', 'ConjureWP' ),
-			__( 'ConjureWP Logs', 'ConjureWP' ),
+			__( 'ConjureWP Logs', 'conjurewp' ),
+			__( 'ConjureWP Logs', 'conjurewp' ),
 			'manage_options',
 			'ConjureWP-logs',
 			array( $this, 'render_logs_page' )
@@ -76,8 +76,10 @@ class Conjure_Admin_Tools {
 				}
 				WP_Filesystem();
 
-				$wp_filesystem->put_contents( $log_path, '', FS_CHMOD_FILE );
-				add_action( 'admin_notices', array( $this, 'clear_log_notice' ) );
+				if ( $wp_filesystem instanceof WP_Filesystem_Base ) {
+					$wp_filesystem->put_contents( $log_path, '', FS_CHMOD_FILE );
+					add_action( 'admin_notices', array( $this, 'clear_log_notice' ) );
+				}
 			}
 		}
 
@@ -96,8 +98,8 @@ class Conjure_Admin_Tools {
 				$real_log_path = realpath( $log_path );
 				$real_log_dir  = realpath( $log_dir );
 
-				if ( ! $real_log_path || ! $real_log_dir || 0 !== strpos( $real_log_path, $real_log_dir ) ) {
-					wp_die( esc_html__( 'Invalid log file path.', 'ConjureWP' ) );
+				if ( ! $real_log_path || ! $real_log_dir || 0 !== strpos( $real_log_path, trailingslashit( $real_log_dir ) ) ) {
+					wp_die( esc_html__( 'Invalid log file path.', 'conjurewp' ) );
 				}
 
 				$log_path = $real_log_path;
@@ -106,12 +108,12 @@ class Conjure_Admin_Tools {
 			if ( file_exists( $log_path ) ) {
 				$filesystem = $this->get_filesystem();
 				if ( ! $filesystem ) {
-					wp_die( esc_html__( 'Unable to access filesystem.', 'ConjureWP' ) );
+					wp_die( esc_html__( 'Unable to access filesystem.', 'conjurewp' ) );
 				}
 
 				$contents = $filesystem->get_contents( $log_path );
 				if ( false === $contents ) {
-					wp_die( esc_html__( 'Unable to read log file.', 'ConjureWP' ) );
+					wp_die( esc_html__( 'Unable to read log file.', 'conjurewp' ) );
 				}
 
 				$safe_contents = wp_kses( $contents, array() );
@@ -130,7 +132,7 @@ class Conjure_Admin_Tools {
 	public function clear_log_notice() {
 		?>
 		<div class="notice notice-success is-dismissible">
-			<p><?php esc_html_e( 'Log file has been cleared successfully.', 'ConjureWP' ); ?></p>
+			<p><?php esc_html_e( 'Log file has been cleared successfully.', 'conjurewp' ); ?></p>
 		</div>
 		<?php
 	}
@@ -141,7 +143,7 @@ class Conjure_Admin_Tools {
 	public function show_theme_plugin_validation_notice() {
 		// Only show on Conjure-related pages.
 		$screen = get_current_screen();
-		if ( ! $screen || ( strpos( $screen->id, 'conjure' ) === false && $screen->id !== 'tools_page_ConjureWP-logs' ) ) {
+		if ( ! $screen || ( strpos( $screen->id, 'conjure' ) === false && 'tools_page_ConjureWP-logs' !== $screen->id ) ) {
 			return;
 		}
 
@@ -172,20 +174,20 @@ class Conjure_Admin_Tools {
 			?>
 			<div class="notice notice-error">
 				<p>
-					<strong><?php esc_html_e( 'ConjureWP Theme Plugin Configuration Error:', 'ConjureWP' ); ?></strong>
+					<strong><?php esc_html_e( 'ConjureWP Theme Plugin Configuration Error:', 'conjurewp' ); ?></strong>
 					<?php echo esc_html( $cached_result->get_error_message() ); ?>
 				</p>
 			</div>
 			<?php
 		} else {
 			// Get plugins and show summary.
-			$plugins = Conjure_Theme_Plugins::get_bundled_plugins();
+			$plugins       = Conjure_Theme_Plugins::get_bundled_plugins();
 			$invalid_count = 0;
 
 			foreach ( $plugins as $plugin ) {
 				// Check if bundled file exists.
 				if ( ! empty( $plugin['bundled'] ) && ! file_exists( $plugin['source'] ) ) {
-					$invalid_count++;
+					++$invalid_count;
 				}
 			}
 
@@ -193,7 +195,7 @@ class Conjure_Admin_Tools {
 				?>
 				<div class="notice notice-warning">
 					<p>
-						<strong><?php esc_html_e( 'ConjureWP Theme Plugins Warning:', 'ConjureWP' ); ?></strong>
+						<strong><?php esc_html_e( 'ConjureWP Theme Plugins Warning:', 'conjurewp' ); ?></strong>
 						<?php
 						printf(
 							esc_html(
@@ -202,7 +204,7 @@ class Conjure_Admin_Tools {
 									'%d plugin has invalid configuration or missing files.',
 									'%d plugins have invalid configuration or missing files.',
 									$invalid_count,
-									'ConjureWP'
+									'conjurewp'
 								)
 							),
 							esc_html( number_format_i18n( $invalid_count ) )
@@ -219,6 +221,10 @@ class Conjure_Admin_Tools {
 	 * Render the logs page.
 	 */
 	public function render_logs_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'conjurewp' ), '', array( 'response' => 403 ) );
+		}
+
 		$logger     = Conjure_Logger::get_instance();
 		$log_path   = $logger->get_log_path();
 		$log_files  = $logger->get_all_log_files();
@@ -257,17 +263,17 @@ class Conjure_Admin_Tools {
 
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'ConjureWP Logs', 'ConjureWP' ); ?></h1>
+			<h1><?php esc_html_e( 'ConjureWP Logs', 'conjurewp' ); ?></h1>
 
 			<div class="card">
-				<h2><?php esc_html_e( 'Logger Configuration', 'ConjureWP' ); ?></h2>
+				<h2><?php esc_html_e( 'Logger Configuration', 'conjurewp' ); ?></h2>
 				<table class="form-table">
 					<tr>
-						<th><?php esc_html_e( 'Log Directory:', 'ConjureWP' ); ?></th>
+						<th><?php esc_html_e( 'Log Directory:', 'conjurewp' ); ?></th>
 						<td><code><?php echo esc_html( dirname( $log_path ) ); ?></code></td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Log Rotation:', 'ConjureWP' ); ?></th>
+						<th><?php esc_html_e( 'Log Rotation:', 'conjurewp' ); ?></th>
 						<td>
 							<?php if ( $config['enable_rotation'] ) : ?>
 								<span style="color: green;">✓ Enabled</span>
@@ -278,11 +284,11 @@ class Conjure_Admin_Tools {
 						</td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Minimum Log Level:', 'ConjureWP' ); ?></th>
+						<th><?php esc_html_e( 'Minimum Log Level:', 'conjurewp' ); ?></th>
 						<td><strong><?php echo esc_html( $min_level_name ); ?></strong></td>
 					</tr>
 					<tr>
-						<th><?php esc_html_e( 'Total Log Files:', 'ConjureWP' ); ?></th>
+						<th><?php esc_html_e( 'Total Log Files:', 'conjurewp' ); ?></th>
 						<td>
 							<strong><?php echo count( $log_files ); ?></strong>
 							<span style="color: #666;"> (<?php echo esc_html( size_format( $total_size ) ); ?> total)</span>
@@ -293,14 +299,14 @@ class Conjure_Admin_Tools {
 
 			<?php if ( ! empty( $log_files ) ) : ?>
 				<div class="card" style="margin-top: 20px;">
-					<h2><?php esc_html_e( 'Log Files', 'ConjureWP' ); ?></h2>
+					<h2><?php esc_html_e( 'Log Files', 'conjurewp' ); ?></h2>
 					<table class="wp-list-table widefat fixed striped">
 						<thead>
 							<tr>
-								<th><?php esc_html_e( 'File Name', 'ConjureWP' ); ?></th>
-								<th><?php esc_html_e( 'Size', 'ConjureWP' ); ?></th>
-								<th><?php esc_html_e( 'Modified', 'ConjureWP' ); ?></th>
-								<th><?php esc_html_e( 'Actions', 'ConjureWP' ); ?></th>
+								<th><?php esc_html_e( 'File Name', 'conjurewp' ); ?></th>
+								<th><?php esc_html_e( 'Size', 'conjurewp' ); ?></th>
+								<th><?php esc_html_e( 'Modified', 'conjurewp' ); ?></th>
+								<th><?php esc_html_e( 'Actions', 'conjurewp' ); ?></th>
 							</tr>
 						</thead>
 						<tbody>
@@ -314,10 +320,10 @@ class Conjure_Admin_Tools {
 									<tr>
 										<td><code><?php echo esc_html( $file_name ); ?></code></td>
 										<td><?php echo esc_html( size_format( $file_size ) ); ?></td>
-										<td><?php echo esc_html( human_time_diff( $file_modified, current_time( 'timestamp' ) ) ); ?> ago</td>
+										<td><?php echo esc_html( human_time_diff( $file_modified, time() ) ); ?> ago</td>
 										<td>
 											<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'tools.php?page=ConjureWP-logs&action=download_log&file=' . urlencode( $file_name ) ), 'conjurewp_download_log' ) ); ?>" class="button button-small">
-												<?php esc_html_e( 'Download', 'ConjureWP' ); ?>
+												<?php esc_html_e( 'Download', 'conjurewp' ); ?>
 											</a>
 										</td>
 									</tr>
@@ -328,8 +334,8 @@ class Conjure_Admin_Tools {
 
 					<p style="margin-top: 15px;">
 						<?php if ( count( $log_files ) > 0 ) : ?>
-							<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'tools.php?page=ConjureWP-logs&action=clear_all_logs' ), 'conjurewp_clear_all_logs' ) ); ?>" class="button button-secondary" onclick="return confirm('<?php esc_attr_e( 'Are you sure you want to delete ALL log files?', 'ConjureWP' ); ?>');">
-								<?php esc_html_e( 'Delete All Logs', 'ConjureWP' ); ?>
+							<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'tools.php?page=ConjureWP-logs&action=clear_all_logs' ), 'conjurewp_clear_all_logs' ) ); ?>" class="button button-secondary" onclick="return confirm('<?php esc_attr_e( 'Are you sure you want to delete ALL log files?', 'conjurewp' ); ?>');">
+								<?php esc_html_e( 'Delete All Logs', 'conjurewp' ); ?>
 							</a>
 						<?php endif; ?>
 					</p>
@@ -338,7 +344,7 @@ class Conjure_Admin_Tools {
 
 			<?php if ( $main_log_exists && $main_log_size > 0 ) : ?>
 				<div class="card" style="margin-top: 20px;">
-					<h2><?php esc_html_e( 'Recent Log Entries (Last 500 lines from current log)', 'ConjureWP' ); ?></h2>
+					<h2><?php esc_html_e( 'Recent Log Entries (Last 500 lines from current log)', 'conjurewp' ); ?></h2>
 					<div style="background: #f5f5f5; padding: 15px; border: 1px solid #ddd; border-radius: 3px; max-height: 600px; overflow-y: auto;">
 						<pre style="margin: 0; white-space: pre-wrap; word-wrap: break-word; font-family: monospace; font-size: 12px;"><?php echo esc_html( $main_log_content ); ?></pre>
 					</div>
@@ -346,27 +352,27 @@ class Conjure_Admin_Tools {
 			<?php endif; ?>
 
 			<div class="card" style="margin-top: 20px;">
-				<h2><?php esc_html_e( 'About ConjureWP Logging', 'ConjureWP' ); ?></h2>
-				<p><?php esc_html_e( 'ConjureWP uses an advanced logging system with rotation and severity filtering to prevent large log files and reduce noise.', 'ConjureWP' ); ?></p>
+				<h2><?php esc_html_e( 'About ConjureWP Logging', 'conjurewp' ); ?></h2>
+				<p><?php esc_html_e( 'ConjureWP uses an advanced logging system with rotation and severity filtering to prevent large log files and reduce noise.', 'conjurewp' ); ?></p>
 				
-				<h3 style="margin-top: 20px;"><?php esc_html_e( 'Features', 'ConjureWP' ); ?></h3>
+				<h3 style="margin-top: 20px;"><?php esc_html_e( 'Features', 'conjurewp' ); ?></h3>
 				<ul style="list-style: disc; margin-left: 20px;">
-					<li><strong><?php esc_html_e( 'Log Rotation:', 'ConjureWP' ); ?></strong> <?php esc_html_e( 'Automatically rotates logs to prevent large files. Configure in ConjureWP-config.php.', 'ConjureWP' ); ?></li>
-					<li><strong><?php esc_html_e( 'Severity Filtering:', 'ConjureWP' ); ?></strong> <?php esc_html_e( 'Filter logs by severity (DEBUG, INFO, WARNING, ERROR, etc.) to reduce noise.', 'ConjureWP' ); ?></li>
-					<li><strong><?php esc_html_e( 'Multi-file Management:', 'ConjureWP' ); ?></strong> <?php esc_html_e( 'View, download, and delete all rotated log files from this admin page.', 'ConjureWP' ); ?></li>
+					<li><strong><?php esc_html_e( 'Log Rotation:', 'conjurewp' ); ?></strong> <?php esc_html_e( 'Automatically rotates logs to prevent large files. Configure in ConjureWP-config.php.', 'conjurewp' ); ?></li>
+					<li><strong><?php esc_html_e( 'Severity Filtering:', 'conjurewp' ); ?></strong> <?php esc_html_e( 'Filter logs by severity (DEBUG, INFO, WARNING, ERROR, etc.) to reduce noise.', 'conjurewp' ); ?></li>
+					<li><strong><?php esc_html_e( 'Multi-file Management:', 'conjurewp' ); ?></strong> <?php esc_html_e( 'View, download, and delete all rotated log files from this admin page.', 'conjurewp' ); ?></li>
 				</ul>
 
-				<h3 style="margin-top: 20px;"><?php esc_html_e( 'What Gets Logged', 'ConjureWP' ); ?></h3>
+				<h3 style="margin-top: 20px;"><?php esc_html_e( 'What Gets Logged', 'conjurewp' ); ?></h3>
 				<ul style="list-style: disc; margin-left: 20px;">
-					<li><?php esc_html_e( 'Plugin installations and activations', 'ConjureWP' ); ?></li>
-					<li><?php esc_html_e( 'Content import progress', 'ConjureWP' ); ?></li>
-					<li><?php esc_html_e( 'Child theme generation', 'ConjureWP' ); ?></li>
-					<li><?php esc_html_e( 'License activation attempts', 'ConjureWP' ); ?></li>
-					<li><?php esc_html_e( 'Errors, warnings, and critical issues', 'ConjureWP' ); ?></li>
+					<li><?php esc_html_e( 'Plugin installations and activations', 'conjurewp' ); ?></li>
+					<li><?php esc_html_e( 'Content import progress', 'conjurewp' ); ?></li>
+					<li><?php esc_html_e( 'Child theme generation', 'conjurewp' ); ?></li>
+					<li><?php esc_html_e( 'License activation attempts', 'conjurewp' ); ?></li>
+					<li><?php esc_html_e( 'Errors, warnings, and critical issues', 'conjurewp' ); ?></li>
 				</ul>
 
-				<h3 style="margin-top: 20px;"><?php esc_html_e( 'Configuration', 'ConjureWP' ); ?></h3>
-				<p><?php echo wp_kses_post( __( 'To customize logging behavior, edit the <code>logging</code> section in <code>ConjureWP-config.php</code>. Available options:', 'ConjureWP' ) ); ?></p>
+				<h3 style="margin-top: 20px;"><?php esc_html_e( 'Configuration', 'conjurewp' ); ?></h3>
+				<p><?php echo wp_kses_post( __( 'To customize logging behavior, edit the <code>logging</code> section in <code>ConjureWP-config.php</code>. Available options:', 'conjurewp' ) ); ?></p>
 				<ul style="list-style: disc; margin-left: 20px;">
 					<li><code>enable_rotation</code> - Enable/disable log rotation (default: true)</li>
 					<li><code>max_files</code> - Maximum number of rotated files to keep (default: 5)</li>

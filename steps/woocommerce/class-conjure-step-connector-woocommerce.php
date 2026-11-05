@@ -35,11 +35,11 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 			'label'    => 'Store basics',
 			'features' => array( 'set_currency', 'set_store_location', 'set_measurement_units' ),
 		),
-		'store_pages' => array(
+		'store_pages'  => array(
 			'label'    => 'Store pages',
 			'features' => array( 'assign_shop_page', 'assign_cart_page', 'assign_checkout_page', 'assign_myaccount_page' ),
 		),
-		'commerce' => array(
+		'commerce'     => array(
 			'label'    => 'Commerce settings',
 			'features' => array( 'configure_tax', 'enable_cod_payment', 'configure_checkout_accounts', 'set_catalog_defaults' ),
 		),
@@ -57,63 +57,63 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'set_currency'                => array(
-				'label'           => __( 'Store currency', 'ConjureWP' ),
-				'description'     => __( 'Choose the store currency during setup.', 'ConjureWP' ),
+				'label'           => __( 'Store currency', 'conjurewp' ),
+				'description'     => __( 'Choose the store currency during setup.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'set_store_location'          => array(
-				'label'           => __( 'Store location', 'ConjureWP' ),
-				'description'     => __( 'Set the default store country and selling locations.', 'ConjureWP' ),
+				'label'           => __( 'Store location', 'conjurewp' ),
+				'description'     => __( 'Set the default store country and selling locations.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'set_measurement_units'       => array(
-				'label'           => __( 'Measurement units', 'ConjureWP' ),
-				'description'     => __( 'Configure weight and dimension units for products.', 'ConjureWP' ),
+				'label'           => __( 'Measurement units', 'conjurewp' ),
+				'description'     => __( 'Configure weight and dimension units for products.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'assign_shop_page'            => array(
-				'label'           => __( 'Assign shop page', 'ConjureWP' ),
-				'description'     => __( 'Assign or create the main WooCommerce shop page.', 'ConjureWP' ),
+				'label'           => __( 'Assign shop page', 'conjurewp' ),
+				'description'     => __( 'Assign or create the main WooCommerce shop page.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'assign_cart_page'            => array(
-				'label'           => __( 'Assign cart page', 'ConjureWP' ),
-				'description'     => __( 'Assign or create the WooCommerce cart page.', 'ConjureWP' ),
+				'label'           => __( 'Assign cart page', 'conjurewp' ),
+				'description'     => __( 'Assign or create the WooCommerce cart page.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'assign_checkout_page'        => array(
-				'label'           => __( 'Assign checkout page', 'ConjureWP' ),
-				'description'     => __( 'Assign or create the WooCommerce checkout page.', 'ConjureWP' ),
+				'label'           => __( 'Assign checkout page', 'conjurewp' ),
+				'description'     => __( 'Assign or create the WooCommerce checkout page.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'assign_myaccount_page'       => array(
-				'label'           => __( 'Assign my account page', 'ConjureWP' ),
-				'description'     => __( 'Assign or create the WooCommerce my account page.', 'ConjureWP' ),
+				'label'           => __( 'Assign my account page', 'conjurewp' ),
+				'description'     => __( 'Assign or create the WooCommerce my account page.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'configure_tax'               => array(
-				'label'           => __( 'Tax defaults', 'ConjureWP' ),
-				'description'     => __( 'Enable tax calculation and set sensible tax defaults.', 'ConjureWP' ),
+				'label'           => __( 'Tax defaults', 'conjurewp' ),
+				'description'     => __( 'Enable tax calculation and set sensible tax defaults.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 			'enable_cod_payment'          => array(
-				'label'           => __( 'Enable Cash on Delivery', 'ConjureWP' ),
-				'description'     => __( 'Activate the Cash on Delivery gateway so the store has at least one payment method.', 'ConjureWP' ),
+				'label'           => __( 'Enable Cash on Delivery', 'conjurewp' ),
+				'description'     => __( 'Activate the Cash on Delivery gateway so the store has at least one payment method.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 			'configure_checkout_accounts' => array(
-				'label'           => __( 'Checkout and account defaults', 'ConjureWP' ),
-				'description'     => __( 'Enable guest checkout and allow account creation during checkout.', 'ConjureWP' ),
+				'label'           => __( 'Checkout and account defaults', 'conjurewp' ),
+				'description'     => __( 'Enable guest checkout and allow account creation during checkout.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'set_catalog_defaults'        => array(
-				'label'           => __( 'Catalogue defaults', 'ConjureWP' ),
-				'description'     => __( 'Set products per page, display columns, and default sorting for the shop catalogue.', 'ConjureWP' ),
+				'label'           => __( 'Catalogue defaults', 'conjurewp' ),
+				'description'     => __( 'Set products per page, display columns, and default sorting for the shop catalogue.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'flush_rewrite_rules'         => array(
-				'label'           => __( 'Flush rewrite rules', 'ConjureWP' ),
-				'description'     => __( 'Refresh permalinks after WooCommerce pages are configured.', 'ConjureWP' ),
+				'label'           => __( 'Flush rewrite rules', 'conjurewp' ),
+				'description'     => __( 'Refresh permalinks after WooCommerce pages are configured.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -134,21 +134,24 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'WooCommerce Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your WooCommerce store settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'WooCommerce Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your WooCommerce store settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'WooCommerce is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'WooCommerce is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No WooCommerce features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No WooCommerce features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 			<?php else : ?>
 				<div class="conjure__feature-groups-scroll">
 					<?php foreach ( $grouped as $group_id => $group ) : ?>
-						<?php if ( empty( $group['features'] ) ) { continue; } ?>
+						<?php
+						if ( empty( $group['features'] ) ) {
+							continue; }
+						?>
 						<div class="conjure__feature-group">
 							<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 							<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -161,10 +164,10 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply WooCommerce Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply WooCommerce Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -223,7 +226,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_currency" class="conjure__field-label">
-				<?php esc_html_e( 'Store currency', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Store currency', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_woo_currency" name="conjure_woo_currency" class="conjure__select">
 				<?php foreach ( $currencies as $code => $label ) : ?>
@@ -253,7 +256,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_country" class="conjure__field-label">
-				<?php esc_html_e( 'Store country', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Store country', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_woo_country" name="conjure_woo_country" class="conjure__select">
 				<?php foreach ( $countries as $code => $name ) : ?>
@@ -279,7 +282,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_weight_unit" class="conjure__field-label">
-				<?php esc_html_e( 'Weight unit', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Weight unit', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_woo_weight_unit" name="conjure_woo_weight_unit" class="conjure__select">
 				<?php foreach ( $weight_units as $val => $label ) : ?>
@@ -291,7 +294,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_dimension_unit" class="conjure__field-label">
-				<?php esc_html_e( 'Dimension unit', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Dimension unit', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_woo_dimension_unit" name="conjure_woo_dimension_unit" class="conjure__select">
 				<?php foreach ( $dimension_units as $val => $label ) : ?>
@@ -311,10 +314,10 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	 */
 	protected function render_checkout_account_fields() {
 		$fields = array(
-			'woocommerce_enable_guest_checkout'                  => __( 'Enable guest checkout', 'ConjureWP' ),
-			'woocommerce_enable_checkout_login_reminder'         => __( 'Show login reminder during checkout', 'ConjureWP' ),
-			'woocommerce_enable_signup_and_login_from_checkout'  => __( 'Allow account creation during checkout', 'ConjureWP' ),
-			'woocommerce_enable_myaccount_registration'          => __( 'Allow registration on My Account page', 'ConjureWP' ),
+			'woocommerce_enable_guest_checkout'          => __( 'Enable guest checkout', 'conjurewp' ),
+			'woocommerce_enable_checkout_login_reminder' => __( 'Show login reminder during checkout', 'conjurewp' ),
+			'woocommerce_enable_signup_and_login_from_checkout' => __( 'Allow account creation during checkout', 'conjurewp' ),
+			'woocommerce_enable_myaccount_registration'  => __( 'Allow registration on My Account page', 'conjurewp' ),
 		);
 
 		foreach ( $fields as $option_name => $label ) :
@@ -357,7 +360,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_products_per_page" class="conjure__field-label">
-				<?php esc_html_e( 'Products per page', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Products per page', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -371,7 +374,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_catalog_columns" class="conjure__field-label">
-				<?php esc_html_e( 'Catalogue columns', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Catalogue columns', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -385,7 +388,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_woo_catalog_orderby" class="conjure__field-label">
-				<?php esc_html_e( 'Default product sorting', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default product sorting', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_woo_catalog_orderby" name="conjure_woo_catalog_orderby" class="conjure__select">
 				<?php foreach ( $orderby_options as $val => $label ) : ?>
@@ -419,7 +422,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the WooCommerce step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -470,10 +473,10 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		// Checkout and account settings from form.
 		if ( in_array( 'configure_checkout_accounts', $enabled_keys, true ) ) {
 			$checkout_map = array(
-				'conjure_woo_enable_guest_checkout'                 => 'woocommerce_enable_guest_checkout',
-				'conjure_woo_enable_checkout_login_reminder'        => 'woocommerce_enable_checkout_login_reminder',
+				'conjure_woo_enable_guest_checkout' => 'woocommerce_enable_guest_checkout',
+				'conjure_woo_enable_checkout_login_reminder' => 'woocommerce_enable_checkout_login_reminder',
 				'conjure_woo_enable_signup_and_login_from_checkout' => 'woocommerce_enable_signup_and_login_from_checkout',
-				'conjure_woo_enable_myaccount_registration'         => 'woocommerce_enable_myaccount_registration',
+				'conjure_woo_enable_myaccount_registration' => 'woocommerce_enable_myaccount_registration',
 			);
 
 			foreach ( $checkout_map as $form_name => $option_name ) {
@@ -536,19 +539,19 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	protected function run_feature( $feature_id ) {
 		switch ( $feature_id ) {
 			case 'assign_shop_page':
-				$this->assign_woocommerce_page( 'shop', 'woocommerce_shop_page_id', __( 'Shop', 'ConjureWP' ), '' );
+				$this->assign_woocommerce_page( 'shop', 'woocommerce_shop_page_id', __( 'Shop', 'conjurewp' ), '' );
 				break;
 
 			case 'assign_cart_page':
-				$this->assign_woocommerce_page( 'cart', 'woocommerce_cart_page_id', __( 'Cart', 'ConjureWP' ), '[woocommerce_cart]' );
+				$this->assign_woocommerce_page( 'cart', 'woocommerce_cart_page_id', __( 'Cart', 'conjurewp' ), '[woocommerce_cart]' );
 				break;
 
 			case 'assign_checkout_page':
-				$this->assign_woocommerce_page( 'checkout', 'woocommerce_checkout_page_id', __( 'Checkout', 'ConjureWP' ), '[woocommerce_checkout]' );
+				$this->assign_woocommerce_page( 'checkout', 'woocommerce_checkout_page_id', __( 'Checkout', 'conjurewp' ), '[woocommerce_checkout]' );
 				break;
 
 			case 'assign_myaccount_page':
-				$this->assign_woocommerce_page( 'my-account', 'woocommerce_myaccount_page_id', __( 'My account', 'ConjureWP' ), '[woocommerce_my_account]' );
+				$this->assign_woocommerce_page( 'my-account', 'woocommerce_myaccount_page_id', __( 'My account', 'conjurewp' ), '[woocommerce_my_account]' );
 				break;
 
 			case 'configure_tax':
@@ -660,9 +663,9 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 			$cod_settings,
 			array(
 				'enabled'      => 'yes',
-				'title'        => __( 'Cash on Delivery', 'ConjureWP' ),
-				'description'  => __( 'Pay with cash upon delivery.', 'ConjureWP' ),
-				'instructions' => __( 'Pay with cash upon delivery.', 'ConjureWP' ),
+				'title'        => __( 'Cash on Delivery', 'conjurewp' ),
+				'description'  => __( 'Pay with cash upon delivery.', 'conjurewp' ),
+				'instructions' => __( 'Pay with cash upon delivery.', 'conjurewp' ),
 			)
 		);
 
@@ -710,7 +713,7 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}
@@ -734,47 +737,47 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		}
 
 		return array(
-			'AU' => __( 'Australia', 'ConjureWP' ),
-			'AT' => __( 'Austria', 'ConjureWP' ),
-			'BE' => __( 'Belgium', 'ConjureWP' ),
-			'BR' => __( 'Brazil', 'ConjureWP' ),
-			'CA' => __( 'Canada', 'ConjureWP' ),
-			'CN' => __( 'China', 'ConjureWP' ),
-			'CZ' => __( 'Czech Republic', 'ConjureWP' ),
-			'DK' => __( 'Denmark', 'ConjureWP' ),
-			'FI' => __( 'Finland', 'ConjureWP' ),
-			'FR' => __( 'France', 'ConjureWP' ),
-			'DE' => __( 'Germany', 'ConjureWP' ),
-			'HK' => __( 'Hong Kong', 'ConjureWP' ),
-			'HU' => __( 'Hungary', 'ConjureWP' ),
-			'IN' => __( 'India', 'ConjureWP' ),
-			'ID' => __( 'Indonesia', 'ConjureWP' ),
-			'IE' => __( 'Ireland', 'ConjureWP' ),
-			'IL' => __( 'Israel', 'ConjureWP' ),
-			'IT' => __( 'Italy', 'ConjureWP' ),
-			'JP' => __( 'Japan', 'ConjureWP' ),
-			'MY' => __( 'Malaysia', 'ConjureWP' ),
-			'MX' => __( 'Mexico', 'ConjureWP' ),
-			'NL' => __( 'Netherlands', 'ConjureWP' ),
-			'NZ' => __( 'New Zealand', 'ConjureWP' ),
-			'NO' => __( 'Norway', 'ConjureWP' ),
-			'PH' => __( 'Philippines', 'ConjureWP' ),
-			'PL' => __( 'Poland', 'ConjureWP' ),
-			'PT' => __( 'Portugal', 'ConjureWP' ),
-			'RO' => __( 'Romania', 'ConjureWP' ),
-			'SA' => __( 'Saudi Arabia', 'ConjureWP' ),
-			'SG' => __( 'Singapore', 'ConjureWP' ),
-			'ZA' => __( 'South Africa', 'ConjureWP' ),
-			'KR' => __( 'South Korea', 'ConjureWP' ),
-			'ES' => __( 'Spain', 'ConjureWP' ),
-			'SE' => __( 'Sweden', 'ConjureWP' ),
-			'CH' => __( 'Switzerland', 'ConjureWP' ),
-			'TW' => __( 'Taiwan', 'ConjureWP' ),
-			'TH' => __( 'Thailand', 'ConjureWP' ),
-			'TR' => __( 'Turkey', 'ConjureWP' ),
-			'AE' => __( 'United Arab Emirates', 'ConjureWP' ),
-			'GB' => __( 'United Kingdom', 'ConjureWP' ),
-			'US' => __( 'United States', 'ConjureWP' ),
+			'AU' => __( 'Australia', 'conjurewp' ),
+			'AT' => __( 'Austria', 'conjurewp' ),
+			'BE' => __( 'Belgium', 'conjurewp' ),
+			'BR' => __( 'Brazil', 'conjurewp' ),
+			'CA' => __( 'Canada', 'conjurewp' ),
+			'CN' => __( 'China', 'conjurewp' ),
+			'CZ' => __( 'Czech Republic', 'conjurewp' ),
+			'DK' => __( 'Denmark', 'conjurewp' ),
+			'FI' => __( 'Finland', 'conjurewp' ),
+			'FR' => __( 'France', 'conjurewp' ),
+			'DE' => __( 'Germany', 'conjurewp' ),
+			'HK' => __( 'Hong Kong', 'conjurewp' ),
+			'HU' => __( 'Hungary', 'conjurewp' ),
+			'IN' => __( 'India', 'conjurewp' ),
+			'ID' => __( 'Indonesia', 'conjurewp' ),
+			'IE' => __( 'Ireland', 'conjurewp' ),
+			'IL' => __( 'Israel', 'conjurewp' ),
+			'IT' => __( 'Italy', 'conjurewp' ),
+			'JP' => __( 'Japan', 'conjurewp' ),
+			'MY' => __( 'Malaysia', 'conjurewp' ),
+			'MX' => __( 'Mexico', 'conjurewp' ),
+			'NL' => __( 'Netherlands', 'conjurewp' ),
+			'NZ' => __( 'New Zealand', 'conjurewp' ),
+			'NO' => __( 'Norway', 'conjurewp' ),
+			'PH' => __( 'Philippines', 'conjurewp' ),
+			'PL' => __( 'Poland', 'conjurewp' ),
+			'PT' => __( 'Portugal', 'conjurewp' ),
+			'RO' => __( 'Romania', 'conjurewp' ),
+			'SA' => __( 'Saudi Arabia', 'conjurewp' ),
+			'SG' => __( 'Singapore', 'conjurewp' ),
+			'ZA' => __( 'South Africa', 'conjurewp' ),
+			'KR' => __( 'South Korea', 'conjurewp' ),
+			'ES' => __( 'Spain', 'conjurewp' ),
+			'SE' => __( 'Sweden', 'conjurewp' ),
+			'CH' => __( 'Switzerland', 'conjurewp' ),
+			'TW' => __( 'Taiwan', 'conjurewp' ),
+			'TH' => __( 'Thailand', 'conjurewp' ),
+			'TR' => __( 'Turkey', 'conjurewp' ),
+			'AE' => __( 'United Arab Emirates', 'conjurewp' ),
+			'GB' => __( 'United Kingdom', 'conjurewp' ),
+			'US' => __( 'United States', 'conjurewp' ),
 		);
 	}
 
@@ -785,10 +788,10 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	 */
 	protected function get_weight_units() {
 		return array(
-			'kg'  => __( 'kg', 'ConjureWP' ),
-			'g'   => __( 'g', 'ConjureWP' ),
-			'lbs' => __( 'lbs', 'ConjureWP' ),
-			'oz'  => __( 'oz', 'ConjureWP' ),
+			'kg'  => __( 'kg', 'conjurewp' ),
+			'g'   => __( 'g', 'conjurewp' ),
+			'lbs' => __( 'lbs', 'conjurewp' ),
+			'oz'  => __( 'oz', 'conjurewp' ),
 		);
 	}
 
@@ -799,11 +802,11 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	 */
 	protected function get_dimension_units() {
 		return array(
-			'm'  => __( 'm', 'ConjureWP' ),
-			'cm' => __( 'cm', 'ConjureWP' ),
-			'mm' => __( 'mm', 'ConjureWP' ),
-			'in' => __( 'in', 'ConjureWP' ),
-			'yd' => __( 'yd', 'ConjureWP' ),
+			'm'  => __( 'm', 'conjurewp' ),
+			'cm' => __( 'cm', 'conjurewp' ),
+			'mm' => __( 'mm', 'conjurewp' ),
+			'in' => __( 'in', 'conjurewp' ),
+			'yd' => __( 'yd', 'conjurewp' ),
 		);
 	}
 
@@ -814,12 +817,12 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 	 */
 	protected function get_catalog_orderby_options() {
 		return array(
-			'menu_order' => __( 'Default sorting (custom ordering + name)', 'ConjureWP' ),
-			'popularity' => __( 'Popularity (sales)', 'ConjureWP' ),
-			'rating'     => __( 'Average rating', 'ConjureWP' ),
-			'date'       => __( 'Sort by most recent', 'ConjureWP' ),
-			'price'      => __( 'Sort by price (asc)', 'ConjureWP' ),
-			'price-desc' => __( 'Sort by price (desc)', 'ConjureWP' ),
+			'menu_order' => __( 'Default sorting (custom ordering + name)', 'conjurewp' ),
+			'popularity' => __( 'Popularity (sales)', 'conjurewp' ),
+			'rating'     => __( 'Average rating', 'conjurewp' ),
+			'date'       => __( 'Sort by most recent', 'conjurewp' ),
+			'price'      => __( 'Sort by price (asc)', 'conjurewp' ),
+			'price-desc' => __( 'Sort by price (desc)', 'conjurewp' ),
 		);
 	}
 
@@ -836,40 +839,40 @@ class Conjure_Step_Connector_WooCommerce extends Conjure_Step_Connector_Base {
 		}
 
 		return array(
-			'GBP' => __( 'Pound sterling', 'ConjureWP' ),
-			'USD' => __( 'United States (US) dollar', 'ConjureWP' ),
-			'EUR' => __( 'Euro', 'ConjureWP' ),
-			'CAD' => __( 'Canadian dollar', 'ConjureWP' ),
-			'AUD' => __( 'Australian dollar', 'ConjureWP' ),
-			'NZD' => __( 'New Zealand dollar', 'ConjureWP' ),
-			'JPY' => __( 'Japanese yen', 'ConjureWP' ),
-			'CHF' => __( 'Swiss franc', 'ConjureWP' ),
-			'SEK' => __( 'Swedish krona', 'ConjureWP' ),
-			'NOK' => __( 'Norwegian krone', 'ConjureWP' ),
-			'DKK' => __( 'Danish krone', 'ConjureWP' ),
-			'PLN' => __( 'Polish zloty', 'ConjureWP' ),
-			'CZK' => __( 'Czech koruna', 'ConjureWP' ),
-			'HUF' => __( 'Hungarian forint', 'ConjureWP' ),
-			'RON' => __( 'Romanian leu', 'ConjureWP' ),
-			'BGN' => __( 'Bulgarian lev', 'ConjureWP' ),
-			'HRK' => __( 'Croatian kuna', 'ConjureWP' ),
-			'INR' => __( 'Indian rupee', 'ConjureWP' ),
-			'CNY' => __( 'Chinese yuan', 'ConjureWP' ),
-			'SGD' => __( 'Singapore dollar', 'ConjureWP' ),
-			'HKD' => __( 'Hong Kong dollar', 'ConjureWP' ),
-			'MYR' => __( 'Malaysian ringgit', 'ConjureWP' ),
-			'BRL' => __( 'Brazilian real', 'ConjureWP' ),
-			'MXN' => __( 'Mexican peso', 'ConjureWP' ),
-			'ZAR' => __( 'South African rand', 'ConjureWP' ),
-			'AED' => __( 'United Arab Emirates dirham', 'ConjureWP' ),
-			'SAR' => __( 'Saudi riyal', 'ConjureWP' ),
-			'ILS' => __( 'Israeli new shekel', 'ConjureWP' ),
-			'TRY' => __( 'Turkish lira', 'ConjureWP' ),
-			'THB' => __( 'Thai baht', 'ConjureWP' ),
-			'KRW' => __( 'South Korean won', 'ConjureWP' ),
-			'TWD' => __( 'New Taiwan dollar', 'ConjureWP' ),
-			'PHP' => __( 'Philippine peso', 'ConjureWP' ),
-			'IDR' => __( 'Indonesian rupiah', 'ConjureWP' ),
+			'GBP' => __( 'Pound sterling', 'conjurewp' ),
+			'USD' => __( 'United States (US) dollar', 'conjurewp' ),
+			'EUR' => __( 'Euro', 'conjurewp' ),
+			'CAD' => __( 'Canadian dollar', 'conjurewp' ),
+			'AUD' => __( 'Australian dollar', 'conjurewp' ),
+			'NZD' => __( 'New Zealand dollar', 'conjurewp' ),
+			'JPY' => __( 'Japanese yen', 'conjurewp' ),
+			'CHF' => __( 'Swiss franc', 'conjurewp' ),
+			'SEK' => __( 'Swedish krona', 'conjurewp' ),
+			'NOK' => __( 'Norwegian krone', 'conjurewp' ),
+			'DKK' => __( 'Danish krone', 'conjurewp' ),
+			'PLN' => __( 'Polish zloty', 'conjurewp' ),
+			'CZK' => __( 'Czech koruna', 'conjurewp' ),
+			'HUF' => __( 'Hungarian forint', 'conjurewp' ),
+			'RON' => __( 'Romanian leu', 'conjurewp' ),
+			'BGN' => __( 'Bulgarian lev', 'conjurewp' ),
+			'HRK' => __( 'Croatian kuna', 'conjurewp' ),
+			'INR' => __( 'Indian rupee', 'conjurewp' ),
+			'CNY' => __( 'Chinese yuan', 'conjurewp' ),
+			'SGD' => __( 'Singapore dollar', 'conjurewp' ),
+			'HKD' => __( 'Hong Kong dollar', 'conjurewp' ),
+			'MYR' => __( 'Malaysian ringgit', 'conjurewp' ),
+			'BRL' => __( 'Brazilian real', 'conjurewp' ),
+			'MXN' => __( 'Mexican peso', 'conjurewp' ),
+			'ZAR' => __( 'South African rand', 'conjurewp' ),
+			'AED' => __( 'United Arab Emirates dirham', 'conjurewp' ),
+			'SAR' => __( 'Saudi riyal', 'conjurewp' ),
+			'ILS' => __( 'Israeli new shekel', 'conjurewp' ),
+			'TRY' => __( 'Turkish lira', 'conjurewp' ),
+			'THB' => __( 'Thai baht', 'conjurewp' ),
+			'KRW' => __( 'South Korean won', 'conjurewp' ),
+			'TWD' => __( 'New Taiwan dollar', 'conjurewp' ),
+			'PHP' => __( 'Philippine peso', 'conjurewp' ),
+			'IDR' => __( 'Indonesian rupiah', 'conjurewp' ),
 		);
 	}
 }

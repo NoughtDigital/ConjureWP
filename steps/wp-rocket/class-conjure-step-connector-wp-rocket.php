@@ -31,7 +31,7 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'caching' => array(
+		'caching'      => array(
 			'label'    => 'Caching',
 			'features' => array( 'cache_activation' ),
 		),
@@ -39,7 +39,7 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 			'label'    => 'Optimisation',
 			'features' => array( 'file_optimisation', 'lazy_loading' ),
 		),
-		'delivery' => array(
+		'delivery'     => array(
 			'label'    => 'Delivery',
 			'features' => array( 'preload_configuration', 'cdn_integration' ),
 		),
@@ -53,28 +53,28 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'cache_activation'      => array(
-				'label'           => __( 'Cache activation', 'ConjureWP' ),
-				'description'     => __( 'Enable page caching for faster load times.', 'ConjureWP' ),
+				'label'           => __( 'Cache activation', 'conjurewp' ),
+				'description'     => __( 'Enable page caching for faster load times.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'file_optimisation'     => array(
-				'label'           => __( 'File optimisation', 'ConjureWP' ),
-				'description'     => __( 'Minify and combine CSS and JavaScript files to reduce page weight.', 'ConjureWP' ),
+				'label'           => __( 'File optimisation', 'conjurewp' ),
+				'description'     => __( 'Minify and combine CSS and JavaScript files to reduce page weight.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'lazy_loading'          => array(
-				'label'           => __( 'Lazy loading', 'ConjureWP' ),
-				'description'     => __( 'Enable lazy loading for images, iframes and videos.', 'ConjureWP' ),
+				'label'           => __( 'Lazy loading', 'conjurewp' ),
+				'description'     => __( 'Enable lazy loading for images, iframes and videos.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'preload_configuration' => array(
-				'label'           => __( 'Preload configuration', 'ConjureWP' ),
-				'description'     => __( 'Configure preloading to keep the cache warm and improve performance.', 'ConjureWP' ),
+				'label'           => __( 'Preload configuration', 'conjurewp' ),
+				'description'     => __( 'Configure preloading to keep the cache warm and improve performance.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'cdn_integration'       => array(
-				'label'           => __( 'CDN integration', 'ConjureWP' ),
-				'description'     => __( 'Configure a content delivery network for static asset delivery.', 'ConjureWP' ),
+				'label'           => __( 'CDN integration', 'conjurewp' ),
+				'description'     => __( 'Configure a content delivery network for static asset delivery.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'WP Rocket Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your WP Rocket performance settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'WP Rocket Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your WP Rocket performance settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'WP Rocket is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'WP Rocket is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No WP Rocket features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No WP Rocket features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply WP Rocket Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply WP Rocket Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,17 +175,17 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	protected function render_cache_activation_fields() {
 		$this->render_checkbox_field(
 			'conjure_wprocket_enable_page_cache',
-			__( 'Enable page caching', 'ConjureWP' ),
+			__( 'Enable page caching', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_enable_mobile_cache',
-			__( 'Enable separate mobile cache', 'ConjureWP' ),
+			__( 'Enable separate mobile cache', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_cache_logged_in',
-			__( 'Cache pages for logged-in users', 'ConjureWP' ),
+			__( 'Cache pages for logged-in users', 'conjurewp' ),
 			false
 		);
 	}
@@ -195,32 +198,32 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	protected function render_file_optimisation_fields() {
 		$this->render_checkbox_field(
 			'conjure_wprocket_minify_css',
-			__( 'Minify CSS files', 'ConjureWP' ),
+			__( 'Minify CSS files', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_minify_js',
-			__( 'Minify JavaScript files', 'ConjureWP' ),
+			__( 'Minify JavaScript files', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_combine_css',
-			__( 'Combine CSS files', 'ConjureWP' ),
+			__( 'Combine CSS files', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_combine_js',
-			__( 'Combine JavaScript files', 'ConjureWP' ),
+			__( 'Combine JavaScript files', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_defer_js',
-			__( 'Defer JavaScript loading', 'ConjureWP' ),
+			__( 'Defer JavaScript loading', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_delay_js',
-			__( 'Delay JavaScript execution', 'ConjureWP' ),
+			__( 'Delay JavaScript execution', 'conjurewp' ),
 			false
 		);
 	}
@@ -233,17 +236,17 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	protected function render_lazy_loading_fields() {
 		$this->render_checkbox_field(
 			'conjure_wprocket_lazy_images',
-			__( 'Lazy load images', 'ConjureWP' ),
+			__( 'Lazy load images', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_lazy_iframes',
-			__( 'Lazy load iframes and videos', 'ConjureWP' ),
+			__( 'Lazy load iframes and videos', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_lazy_css_bg',
-			__( 'Lazy load CSS background images', 'ConjureWP' ),
+			__( 'Lazy load CSS background images', 'conjurewp' ),
 			false
 		);
 	}
@@ -256,17 +259,17 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	protected function render_preload_fields() {
 		$this->render_checkbox_field(
 			'conjure_wprocket_enable_preload',
-			__( 'Enable cache preloading', 'ConjureWP' ),
+			__( 'Enable cache preloading', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_preload_links',
-			__( 'Enable link preloading on hover', 'ConjureWP' ),
+			__( 'Enable link preloading on hover', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wprocket_preload_fonts',
-			__( 'Preload web fonts', 'ConjureWP' ),
+			__( 'Preload web fonts', 'conjurewp' ),
 			false
 		);
 	}
@@ -279,14 +282,14 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	protected function render_cdn_fields() {
 		$this->render_checkbox_field(
 			'conjure_wprocket_enable_cdn',
-			__( 'Enable CDN', 'ConjureWP' ),
+			__( 'Enable CDN', 'conjurewp' ),
 			false
 		);
 		$cdn_url = get_option( 'conjure_wprocket_cdn_url', '' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wprocket_cdn_url" class="conjure__field-label">
-				<?php esc_html_e( 'CDN URL', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'CDN URL', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -328,7 +331,7 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the WP Rocket step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -415,7 +418,7 @@ class Conjure_Step_Connector_WP_Rocket extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

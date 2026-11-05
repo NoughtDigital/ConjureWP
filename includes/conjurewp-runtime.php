@@ -91,6 +91,61 @@ if ( ! function_exists( 'conjurewp_define_runtime' ) ) {
 	}
 }
 
+if ( ! function_exists( 'conjurewp_should_boot_core' ) ) {
+	/**
+	 * Whether to boot the full wizard core for this request.
+	 *
+	 * The onboarding UI and importers are admin/REST/CLI concerns. Booting
+	 * them on ordinary front-end requests only adds parsing and option queries.
+	 *
+	 * @return bool
+	 */
+	function conjurewp_should_boot_core() {
+		if ( function_exists( 'is_admin' ) && is_admin() ) {
+			return true;
+		}
+
+		if ( function_exists( 'wp_doing_ajax' ) && wp_doing_ajax() ) {
+			return true;
+		}
+
+		if ( defined( 'REST_REQUEST' ) && REST_REQUEST ) {
+			return true;
+		}
+
+		// REST_REQUEST is defined on parse_request, after plugins_loaded.
+		if ( ! empty( $_GET['rest_route'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			return true;
+		}
+
+		if ( ! empty( $_SERVER['REQUEST_URI'] ) && function_exists( 'rest_get_url_prefix' ) ) {
+			$request_path = wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+			$rest_prefix  = '/' . trim( rest_get_url_prefix(), '/' ) . '/';
+
+			if ( is_string( $request_path ) && false !== strpos( $request_path, $rest_prefix ) ) {
+				return true;
+			}
+		}
+
+		if ( defined( 'WP_CLI' ) && WP_CLI ) {
+			return true;
+		}
+
+		if ( defined( 'DOING_CRON' ) && DOING_CRON ) {
+			return true;
+		}
+
+		/**
+		 * Filter whether the wizard core boots on front-end requests.
+		 *
+		 * Theme embeds keep the previous behaviour; plugin installs can opt in.
+		 *
+		 * @param bool $boot Whether to boot.
+		 */
+		return (bool) apply_filters( 'conjurewp_boot_on_frontend', ! conjurewp_is_plugin_runtime() );
+	}
+}
+
 if ( ! function_exists( 'conjurewp_get_runtime_mode' ) ) {
 	/**
 	 * Get the current runtime mode.
@@ -257,7 +312,7 @@ if ( ! function_exists( 'conjurewp_get_theme_embed_base_url' ) ) {
 			return $theme_root['url'];
 		}
 
-		$relative_path = trim( substr( $normalised_base_path, strlen( $normalised_theme_dir ) ), '/' );
+		$relative_path  = trim( substr( $normalised_base_path, strlen( $normalised_theme_dir ) ), '/' );
 		$theme_root_url = rtrim( $theme_root['url'], '/\\' );
 
 		return '' === $relative_path
@@ -313,7 +368,7 @@ if ( ! function_exists( 'conjurewp_safe_error_message' ) ) {
 			return $fallback;
 		}
 
-		return __( 'An unexpected error occurred. Please try again or contact support.', 'ConjureWP' );
+		return __( 'An unexpected error occurred. Please try again or contact support.', 'conjurewp' );
 	}
 }
 
@@ -376,8 +431,9 @@ if ( ! function_exists( 'conjurewp_sanitize_acf_json_save_path' ) ) {
 			return 'acf-json';
 		}
 
-		$relative_path = ltrim( $relative_path, '/' );
-		$relative_path = str_replace( array( '..', '\\' ), '', $relative_path );
+		$relative_path = str_replace( array( '..', '\\', "\0" ), '', $relative_path );
+		$relative_path = preg_replace( '#/+#', '/', $relative_path );
+		$relative_path = trim( (string) $relative_path, "/ \t\n\r\0\x0B" );
 
 		return '' === $relative_path ? 'acf-json' : $relative_path;
 	}
@@ -446,7 +502,7 @@ if ( ! function_exists( 'conjurewp_rest_import_rate_limit' ) ) {
 		if ( ! $user_id ) {
 			return new WP_Error(
 				'rest_import_unauthorized',
-				__( 'You must be logged in to run imports.', 'ConjureWP' ),
+				__( 'You must be logged in to run imports.', 'conjurewp' ),
 				array( 'status' => 401 )
 			);
 		}
@@ -456,12 +512,12 @@ if ( ! function_exists( 'conjurewp_rest_import_rate_limit' ) ) {
 		$last_run = get_transient( $key );
 
 		if ( false !== $last_run ) {
-			$elapsed    = time() - (int) $last_run;
+			$elapsed     = time() - (int) $last_run;
 			$retry_after = max( 1, $cooldown - $elapsed );
 
 			return new WP_Error(
 				'rest_import_rate_limited',
-				__( 'Please wait before starting another import.', 'ConjureWP' ),
+				__( 'Please wait before starting another import.', 'conjurewp' ),
 				array(
 					'status'      => 429,
 					'retry_after' => $retry_after,
@@ -493,6 +549,43 @@ if ( ! function_exists( 'conjurewp_is_private_or_reserved_ip' ) ) {
 	}
 }
 
+if ( ! function_exists( 'conjurewp_resolve_remote_ips' ) ) {
+	/**
+	 * Resolve a remote host to its IP addresses without validating them.
+	 *
+	 * @param string $host Hostname or IP address.
+	 * @return string[]
+	 */
+	function conjurewp_resolve_remote_ips( $host ) {
+		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
+			return array( $host );
+		}
+
+		$ips     = array();
+		$records = @dns_get_record( $host, DNS_A + DNS_AAAA ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+
+		if ( is_array( $records ) ) {
+			foreach ( $records as $record ) {
+				if ( ! empty( $record['ip'] ) ) {
+					$ips[] = $record['ip'];
+				}
+				if ( ! empty( $record['ipv6'] ) ) {
+					$ips[] = $record['ipv6'];
+				}
+			}
+		}
+
+		if ( empty( $ips ) ) {
+			$ipv4 = gethostbyname( $host );
+			if ( $ipv4 && $ipv4 !== $host && filter_var( $ipv4, FILTER_VALIDATE_IP ) ) {
+				$ips[] = $ipv4;
+			}
+		}
+
+		return array_values( array_unique( $ips ) );
+	}
+}
+
 if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
 	/**
 	 * Validate a remote URL before server-side download (SSRF hardening).
@@ -506,7 +599,7 @@ if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
 		if ( '' === $url ) {
 			return new WP_Error(
 				'conjurewp_empty_url',
-				__( 'Missing URL for remote download.', 'ConjureWP' )
+				__( 'Missing URL for remote download.', 'conjurewp' )
 			);
 		}
 
@@ -515,7 +608,7 @@ if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
 		if ( empty( $parts['scheme'] ) || empty( $parts['host'] ) ) {
 			return new WP_Error(
 				'conjurewp_invalid_url',
-				__( 'Invalid remote URL.', 'ConjureWP' )
+				__( 'Invalid remote URL.', 'conjurewp' )
 			);
 		}
 
@@ -525,14 +618,14 @@ if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
 		if ( ! in_array( $scheme, $allowed_schemes, true ) ) {
 			return new WP_Error(
 				'conjurewp_unsafe_scheme',
-				__( 'Only HTTPS remote URLs are allowed.', 'ConjureWP' )
+				__( 'Only HTTPS remote URLs are allowed.', 'conjurewp' )
 			);
 		}
 
 		if ( function_exists( 'wp_http_validate_url' ) && ! wp_http_validate_url( $url ) ) {
 			return new WP_Error(
 				'conjurewp_unsafe_url',
-				__( 'Remote URL failed safety validation.', 'ConjureWP' )
+				__( 'Remote URL failed safety validation.', 'conjurewp' )
 			);
 		}
 
@@ -541,41 +634,17 @@ if ( ! function_exists( 'conjurewp_validate_remote_url' ) ) {
 		if ( in_array( $host, array( 'localhost', 'metadata.google.internal' ), true ) ) {
 			return new WP_Error(
 				'conjurewp_blocked_host',
-				__( 'Remote URL host is not allowed.', 'ConjureWP' )
+				__( 'Remote URL host is not allowed.', 'conjurewp' )
 			);
 		}
 
-		$resolved_ips = array();
+		$resolved_ips = conjurewp_resolve_remote_ips( $host );
 
-		if ( filter_var( $host, FILTER_VALIDATE_IP ) ) {
-			$resolved_ips[] = $host;
-		} else {
-			$records = @dns_get_record( $host, DNS_A + DNS_AAAA ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
-
-			if ( is_array( $records ) ) {
-				foreach ( $records as $record ) {
-					if ( ! empty( $record['ip'] ) ) {
-						$resolved_ips[] = $record['ip'];
-					}
-					if ( ! empty( $record['ipv6'] ) ) {
-						$resolved_ips[] = $record['ipv6'];
-					}
-				}
-			}
-
-			if ( empty( $resolved_ips ) ) {
-				$ipv4 = gethostbyname( $host );
-				if ( $ipv4 && $ipv4 !== $host ) {
-					$resolved_ips[] = $ipv4;
-				}
-			}
-		}
-
-		foreach ( array_unique( $resolved_ips ) as $ip ) {
+		foreach ( $resolved_ips as $ip ) {
 			if ( conjurewp_is_private_or_reserved_ip( $ip ) ) {
 				return new WP_Error(
 					'conjurewp_private_ip',
-					__( 'Remote URL resolves to a private or reserved address.', 'ConjureWP' )
+					__( 'Remote URL resolves to a private or reserved address.', 'conjurewp' )
 				);
 			}
 		}
@@ -601,31 +670,182 @@ if ( ! function_exists( 'conjurewp_get_max_remote_download_bytes' ) ) {
 	}
 }
 
-if ( ! function_exists( 'conjurewp_safe_remote_get' ) ) {
+if ( ! function_exists( 'conjurewp_safe_remote_request' ) ) {
 	/**
-	 * Perform a remote GET after SSRF validation.
+	 * Perform a remote request after SSRF-validating every redirect hop.
 	 *
-	 * @param string $url  Remote URL.
-	 * @param array  $args Request arguments for wp_remote_get.
+	 * The WordPress HTTP API validates only the initial URL when following
+	 * redirects internally, so redirects are handled here.
+	 *
+	 * @param string $method HTTP method.
+	 * @param string $url    Remote URL.
+	 * @param array  $args   Request arguments.
 	 * @return array|WP_Error
 	 */
-	function conjurewp_safe_remote_get( $url, $args = array() ) {
+	function conjurewp_safe_remote_request( $method, $url, $args = array() ) {
 		$validated = conjurewp_validate_remote_url( $url );
 
 		if ( is_wp_error( $validated ) ) {
 			return $validated;
 		}
 
+		// Pin the validated IP at connection time to prevent DNS rebinding.
+		if ( ! function_exists( 'curl_init' ) || ! defined( 'CURLOPT_RESOLVE' ) ) {
+			return new WP_Error(
+				'conjurewp_curl_required',
+				__( 'Remote downloads require the PHP cURL extension.', 'conjurewp' )
+			);
+		}
+
 		$defaults = array(
 			'timeout'             => 30,
-			'redirection'         => 3,
 			'reject_unsafe_urls'  => true,
 			'limit_response_size' => conjurewp_get_max_remote_download_bytes(),
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args                = wp_parse_args( $args, $defaults );
+		$args['method']      = strtoupper( (string) $method );
+		$args['redirection'] = 0;
+		$max_redirects       = max( 0, (int) apply_filters( 'conjurewp_max_redirects', 3 ) );
 
-		return wp_remote_get( $url, $args );
+		for ( $hop = 0; $hop <= $max_redirects; $hop++ ) {
+			$host     = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+			$scheme   = strtolower( (string) wp_parse_url( $url, PHP_URL_SCHEME ) );
+			$port     = (int) wp_parse_url( $url, PHP_URL_PORT );
+			$port     = $port > 0 ? $port : ( 'https' === $scheme ? 443 : 80 );
+			$resolved = conjurewp_resolve_remote_ips( $host );
+
+			if ( empty( $resolved ) ) {
+				return new WP_Error(
+					'conjurewp_unresolvable_host',
+					__( 'Remote URL could not be resolved to a public address.', 'conjurewp' )
+				);
+			}
+
+			foreach ( $resolved as $ip ) {
+				if ( conjurewp_is_private_or_reserved_ip( $ip ) ) {
+					return new WP_Error(
+						'conjurewp_private_ip',
+						__( 'Remote URL resolves to a private or reserved address.', 'conjurewp' )
+					);
+				}
+			}
+
+			$pin_applied = false;
+			$pin         = static function ( $handle, $request_args, $request_url ) use ( $host, $port, $resolved, &$pin_applied ) {
+				$request_host = strtolower( (string) wp_parse_url( $request_url, PHP_URL_HOST ) );
+
+				if ( $request_host !== $host ) {
+					return;
+				}
+
+				$request_port = (int) wp_parse_url( $request_url, PHP_URL_PORT );
+				$request_port = $request_port > 0 ? $request_port : $port;
+				$resolve      = array();
+
+				foreach ( $resolved as $ip ) {
+					$address   = false !== strpos( $ip, ':' ) ? '[' . $ip . ']' : $ip;
+					$resolve[] = $host . ':' . $request_port . ':' . $address;
+				}
+
+				$pin_applied = (bool) curl_setopt( $handle, CURLOPT_RESOLVE, $resolve );
+			};
+
+			add_action( 'http_api_curl', $pin, 10, 3 );
+
+			try {
+				$response = wp_remote_request( $url, $args );
+			} finally {
+				remove_action( 'http_api_curl', $pin, 10 );
+			}
+
+			if ( ! $pin_applied ) {
+				return new WP_Error(
+					'conjurewp_unpinned_transport',
+					__( 'Remote request transport could not be pinned to the validated IP address.', 'conjurewp' )
+				);
+			}
+
+			if ( is_wp_error( $response ) ) {
+				return $response;
+			}
+
+			$code = (int) wp_remote_retrieve_response_code( $response );
+
+			if ( ! in_array( $code, array( 301, 302, 303, 307, 308 ), true ) ) {
+				return $response;
+			}
+
+			// Never forward POST bodies (licences, webhook payloads) to a
+			// redirect target; callers treat the 3xx response as an error.
+			if ( ! in_array( $args['method'], array( 'GET', 'HEAD' ), true ) ) {
+				return $response;
+			}
+
+			$location = wp_remote_retrieve_header( $response, 'location' );
+
+			if ( empty( $location ) ) {
+				return $response;
+			}
+
+			$location  = WP_Http::make_absolute_url( $location, $url );
+			$validated = conjurewp_validate_remote_url( $location );
+
+			if ( is_wp_error( $validated ) ) {
+				return $validated;
+			}
+
+			// Discard the redirect body written by streaming requests.
+			if ( ! empty( $args['filename'] ) && file_exists( $args['filename'] ) ) {
+				wp_delete_file( $args['filename'] );
+			}
+
+			$url = $location;
+		}
+
+		return new WP_Error(
+			'conjurewp_too_many_redirects',
+			__( 'Remote request exceeded the maximum number of redirects.', 'conjurewp' )
+		);
+	}
+}
+
+if ( ! function_exists( 'conjurewp_safe_remote_get' ) ) {
+	/**
+	 * Perform a remote GET after SSRF validation.
+	 *
+	 * @param string $url  Remote URL.
+	 * @param array  $args Request arguments.
+	 * @return array|WP_Error
+	 */
+	function conjurewp_safe_remote_get( $url, $args = array() ) {
+		return conjurewp_safe_remote_request( 'GET', $url, $args );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_safe_remote_head' ) ) {
+	/**
+	 * Perform a remote HEAD after SSRF validation.
+	 *
+	 * @param string $url  Remote URL.
+	 * @param array  $args Request arguments.
+	 * @return array|WP_Error
+	 */
+	function conjurewp_safe_remote_head( $url, $args = array() ) {
+		return conjurewp_safe_remote_request( 'HEAD', $url, $args );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_safe_remote_post' ) ) {
+	/**
+	 * Perform a remote POST after SSRF validation.
+	 *
+	 * @param string $url  Remote URL.
+	 * @param array  $args Request arguments.
+	 * @return array|WP_Error
+	 */
+	function conjurewp_safe_remote_post( $url, $args = array() ) {
+		return conjurewp_safe_remote_request( 'POST', $url, $args );
 	}
 }
 
@@ -671,7 +891,7 @@ if ( ! function_exists( 'conjurewp_acquire_import_lock' ) ) {
 
 			return new WP_Error(
 				'conjurewp_import_locked',
-				__( 'Another import is already in progress. Please wait for it to finish.', 'ConjureWP' ),
+				__( 'Another import is already in progress. Please wait for it to finish.', 'conjurewp' ),
 				array( 'status' => 409 )
 			);
 		}
@@ -689,7 +909,7 @@ if ( ! function_exists( 'conjurewp_acquire_import_lock' ) ) {
 		if ( ! $locked ) {
 			return new WP_Error(
 				'conjurewp_import_lock_failed',
-				__( 'Unable to start import lock.', 'ConjureWP' ),
+				__( 'Unable to start import lock.', 'conjurewp' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -715,6 +935,7 @@ if ( ! function_exists( 'conjurewp_release_import_lock' ) ) {
 
 		if ( ! $force && is_array( $current ) ) {
 			$owner = isset( $current['user_id'] ) ? (int) $current['user_id'] : 0;
+			// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda -- Both sides are dynamic user IDs.
 			if ( $owner && $owner !== (int) get_current_user_id() ) {
 				return;
 			}
@@ -784,6 +1005,126 @@ if ( ! function_exists( 'conjurewp_delete_uploaded_files_transient' ) ) {
 	}
 }
 
+if ( ! function_exists( 'conjurewp_selected_demo_key' ) ) {
+	/**
+	 * Per-user transient key for the selected demo.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return string
+	 */
+	function conjurewp_selected_demo_key( $user_id = null ) {
+		$user_id = null === $user_id ? get_current_user_id() : absint( $user_id );
+
+		return 'conjure_selected_demo_index_' . $user_id;
+	}
+}
+
+if ( ! function_exists( 'conjurewp_get_selected_demo_index' ) ) {
+	/**
+	 * Get the demo selected by the current (or given) user.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return int|false
+	 */
+	function conjurewp_get_selected_demo_index( $user_id = null ) {
+		$value = get_transient( conjurewp_selected_demo_key( $user_id ) );
+
+		return false === $value ? false : absint( $value );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_set_selected_demo_index' ) ) {
+	/**
+	 * Persist the demo selected by the current (or given) user.
+	 *
+	 * @param int      $index   Demo index.
+	 * @param int|null $user_id Optional user ID.
+	 * @return void
+	 */
+	function conjurewp_set_selected_demo_index( $index, $user_id = null ) {
+		set_transient( conjurewp_selected_demo_key( $user_id ), absint( $index ), HOUR_IN_SECONDS );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_delete_selected_demo_index' ) ) {
+	/**
+	 * Delete the selected demo for the current (or given) user.
+	 *
+	 * @param int|null $user_id Optional user ID.
+	 * @return void
+	 */
+	function conjurewp_delete_selected_demo_index( $user_id = null ) {
+		delete_transient( conjurewp_selected_demo_key( $user_id ) );
+
+		// Remove the legacy site-wide value once.
+		delete_transient( 'conjure_selected_demo_index' );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_import_base_name_key' ) ) {
+	/**
+	 * Per-user/per-demo transient key for the import file base name.
+	 *
+	 * @param int|null $user_id        Optional user ID.
+	 * @param int      $selected_index Demo index.
+	 * @return string
+	 */
+	function conjurewp_import_base_name_key( $user_id = null, $selected_index = 0 ) {
+		$user_id = null === $user_id ? get_current_user_id() : absint( $user_id );
+
+		return 'conjure_import_file_base_name_' . $user_id . '_' . absint( $selected_index );
+	}
+}
+
+if ( ! function_exists( 'conjurewp_get_import_base_name' ) ) {
+	/**
+	 * Get the cached import base name for a user/demo.
+	 *
+	 * @param int|null $user_id        Optional user ID.
+	 * @param int      $selected_index Demo index.
+	 * @return string
+	 */
+	function conjurewp_get_import_base_name( $user_id = null, $selected_index = 0 ) {
+		$value = get_transient( conjurewp_import_base_name_key( $user_id, $selected_index ) );
+
+		return is_string( $value ) ? $value : '';
+	}
+}
+
+if ( ! function_exists( 'conjurewp_set_import_base_name' ) ) {
+	/**
+	 * Persist the import base name for a user/demo.
+	 *
+	 * @param string   $base_name      Base name.
+	 * @param int|null $user_id        Optional user ID.
+	 * @param int      $selected_index Demo index.
+	 * @return void
+	 */
+	function conjurewp_set_import_base_name( $base_name, $user_id = null, $selected_index = 0 ) {
+		set_transient(
+			conjurewp_import_base_name_key( $user_id, $selected_index ),
+			sanitize_text_field( (string) $base_name ),
+			HOUR_IN_SECONDS
+		);
+	}
+}
+
+if ( ! function_exists( 'conjurewp_delete_import_base_name' ) ) {
+	/**
+	 * Delete the cached import base name for a user/demo.
+	 *
+	 * @param int|null $user_id        Optional user ID.
+	 * @param int      $selected_index Demo index.
+	 * @return void
+	 */
+	function conjurewp_delete_import_base_name( $user_id = null, $selected_index = 0 ) {
+		delete_transient( conjurewp_import_base_name_key( $user_id, $selected_index ) );
+
+		// Remove the legacy site-wide value once.
+		delete_transient( 'conjure_import_file_base_name' );
+	}
+}
+
 if ( ! function_exists( 'conjurewp_path_is_inside' ) ) {
 	/**
 	 * Whether a path is inside an expected root directory.
@@ -803,6 +1144,7 @@ if ( ! function_exists( 'conjurewp_path_is_inside' ) ) {
 		$real_path = wp_normalize_path( $real_path );
 		$real_root = trailingslashit( wp_normalize_path( $real_root ) );
 
+		// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda -- Both sides are dynamic paths.
 		return 0 === strpos( $real_path, $real_root ) || $real_path === rtrim( $real_root, '/' );
 	}
 }
@@ -846,7 +1188,9 @@ if ( ! function_exists( 'conjurewp_cleanup_download_cache' ) ) {
 	 * @return void
 	 */
 	function conjurewp_cleanup_download_cache( $base_name ) {
-		if ( empty( $base_name ) ) {
+		$base_name = sanitize_file_name( (string) $base_name );
+
+		if ( '' === $base_name ) {
 			return;
 		}
 

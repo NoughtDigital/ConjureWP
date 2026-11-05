@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'bricks',
-	'name'        => __( 'Bricks Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Bricks Builder setup step to the wizard for template-ready onboarding and builder configuration.', 'ConjureWP' ),
+	'name'        => __( 'Bricks Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Bricks Builder setup step to the wizard for template-ready onboarding and builder configuration.', 'conjurewp' ),
 	'step_key'    => 'bricks',
-	'step_name'   => __( 'Bricks', 'ConjureWP' ),
+	'step_name'   => __( 'Bricks', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-bricks.php',
 	'class_name'  => 'Conjure_Step_Connector_Bricks',
 	'plugin'      => array(

@@ -38,7 +38,7 @@ class Conjure_Step_Connectors_Admin {
 	/**
 	 * Constructor.
 	 *
-	 * @param Conjure                       $conjure           Main Conjure instance.
+	 * @param Conjure                        $conjure           Main Conjure instance.
 	 * @param Conjure_Step_Connector_Manager $connector_manager Connector manager.
 	 */
 	public function __construct( $conjure, $connector_manager ) {
@@ -62,8 +62,8 @@ class Conjure_Step_Connectors_Admin {
 	public function add_page() {
 		add_submenu_page(
 			'tools.php',
-			__( 'ConjureWP Steps', 'ConjureWP' ),
-			__( 'ConjureWP Steps', 'ConjureWP' ),
+			__( 'ConjureWP Steps', 'conjurewp' ),
+			__( 'ConjureWP Steps', 'conjurewp' ),
 			'manage_options',
 			self::PAGE_SLUG,
 			array( $this, 'render_page' )
@@ -112,10 +112,10 @@ class Conjure_Step_Connectors_Admin {
 					'nonce'   => wp_create_nonce( 'conjurewp_save_connectors' ),
 					'action'  => 'conjure_save_connector_setting',
 					'strings' => array(
-						'saveFailed'       => __( 'Could not save connector setting. Please try again.', 'ConjureWP' ),
-						'orderSaving'      => __( 'Saving order...', 'ConjureWP' ),
-						'orderSaveFailed'  => __( 'Could not save wizard order. Please try again.', 'ConjureWP' ),
-						'orderSaved'       => __( 'Wizard order saved.', 'ConjureWP' ),
+						'saveFailed'      => __( 'Could not save connector setting. Please try again.', 'conjurewp' ),
+						'orderSaving'     => __( 'Saving order...', 'conjurewp' ),
+						'orderSaveFailed' => __( 'Could not save wizard order. Please try again.', 'conjurewp' ),
+						'orderSaved'      => __( 'Wizard order saved.', 'conjurewp' ),
 					),
 				)
 			);
@@ -133,7 +133,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'You do not have permission to change connector settings.', 'ConjureWP' ),
+					'message' => __( 'You do not have permission to change connector settings.', 'conjurewp' ),
 				),
 				403
 			);
@@ -147,7 +147,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( empty( $connector_id ) || ! in_array( $field, array( 'enabled', 'feature' ), true ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Invalid connector setting request.', 'ConjureWP' ),
+					'message' => __( 'Invalid connector setting request.', 'conjurewp' ),
 				),
 				400
 			);
@@ -156,7 +156,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( 'feature' === $field && empty( $feature_id ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Invalid connector setting request.', 'ConjureWP' ),
+					'message' => __( 'Invalid connector setting request.', 'conjurewp' ),
 				),
 				400
 			);
@@ -167,7 +167,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( ! isset( $connectors[ $connector_id ] ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Unknown connector.', 'ConjureWP' ),
+					'message' => __( 'Unknown connector.', 'conjurewp' ),
 				),
 				404
 			);
@@ -189,8 +189,8 @@ class Conjure_Step_Connectors_Admin {
 
 		wp_send_json_success(
 			array(
-				'message'          => __( 'Saved.', 'ConjureWP' ),
-				'settings'         => isset( $saved_settings[ $connector_id ] ) ? $saved_settings[ $connector_id ] : array(),
+				'message'           => __( 'Saved.', 'conjurewp' ),
+				'settings'          => isset( $saved_settings[ $connector_id ] ) ? $saved_settings[ $connector_id ] : array(),
 				'wizard_order_html' => $this->get_wizard_order_list_html(),
 				'wizard_step_count' => $this->get_wizard_order_step_count(),
 			)
@@ -208,7 +208,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'You do not have permission to change wizard order.', 'ConjureWP' ),
+					'message' => __( 'You do not have permission to change wizard order.', 'conjurewp' ),
 				),
 				403
 			);
@@ -221,7 +221,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( empty( $submitted_step_order ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'No wizard steps were submitted.', 'ConjureWP' ),
+					'message' => __( 'No wizard steps were submitted.', 'conjurewp' ),
 				),
 				400
 			);
@@ -231,7 +231,7 @@ class Conjure_Step_Connectors_Admin {
 
 		wp_send_json_success(
 			array(
-				'message'    => __( 'Wizard order saved.', 'ConjureWP' ),
+				'message'    => __( 'Wizard order saved.', 'conjurewp' ),
 				'step_order' => $saved_order,
 			)
 		);
@@ -248,7 +248,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'You do not have permission to view wizard order.', 'ConjureWP' ),
+					'message' => __( 'You do not have permission to view wizard order.', 'conjurewp' ),
 				),
 				403
 			);
@@ -309,7 +309,7 @@ class Conjure_Step_Connectors_Admin {
 						'type'    => 'success',
 						'message' => sprintf(
 							/* translators: 1: posts, 2: terms */
-							__( 'Removed %1$d posts and %2$d terms from the demo batch.', 'ConjureWP' ),
+							__( 'Removed %1$d posts and %2$d terms from the demo batch.', 'conjurewp' ),
 							$result['posts'],
 							$result['terms']
 						),
@@ -324,9 +324,9 @@ class Conjure_Step_Connectors_Admin {
 			if ( class_exists( 'Conjure_Agency' ) ) {
 				Conjure_Agency::update_white_label(
 					array(
-						'enabled'     => ! empty( $_POST['white_label_enabled'] ),
-						'brand_name'  => isset( $_POST['white_label_brand'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_brand'] ) ) : '',
-						'menu_label'  => isset( $_POST['white_label_menu'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_menu'] ) ) : '',
+						'enabled'    => ! empty( $_POST['white_label_enabled'] ),
+						'brand_name' => isset( $_POST['white_label_brand'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_brand'] ) ) : '',
+						'menu_label' => isset( $_POST['white_label_menu'] ) ? sanitize_text_field( wp_unslash( $_POST['white_label_menu'] ) ) : '',
 					)
 				);
 			}
@@ -350,7 +350,7 @@ class Conjure_Step_Connectors_Admin {
 				'conjurewp_steps_admin_notice',
 				array(
 					'type'    => 'success',
-					'message' => __( 'Agency settings saved.', 'ConjureWP' ),
+					'message' => __( 'Agency settings saved.', 'conjurewp' ),
 				),
 				30
 			);
@@ -365,7 +365,7 @@ class Conjure_Step_Connectors_Admin {
 					'conjurewp_steps_admin_notice',
 					array(
 						'type'    => is_wp_error( $result ) ? 'error' : 'success',
-						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint saved.', 'ConjureWP' ),
+						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint saved.', 'conjurewp' ),
 					),
 					30
 				);
@@ -381,7 +381,7 @@ class Conjure_Step_Connectors_Admin {
 					'conjurewp_steps_admin_notice',
 					array(
 						'type'    => is_wp_error( $result ) ? 'error' : 'success',
-						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint applied.', 'ConjureWP' ),
+						'message' => is_wp_error( $result ) ? $result->get_error_message() : __( 'Blueprint applied.', 'conjurewp' ),
 					),
 					30
 				);
@@ -416,20 +416,24 @@ class Conjure_Step_Connectors_Admin {
 	 * @return void
 	 */
 	public function render_page() {
-		$wizard_order_steps      = $this->get_wizard_order_steps();
-		$connectors              = $this->connector_manager->get_admin_connector_data();
-		$reconciliation          = $this->connector_manager->get_connector_reconciliation();
-		$connectors_require_pro  = ! empty( $reconciliation['connectors_require_pro'] );
-		$has_pro_plugin_access   = ! empty( $reconciliation['has_pro_plugin_access'] );
-		$pro_plugin_price_label  = ! empty( $reconciliation['pro_plugin_price_label'] ) ? $reconciliation['pro_plugin_price_label'] : '';
-		$pro_upgrade_url         = class_exists( 'Conjure_Premium_Features' ) ? Conjure_Premium_Features::get_upgrade_url() : '';
-		$steps                   = $wizard_order_steps;
-		$connector_count         = count( $connectors );
-		$active_connector_count  = 0;
-		$total_feature_count     = 0;
-		$active_feature_count    = 0;
-		$current_step_count      = count( $steps );
-		$conjure_version         = defined( 'CONJURE_VERSION' ) ? CONJURE_VERSION : '1.0.0';
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You do not have permission to access this page.', 'conjurewp' ), '', array( 'response' => 403 ) );
+		}
+
+		$wizard_order_steps     = $this->get_wizard_order_steps();
+		$connectors             = $this->connector_manager->get_admin_connector_data();
+		$reconciliation         = $this->connector_manager->get_connector_reconciliation();
+		$connectors_require_pro = ! empty( $reconciliation['connectors_require_pro'] );
+		$has_pro_plugin_access  = ! empty( $reconciliation['has_pro_plugin_access'] );
+		$pro_plugin_price_label = ! empty( $reconciliation['pro_plugin_price_label'] ) ? $reconciliation['pro_plugin_price_label'] : '';
+		$pro_upgrade_url        = class_exists( 'Conjure_Premium_Features' ) ? Conjure_Premium_Features::get_upgrade_url() : '';
+		$steps                  = $wizard_order_steps;
+		$connector_count        = count( $connectors );
+		$active_connector_count = 0;
+		$total_feature_count    = 0;
+		$active_feature_count   = 0;
+		$current_step_count     = count( $steps );
+		$conjure_version        = defined( 'CONJURE_VERSION' ) ? CONJURE_VERSION : '1.0.0';
 
 		foreach ( $connectors as $connector ) {
 			if ( ! empty( $connector['settings']['enabled'] ) ) {
@@ -460,44 +464,44 @@ class Conjure_Step_Connectors_Admin {
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
 						</div>
 						<div>
-							<div class="conjure-admin-brand-name"><?php esc_html_e( 'ConjureWP', 'ConjureWP' ); ?></div>
+							<div class="conjure-admin-brand-name"><?php esc_html_e( 'conjurewp', 'conjurewp' ); ?></div>
 							<span class="conjure-admin-brand-version"><?php echo esc_html( 'v' . $conjure_version ); ?></span>
 						</div>
 					</div>
 
-					<nav class="conjure-admin-nav" aria-label="<?php esc_attr_e( 'Page sections', 'ConjureWP' ); ?>" role="tablist" aria-orientation="vertical">
+					<nav class="conjure-admin-nav" aria-label="<?php esc_attr_e( 'Page sections', 'conjurewp' ); ?>" role="tablist" aria-orientation="vertical">
 						<button type="button" id="conjure-tab-overview" class="conjure-admin-nav-link <?php echo $this->is_admin_tab_active( 'conjure-overview', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-nav-link" data-panel="conjure-overview" role="tab" aria-selected="<?php echo $this->is_admin_tab_active( 'conjure-overview', $initial_active_tab ) ? 'true' : 'false'; ?>" aria-controls="conjure-overview">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-							<span><?php esc_html_e( 'Dashboard', 'ConjureWP' ); ?></span>
+							<span><?php esc_html_e( 'Dashboard', 'conjurewp' ); ?></span>
 						</button>
 
 						<button type="button" id="conjure-tab-connectors" class="conjure-admin-nav-link <?php echo $this->is_admin_tab_active( 'conjure-connectors', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-nav-link" data-panel="conjure-connectors" role="tab" aria-selected="<?php echo $this->is_admin_tab_active( 'conjure-connectors', $initial_active_tab ) ? 'true' : 'false'; ?>" aria-controls="conjure-connectors">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"></path></svg>
-							<span><?php esc_html_e( 'Connectors', 'ConjureWP' ); ?></span>
+							<span><?php esc_html_e( 'Connectors', 'conjurewp' ); ?></span>
 						</button>
 
 						<button type="button" id="conjure-tab-steps" class="conjure-admin-nav-link <?php echo $this->is_admin_tab_active( 'conjure-steps', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-nav-link" data-panel="conjure-steps" role="tab" aria-selected="<?php echo $this->is_admin_tab_active( 'conjure-steps', $initial_active_tab ) ? 'true' : 'false'; ?>" aria-controls="conjure-steps">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10M12 20V4M6 20v-6"></path></svg>
-							<span><?php esc_html_e( 'Wizard Order', 'ConjureWP' ); ?></span>
+							<span><?php esc_html_e( 'Wizard Order', 'conjurewp' ); ?></span>
 						</button>
 
 						<div class="conjure-admin-nav-divider"></div>
 
 						<button type="button" id="conjure-tab-import" class="conjure-admin-nav-link <?php echo $this->is_admin_tab_active( 'conjure-import', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-nav-link" data-panel="conjure-import" role="tab" aria-selected="<?php echo $this->is_admin_tab_active( 'conjure-import', $initial_active_tab ) ? 'true' : 'false'; ?>" aria-controls="conjure-import">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
-							<span><?php esc_html_e( 'Import / Export', 'ConjureWP' ); ?></span>
+							<span><?php esc_html_e( 'Import / Export', 'conjurewp' ); ?></span>
 						</button>
 
 						<button type="button" id="conjure-tab-save" class="conjure-admin-nav-link <?php echo $this->is_admin_tab_active( 'conjure-save', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-nav-link" data-panel="conjure-save" role="tab" aria-selected="<?php echo $this->is_admin_tab_active( 'conjure-save', $initial_active_tab ) ? 'true' : 'false'; ?>" aria-controls="conjure-save">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-							<span><?php esc_html_e( 'Settings', 'ConjureWP' ); ?></span>
+							<span><?php esc_html_e( 'Settings', 'conjurewp' ); ?></span>
 						</button>
 					</nav>
 
 					<div class="conjure-admin-sidebar-footer">
 						<a href="<?php echo esc_url( $this->conjure->get_wizard_url() ); ?>" class="conjure-admin-button conjure-admin-button--primary conjure-admin-button--full">
 							<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15"><path d="M5 12h14"></path><path d="M12 5l7 7-7 7"></path></svg>
-							<?php esc_html_e( 'Open Wizard', 'ConjureWP' ); ?>
+							<?php esc_html_e( 'Open Wizard', 'conjurewp' ); ?>
 						</a>
 					</div>
 				</aside>
@@ -505,31 +509,31 @@ class Conjure_Step_Connectors_Admin {
 				<div class="conjure-admin-content">
 					<section class="conjure-admin-tab-panel <?php echo $this->is_admin_tab_active( 'conjure-overview', $initial_active_tab ) ? 'is-active' : ''; ?> js-conjure-admin-panel" id="conjure-overview" role="tabpanel" aria-labelledby="conjure-tab-overview"<?php echo $this->is_admin_tab_active( 'conjure-overview', $initial_active_tab ) ? '' : ' hidden'; ?>>
 						<header class="conjure-admin-page-header">
-							<p class="conjure-admin-kicker"><?php esc_html_e( 'Connector Control Centre', 'ConjureWP' ); ?></p>
-							<h1 class="conjure-admin-title"><?php esc_html_e( 'ConjureWP Steps', 'ConjureWP' ); ?></h1>
-							<p class="conjure-admin-subtitle"><?php esc_html_e( 'Manage connector steps, choose exactly which features appear in the wizard, and drag steps into the order you want users to follow.', 'ConjureWP' ); ?></p>
+							<p class="conjure-admin-kicker"><?php esc_html_e( 'Connector Control Centre', 'conjurewp' ); ?></p>
+							<h1 class="conjure-admin-title"><?php esc_html_e( 'ConjureWP Steps', 'conjurewp' ); ?></h1>
+							<p class="conjure-admin-subtitle"><?php esc_html_e( 'Manage connector steps, choose exactly which features appear in the wizard, and drag steps into the order you want users to follow.', 'conjurewp' ); ?></p>
 						</header>
 
 						<div class="conjure-admin-stats">
 							<div class="conjure-admin-stat-card">
-								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Detected Connectors', 'ConjureWP' ); ?></span>
+								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Detected Connectors', 'conjurewp' ); ?></span>
 								<strong class="conjure-admin-stat-value"><?php echo esc_html( (string) $connector_count ); ?></strong>
-								<p class="conjure-admin-stat-copy"><?php esc_html_e( 'Connectors currently available in the admin.', 'ConjureWP' ); ?></p>
+								<p class="conjure-admin-stat-copy"><?php esc_html_e( 'Connectors currently available in the admin.', 'conjurewp' ); ?></p>
 							</div>
 							<div class="conjure-admin-stat-card">
-								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Active Features', 'ConjureWP' ); ?></span>
+								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Active Features', 'conjurewp' ); ?></span>
 								<strong class="conjure-admin-stat-value"><?php echo esc_html( $active_feature_count . ' / ' . $total_feature_count ); ?></strong>
-								<p class="conjure-admin-stat-copy"><?php esc_html_e( 'Connector feature toggles currently enabled.', 'ConjureWP' ); ?></p>
+								<p class="conjure-admin-stat-copy"><?php esc_html_e( 'Connector feature toggles currently enabled.', 'conjurewp' ); ?></p>
 							</div>
 							<div class="conjure-admin-stat-card">
-								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Current Wizard Steps', 'ConjureWP' ); ?></span>
+								<span class="conjure-admin-stat-label"><?php esc_html_e( 'Current Wizard Steps', 'conjurewp' ); ?></span>
 								<strong class="conjure-admin-stat-value js-conjure-wizard-step-count"><?php echo esc_html( (string) $current_step_count ); ?></strong>
 								<p class="conjure-admin-stat-copy">
 									<?php
 									printf(
 										esc_html(
 											/* translators: %s: number of active connectors */
-											__( '%s connectors are currently enabled.', 'ConjureWP' )
+											__( '%s connectors are currently enabled.', 'conjurewp' )
 										),
 										esc_html( number_format_i18n( $active_connector_count ) )
 									);
@@ -552,14 +556,14 @@ class Conjure_Step_Connectors_Admin {
 						<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
 							<div class="conjure-admin-panel-header">
 								<div>
-									<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Setup health', 'ConjureWP' ); ?></h2>
-									<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Recent connector sync verification and import activity for this site.', 'ConjureWP' ); ?></p>
+									<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Setup health', 'conjurewp' ); ?></h2>
+									<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Recent connector sync verification and import activity for this site.', 'conjurewp' ); ?></p>
 								</div>
 							</div>
 
 							<?php if ( empty( $sync_reports ) && empty( $import_reports ) ) : ?>
 								<div class="conjure-admin-empty-state">
-									<p><?php esc_html_e( 'No sync or import reports yet. Run the wizard or a connector step to generate them.', 'ConjureWP' ); ?></p>
+									<p><?php esc_html_e( 'No sync or import reports yet. Run the wizard or a connector step to generate them.', 'conjurewp' ); ?></p>
 								</div>
 							<?php else : ?>
 								<?php if ( ! empty( $sync_reports ) ) : ?>
@@ -567,7 +571,7 @@ class Conjure_Step_Connectors_Admin {
 										<?php
 										printf(
 											/* translators: 1: connectors with reports, 2: manual follow-ups */
-											esc_html__( '%1$d connector(s) have sync reports. %2$d item(s) still need manual action (OAuth, SMTP, paid plans, etc.).', 'ConjureWP' ),
+											esc_html__( '%1$d connector(s) have sync reports. %2$d item(s) still need manual action (OAuth, SMTP, paid plans, etc.).', 'conjurewp' ),
 											count( $sync_reports ),
 											$manual_total
 										);
@@ -582,7 +586,7 @@ class Conjure_Step_Connectors_Admin {
 														<?php
 														printf(
 															/* translators: 1: synced count, 2: manual count */
-															esc_html__( '%1$d syncable fields mapped · %2$d manual follow-up(s)', 'ConjureWP' ),
+															esc_html__( '%1$d syncable fields mapped · %2$d manual follow-up(s)', 'conjurewp' ),
 															isset( $sync_report['summary']['synced_count'] ) ? (int) $sync_report['summary']['synced_count'] : 0,
 															isset( $sync_report['summary']['manual_count'] ) ? (int) $sync_report['summary']['manual_count'] : 0
 														);
@@ -597,7 +601,7 @@ class Conjure_Step_Connectors_Admin {
 													<?php endif; ?>
 												</div>
 												<span class="conjure-admin-badge <?php echo ! empty( $sync_report['manual'] ) ? 'conjure-admin-badge--warning' : 'conjure-admin-badge--success'; ?>">
-													<?php echo ! empty( $sync_report['manual'] ) ? esc_html__( 'Action needed', 'ConjureWP' ) : esc_html__( 'Synced', 'ConjureWP' ); ?>
+													<?php echo ! empty( $sync_report['manual'] ) ? esc_html__( 'Action needed', 'conjurewp' ) : esc_html__( 'Synced', 'conjurewp' ); ?>
 												</span>
 											</li>
 										<?php endforeach; ?>
@@ -605,7 +609,7 @@ class Conjure_Step_Connectors_Admin {
 								<?php endif; ?>
 
 								<?php if ( ! empty( $import_reports ) ) : ?>
-									<h3 class="conjure-admin-panel-title" style="margin-top: 1.5rem; font-size: 1rem;"><?php esc_html_e( 'Recent imports', 'ConjureWP' ); ?></h3>
+									<h3 class="conjure-admin-panel-title" style="margin-top: 1.5rem; font-size: 1rem;"><?php esc_html_e( 'Recent imports', 'conjurewp' ); ?></h3>
 									<ul class="conjure-admin-setting-list">
 										<?php foreach ( $import_reports as $import_report ) : ?>
 											<li class="conjure-admin-setting-row">
@@ -622,7 +626,7 @@ class Conjure_Step_Connectors_Admin {
 													</p>
 												</div>
 												<span class="conjure-admin-badge <?php echo ! empty( $import_report['has_failures'] ) ? 'conjure-admin-badge--danger' : 'conjure-admin-badge--success'; ?>">
-													<?php echo ! empty( $import_report['has_failures'] ) ? esc_html__( 'Partial', 'ConjureWP' ) : esc_html__( 'OK', 'ConjureWP' ); ?>
+													<?php echo ! empty( $import_report['has_failures'] ) ? esc_html__( 'Partial', 'conjurewp' ) : esc_html__( 'OK', 'conjurewp' ); ?>
 												</span>
 											</li>
 										<?php endforeach; ?>
@@ -634,7 +638,7 @@ class Conjure_Step_Connectors_Admin {
 						<?php if ( ! empty( $reconciliation['marketing_only'] ) ) : ?>
 							<div class="conjure-admin-notice conjure-admin-notice--warning" style="margin-top: 1.5rem;">
 								<p>
-									<?php esc_html_e( 'Some connectors mentioned in older marketing materials (PDF, Code Snippets, Custom Posts, MemberPress, ShortPixel) are not shipped in this build. Only connectors listed under the Connectors tab are available.', 'ConjureWP' ); ?>
+									<?php esc_html_e( 'Some connectors mentioned in older marketing materials (PDF, Code Snippets, Custom Posts, MemberPress, ShortPixel) are not shipped in this build. Only connectors listed under the Connectors tab are available.', 'conjurewp' ); ?>
 								</p>
 							</div>
 						<?php endif; ?>
@@ -654,12 +658,12 @@ class Conjure_Step_Connectors_Admin {
 							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
 								<div class="conjure-admin-panel-header">
 									<div>
-										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Scorecard', 'ConjureWP' ); ?></h2>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Scorecard', 'conjurewp' ); ?></h2>
 										<p class="conjure-admin-panel-copy">
 											<?php
 											printf(
 												/* translators: %d: percentage */
-												esc_html__( 'Setup health score: %d%%', 'ConjureWP' ),
+												esc_html__( 'Setup health score: %d%%', 'conjurewp' ),
 												(int) $scorecard['percentage']
 											);
 											?>
@@ -678,13 +682,13 @@ class Conjure_Step_Connectors_Admin {
 												<?php endif; ?>
 											</div>
 											<span class="conjure-admin-badge <?php echo ! empty( $check['pass'] ) ? 'conjure-admin-badge--success' : 'conjure-admin-badge--warning'; ?>">
-												<?php echo ! empty( $check['pass'] ) ? esc_html__( 'Pass', 'ConjureWP' ) : esc_html__( 'Needs attention', 'ConjureWP' ); ?>
+												<?php echo ! empty( $check['pass'] ) ? esc_html__( 'Pass', 'conjurewp' ) : esc_html__( 'Needs attention', 'conjurewp' ); ?>
 											</span>
 										</li>
 									<?php endforeach; ?>
 								</ul>
 								<?php if ( ! empty( $scorecard['drift'] ) ) : ?>
-									<p class="conjure-admin-panel-copy" style="margin-top: 1rem;"><strong><?php esc_html_e( 'Drift since setup snapshot:', 'ConjureWP' ); ?></strong></p>
+									<p class="conjure-admin-panel-copy" style="margin-top: 1rem;"><strong><?php esc_html_e( 'Drift since setup snapshot:', 'conjurewp' ); ?></strong></p>
 									<ul style="padding-left: 1.25em;">
 										<?php foreach ( $scorecard['drift'] as $drift_item ) : ?>
 											<li><?php echo esc_html( $drift_item ); ?></li>
@@ -696,7 +700,7 @@ class Conjure_Step_Connectors_Admin {
 
 						<?php if ( $diagnosis ) : ?>
 							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
-								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Latest import diagnosis', 'ConjureWP' ); ?></h2>
+								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Latest import diagnosis', 'conjurewp' ); ?></h2>
 								<p class="conjure-admin-panel-copy"><strong><?php echo esc_html( $diagnosis['title'] ); ?></strong></p>
 								<ol style="padding-left: 1.25em;">
 									<?php foreach ( (array) $diagnosis['steps'] as $step ) : ?>
@@ -708,8 +712,8 @@ class Conjure_Step_Connectors_Admin {
 
 						<?php if ( ! empty( $batches ) ) : ?>
 							<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
-								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Demo import batches', 'ConjureWP' ); ?></h2>
-								<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Remove tagged demo content without wiping the whole site.', 'ConjureWP' ); ?></p>
+								<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Demo import batches', 'conjurewp' ); ?></h2>
+								<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Remove tagged demo content without wiping the whole site.', 'conjurewp' ); ?></p>
 								<ul class="conjure-admin-setting-list">
 									<?php foreach ( $batches as $batch ) : ?>
 										<li class="conjure-admin-setting-row">
@@ -719,7 +723,7 @@ class Conjure_Step_Connectors_Admin {
 													<?php
 													printf(
 														/* translators: 1: status, 2: posts, 3: terms */
-														esc_html__( 'Status: %1$s · %2$d posts · %3$d terms', 'ConjureWP' ),
+														esc_html__( 'Status: %1$s · %2$d posts · %3$d terms', 'conjurewp' ),
 														isset( $batch['status'] ) ? $batch['status'] : '',
 														isset( $batch['post_count'] ) ? (int) $batch['post_count'] : 0,
 														isset( $batch['term_count'] ) ? (int) $batch['term_count'] : 0
@@ -729,15 +733,15 @@ class Conjure_Step_Connectors_Admin {
 												<code style="font-size: 11px;"><?php echo esc_html( $batch['id'] ); ?></code>
 											</div>
 											<?php if ( isset( $batch['status'] ) && 'purged' !== $batch['status'] ) : ?>
-												<form method="post" action="<?php echo esc_url( $form_action ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Permanently delete this demo batch?', 'ConjureWP' ) ); ?>');">
+												<form method="post" action="<?php echo esc_url( $form_action ); ?>" onsubmit="return confirm('<?php echo esc_js( __( 'Permanently delete this demo batch?', 'conjurewp' ) ); ?>');">
 													<?php wp_nonce_field( 'conjurewp_purge_batch' ); ?>
 													<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
 													<input type="hidden" name="conjurewp_purge_batch" value="1">
 													<input type="hidden" name="batch_id" value="<?php echo esc_attr( $batch['id'] ); ?>">
-													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Remove demo', 'ConjureWP' ); ?></button>
+													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Remove demo', 'conjurewp' ); ?></button>
 												</form>
 											<?php else : ?>
-												<span class="conjure-admin-badge conjure-admin-badge--muted"><?php esc_html_e( 'Purged', 'ConjureWP' ); ?></span>
+												<span class="conjure-admin-badge conjure-admin-badge--muted"><?php esc_html_e( 'Purged', 'conjurewp' ); ?></span>
 											<?php endif; ?>
 										</li>
 									<?php endforeach; ?>
@@ -746,29 +750,29 @@ class Conjure_Step_Connectors_Admin {
 						<?php endif; ?>
 
 						<div class="conjure-admin-panel" style="margin-top: 1.5rem;">
-							<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Agency & integrations', 'ConjureWP' ); ?></h2>
+							<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Agency & integrations', 'conjurewp' ); ?></h2>
 							<form method="post" action="<?php echo esc_url( $form_action ); ?>">
 								<?php wp_nonce_field( 'conjurewp_save_agency' ); ?>
 								<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
 								<input type="hidden" name="conjurewp_save_agency" value="1">
 
-								<p><label><input type="checkbox" name="white_label_enabled" value="1" <?php checked( ! empty( $white_label['enabled'] ) ); ?>> <?php esc_html_e( 'Enable white-label wizard branding', 'ConjureWP' ); ?></label></p>
-								<p><label><?php esc_html_e( 'Brand name', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="white_label_brand" value="<?php echo esc_attr( isset( $white_label['brand_name'] ) ? $white_label['brand_name'] : '' ); ?>"></label></p>
-								<p><label><?php esc_html_e( 'Menu label', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="white_label_menu" value="<?php echo esc_attr( isset( $white_label['menu_label'] ) ? $white_label['menu_label'] : '' ); ?>"></label></p>
+								<p><label><input type="checkbox" name="white_label_enabled" value="1" <?php checked( ! empty( $white_label['enabled'] ) ); ?>> <?php esc_html_e( 'Enable white-label wizard branding', 'conjurewp' ); ?></label></p>
+								<p><label><?php esc_html_e( 'Brand name', 'conjurewp' ); ?><br><input type="text" class="regular-text" name="white_label_brand" value="<?php echo esc_attr( isset( $white_label['brand_name'] ) ? $white_label['brand_name'] : '' ); ?>"></label></p>
+								<p><label><?php esc_html_e( 'Menu label', 'conjurewp' ); ?><br><input type="text" class="regular-text" name="white_label_menu" value="<?php echo esc_attr( isset( $white_label['menu_label'] ) ? $white_label['menu_label'] : '' ); ?>"></label></p>
 
 								<hr>
-								<p><label><input type="checkbox" name="webhook_enabled" value="1" <?php checked( ! empty( $webhooks['enabled'] ) ); ?>> <?php esc_html_e( 'Enable host/agency webhooks', 'ConjureWP' ); ?></label></p>
-								<p><label><?php esc_html_e( 'Webhook URL', 'ConjureWP' ); ?><br><input type="url" class="regular-text" name="webhook_url" value="<?php echo esc_attr( isset( $webhooks['url'] ) ? $webhooks['url'] : '' ); ?>"></label></p>
-								<p><label><?php esc_html_e( 'Webhook HMAC secret', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="webhook_secret" value="<?php echo esc_attr( isset( $webhooks['secret'] ) ? $webhooks['secret'] : '' ); ?>"></label></p>
+								<p><label><input type="checkbox" name="webhook_enabled" value="1" <?php checked( ! empty( $webhooks['enabled'] ) ); ?>> <?php esc_html_e( 'Enable host/agency webhooks', 'conjurewp' ); ?></label></p>
+								<p><label><?php esc_html_e( 'Webhook URL', 'conjurewp' ); ?><br><input type="url" class="regular-text" name="webhook_url" value="<?php echo esc_attr( isset( $webhooks['url'] ) ? $webhooks['url'] : '' ); ?>"></label></p>
+								<p><label><?php esc_html_e( 'Webhook HMAC secret', 'conjurewp' ); ?><br><input type="text" class="regular-text" name="webhook_secret" value="<?php echo esc_attr( isset( $webhooks['secret'] ) ? $webhooks['secret'] : '' ); ?>"></label></p>
 
 								<hr>
-								<p><label><input type="checkbox" name="telemetry_opt_in" value="1" <?php checked( ! empty( $partner['telemetry_opt_in'] ) ); ?>> <?php esc_html_e( 'Opt in to anonymised partner telemetry (no personal data)', 'ConjureWP' ); ?></label></p>
+								<p><label><input type="checkbox" name="telemetry_opt_in" value="1" <?php checked( ! empty( $partner['telemetry_opt_in'] ) ); ?>> <?php esc_html_e( 'Opt in to anonymised partner telemetry (no personal data)', 'conjurewp' ); ?></label></p>
 								<?php if ( ! empty( $quality ) ) : ?>
 									<p class="conjure-admin-panel-copy">
 										<?php
 										printf(
 											/* translators: 1: completed, 2: purged, 3: keep rate */
-											esc_html__( 'Local demo quality: %1$d completed, %2$d purged, keep rate %3$d%%.', 'ConjureWP' ),
+											esc_html__( 'Local demo quality: %1$d completed, %2$d purged, keep rate %3$d%%.', 'conjurewp' ),
 											(int) ( $quality['imports_completed'] ?? 0 ),
 											(int) ( $quality['imports_purged'] ?? 0 ),
 											(int) ( $quality['keep_rate'] ?? 0 )
@@ -777,7 +781,7 @@ class Conjure_Step_Connectors_Admin {
 									</p>
 								<?php endif; ?>
 
-								<p><button type="submit" class="conjure-admin-button conjure-admin-button--primary"><?php esc_html_e( 'Save agency settings', 'ConjureWP' ); ?></button></p>
+								<p><button type="submit" class="conjure-admin-button conjure-admin-button--primary"><?php esc_html_e( 'Save agency settings', 'conjurewp' ); ?></button></p>
 							</form>
 
 							<?php if ( class_exists( 'Conjure_Agency' ) ) : ?>
@@ -785,8 +789,8 @@ class Conjure_Step_Connectors_Admin {
 									<?php wp_nonce_field( 'conjurewp_save_blueprint' ); ?>
 									<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
 									<input type="hidden" name="conjurewp_save_blueprint" value="1">
-									<p><label><?php esc_html_e( 'Save current connectors as blueprint', 'ConjureWP' ); ?><br><input type="text" class="regular-text" name="blueprint_name" placeholder="<?php esc_attr_e( 'e.g. UK Woo agency starter', 'ConjureWP' ); ?>"></label></p>
-									<p><button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Save blueprint', 'ConjureWP' ); ?></button></p>
+									<p><label><?php esc_html_e( 'Save current connectors as blueprint', 'conjurewp' ); ?><br><input type="text" class="regular-text" name="blueprint_name" placeholder="<?php esc_attr_e( 'e.g. UK Woo agency starter', 'conjurewp' ); ?>"></label></p>
+									<p><button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Save blueprint', 'conjurewp' ); ?></button></p>
 								</form>
 								<?php if ( ! empty( $blueprints ) ) : ?>
 									<ul class="conjure-admin-setting-list" style="margin-top: 1rem;">
@@ -800,7 +804,7 @@ class Conjure_Step_Connectors_Admin {
 													<input type="hidden" name="page" value="<?php echo esc_attr( self::PAGE_SLUG ); ?>">
 													<input type="hidden" name="conjurewp_apply_blueprint" value="1">
 													<input type="hidden" name="blueprint_id" value="<?php echo esc_attr( $blueprint['id'] ); ?>">
-													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Apply', 'ConjureWP' ); ?></button>
+													<button type="submit" class="conjure-admin-button conjure-admin-button--secondary"><?php esc_html_e( 'Apply', 'conjurewp' ); ?></button>
 												</form>
 											</li>
 										<?php endforeach; ?>
@@ -821,14 +825,14 @@ class Conjure_Step_Connectors_Admin {
 							<div class="conjure-admin-panel">
 								<div class="conjure-admin-panel-header">
 									<div>
-										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Connectors', 'ConjureWP' ); ?></h2>
-										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Activate only the connectors you need — each activated connector appears in Wizard Order. Use the feature toggles to control what each live wizard step includes.', 'ConjureWP' ); ?></p>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Connectors', 'conjurewp' ); ?></h2>
+										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Activate only the connectors you need — each activated connector appears in Wizard Order. Use the feature toggles to control what each live wizard step includes.', 'conjurewp' ); ?></p>
 										<?php if ( $connectors_require_pro ) : ?>
 											<p class="conjure-admin-panel-copy conjure-admin-panel-copy--pro">
 												<?php
 												printf(
 													/* translators: %s: ConjureWP Pro annual price */
-													esc_html__( 'Connectors are included with ConjureWP Pro (%s per site). You can configure them here anytime; they join the wizard once your Pro licence is active.', 'ConjureWP' ),
+													esc_html__( 'Connectors are included with ConjureWP Pro (%s per site). You can configure them here anytime; they join the wizard once your Pro licence is active.', 'conjurewp' ),
 													esc_html( $pro_plugin_price_label )
 												);
 												?>
@@ -837,7 +841,7 @@ class Conjure_Step_Connectors_Admin {
 									</div>
 									<?php if ( $connectors_require_pro && ! $has_pro_plugin_access && $pro_upgrade_url ) : ?>
 										<a href="<?php echo esc_url( $pro_upgrade_url ); ?>" class="conjure-admin-button conjure-admin-button--primary">
-											<?php esc_html_e( 'Upgrade to ConjureWP Pro', 'ConjureWP' ); ?>
+											<?php esc_html_e( 'Upgrade to ConjureWP Pro', 'conjurewp' ); ?>
 										</a>
 									<?php endif; ?>
 								</div>
@@ -848,7 +852,7 @@ class Conjure_Step_Connectors_Admin {
 											<?php
 											printf(
 												/* translators: %s: ConjureWP Pro annual price */
-												esc_html__( 'You can activate and deactivate connectors below to plan your setup. Activated connectors appear in Wizard Order immediately; ConjureWP Pro (%s) is required before they join the live wizard.', 'ConjureWP' ),
+												esc_html__( 'You can activate and deactivate connectors below to plan your setup. Activated connectors appear in Wizard Order immediately; ConjureWP Pro (%s) is required before they join the live wizard.', 'conjurewp' ),
 												esc_html( $pro_plugin_price_label )
 											);
 											?>
@@ -858,7 +862,7 @@ class Conjure_Step_Connectors_Admin {
 
 								<?php if ( empty( $connectors ) ) : ?>
 									<div class="conjure-admin-empty-state">
-										<p><?php esc_html_e( 'No step connectors are currently available.', 'ConjureWP' ); ?></p>
+										<p><?php esc_html_e( 'No step connectors are currently available.', 'conjurewp' ); ?></p>
 									</div>
 								<?php else : ?>
 									<div class="conjure-admin-connector-grid">
@@ -887,11 +891,11 @@ class Conjure_Step_Connectors_Admin {
 														<?php endif; ?>
 														<?php if ( ! $connector['readiness']['native_sync_ready'] && 'preferences' === $connector['integration_tier'] ) : ?>
 															<p class="conjure-admin-card-warning">
-																<?php esc_html_e( 'Preferences-only connector — settings are stored for the wizard and may need a follow-up in the plugin itself.', 'ConjureWP' ); ?>
+																<?php esc_html_e( 'Preferences-only connector — settings are stored for the wizard and may need a follow-up in the plugin itself.', 'conjurewp' ); ?>
 															</p>
 														<?php elseif ( 'partial' === $connector['integration_tier'] ) : ?>
 															<p class="conjure-admin-card-meta">
-																<?php esc_html_e( 'Partial native sync: some items (for example OAuth or paid plans) may still need manual action after the wizard.', 'ConjureWP' ); ?>
+																<?php esc_html_e( 'Partial native sync: some items (for example OAuth or paid plans) may still need manual action after the wizard.', 'conjurewp' ); ?>
 															</p>
 														<?php endif; ?>
 													</div>
@@ -902,7 +906,7 @@ class Conjure_Step_Connectors_Admin {
 
 												<?php if ( empty( $connector['features'] ) ) : ?>
 													<div class="conjure-admin-empty-state">
-														<p><?php esc_html_e( 'No configurable features are available for this connector.', 'ConjureWP' ); ?></p>
+														<p><?php esc_html_e( 'No configurable features are available for this connector.', 'conjurewp' ); ?></p>
 													</div>
 												<?php else : ?>
 													<div class="conjure-admin-setting-list">
@@ -920,7 +924,7 @@ class Conjure_Step_Connectors_Admin {
 																		<?php endif; ?>
 																	</div>
 																	<?php if ( ! empty( $feature['locked'] ) ) : ?>
-																		<p class="conjure-admin-feature-lock"><?php esc_html_e( 'This feature has been forced off by theme code or a filter override.', 'ConjureWP' ); ?></p>
+																		<p class="conjure-admin-feature-lock"><?php esc_html_e( 'This feature has been forced off by theme code or a filter override.', 'conjurewp' ); ?></p>
 																	<?php endif; ?>
 																</div>
 																<div class="conjure-admin-toggle-wrap">
@@ -948,12 +952,12 @@ class Conjure_Step_Connectors_Admin {
 							<div class="conjure-admin-panel">
 								<div class="conjure-admin-panel-header">
 									<div>
-										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Wizard Order', 'ConjureWP' ); ?></h2>
-										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Drag and drop these steps to change the order used by the wizard. Order saves automatically when you move a step.', 'ConjureWP' ); ?></p>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Wizard Order', 'conjurewp' ); ?></h2>
+										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Drag and drop these steps to change the order used by the wizard. Order saves automatically when you move a step.', 'conjurewp' ); ?></p>
 										<p class="conjure-admin-panel-copy conjure-admin-panel-copy--autosave js-conjure-order-save-status" aria-live="polite"></p>
 									</div>
 									<button type="submit" name="conjurewp_preview_connectors" value="1" class="conjure-admin-button conjure-admin-button--secondary" formtarget="_blank">
-										<?php esc_html_e( 'Preview Wizard', 'ConjureWP' ); ?>
+										<?php esc_html_e( 'Preview Wizard', 'conjurewp' ); ?>
 									</button>
 								</div>
 
@@ -967,30 +971,30 @@ class Conjure_Step_Connectors_Admin {
 							<div class="conjure-admin-panel">
 								<div class="conjure-admin-panel-header">
 									<div>
-										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Import / Export', 'ConjureWP' ); ?></h2>
-										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Export your connector settings and step order, or import them into another site.', 'ConjureWP' ); ?></p>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Import / Export', 'conjurewp' ); ?></h2>
+										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Export your connector settings and step order, or import them into another site.', 'conjurewp' ); ?></p>
 									</div>
 								</div>
 
 								<div class="conjure-admin-import-grid">
 									<div class="conjure-admin-import-card">
-										<h3 class="conjure-admin-import-title"><?php esc_html_e( 'Export Settings', 'ConjureWP' ); ?></h3>
-										<p class="conjure-admin-import-copy"><?php esc_html_e( 'Download the current step order, completion state, and connector settings as a JSON file.', 'ConjureWP' ); ?></p>
+										<h3 class="conjure-admin-import-title"><?php esc_html_e( 'Export Settings', 'conjurewp' ); ?></h3>
+										<p class="conjure-admin-import-copy"><?php esc_html_e( 'Download the current step order, completion state, and connector settings as a JSON file.', 'conjurewp' ); ?></p>
 										<a href="<?php echo esc_url( wp_nonce_url( admin_url( 'tools.php?page=' . self::PAGE_SLUG . '&action=export' ), 'conjurewp_export_steps' ) ); ?>" class="conjure-admin-button conjure-admin-button--ghost">
-											<?php esc_html_e( 'Export Steps JSON', 'ConjureWP' ); ?>
+											<?php esc_html_e( 'Export Steps JSON', 'conjurewp' ); ?>
 										</a>
 									</div>
 
 									<div class="conjure-admin-import-card">
-										<h3 class="conjure-admin-import-title"><?php esc_html_e( 'Import Settings', 'ConjureWP' ); ?></h3>
-										<p class="conjure-admin-import-copy"><?php esc_html_e( 'Restore a previously exported JSON file. This will replace the saved connector configuration on this site.', 'ConjureWP' ); ?></p>
+										<h3 class="conjure-admin-import-title"><?php esc_html_e( 'Import Settings', 'conjurewp' ); ?></h3>
+										<p class="conjure-admin-import-copy"><?php esc_html_e( 'Restore a previously exported JSON file. This will replace the saved connector configuration on this site.', 'conjurewp' ); ?></p>
 										<div class="conjure-admin-import-form">
 											<label class="conjure-admin-file-input">
-												<span><?php esc_html_e( 'Choose JSON file', 'ConjureWP' ); ?></span>
+												<span><?php esc_html_e( 'Choose JSON file', 'conjurewp' ); ?></span>
 												<input type="file" name="connector_import_file" accept=".json,application/json" form="conjure-admin-import-form">
 											</label>
 											<button type="submit" form="conjure-admin-import-form" class="conjure-admin-button conjure-admin-button--secondary">
-												<?php esc_html_e( 'Import Steps JSON', 'ConjureWP' ); ?>
+												<?php esc_html_e( 'Import Steps JSON', 'conjurewp' ); ?>
 											</button>
 										</div>
 									</div>
@@ -1002,13 +1006,13 @@ class Conjure_Step_Connectors_Admin {
 							<div class="conjure-admin-panel">
 								<div class="conjure-admin-panel-header">
 									<div>
-										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Settings', 'ConjureWP' ); ?></h2>
-										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Save connector toggles, feature toggles, and the current wizard order in one go.', 'ConjureWP' ); ?></p>
+										<h2 class="conjure-admin-panel-title"><?php esc_html_e( 'Settings', 'conjurewp' ); ?></h2>
+										<p class="conjure-admin-panel-copy"><?php esc_html_e( 'Save connector toggles, feature toggles, and the current wizard order in one go.', 'conjurewp' ); ?></p>
 									</div>
 								</div>
 								<div class="conjure-admin-settings-actions">
 									<button type="submit" class="conjure-admin-button conjure-admin-button--primary">
-										<?php esc_html_e( 'Save Connector Settings', 'ConjureWP' ); ?>
+										<?php esc_html_e( 'Save Connector Settings', 'conjurewp' ); ?>
 									</button>
 								</div>
 							</div>
@@ -1092,7 +1096,7 @@ class Conjure_Step_Connectors_Admin {
 
 		$this->connector_manager->save_settings( $payload['settings'] );
 		$this->connector_manager->save_step_order( $payload['step_order'] );
-		$this->set_notice( __( 'Connector settings saved.', 'ConjureWP' ) );
+		$this->set_notice( __( 'Connector settings saved.', 'conjurewp' ) );
 
 		$active_tab = isset( $_POST['conjurewp_active_tab'] ) ? sanitize_key( wp_unslash( $_POST['conjurewp_active_tab'] ) ) : 'conjure-connectors';
 
@@ -1110,9 +1114,9 @@ class Conjure_Step_Connectors_Admin {
 	 */
 	protected function export_json() {
 		$this->conjure->steps();
-		$step_completion = get_option( 'conjure_' . $this->conjure->slug . '_step_completion', array() );
+		$step_completion  = get_option( 'conjure_' . $this->conjure->slug . '_step_completion', array() );
 		$wizard_completed = get_option( 'conjure_' . $this->conjure->slug . '_completed', false );
-		$steps = array();
+		$steps            = array();
 
 		foreach ( $this->conjure->steps as $step_key => $step ) {
 			$steps[] = array(
@@ -1158,16 +1162,22 @@ class Conjure_Step_Connectors_Admin {
 	 * @return void
 	 */
 	protected function import_json() {
-		if ( empty( $_FILES['connector_import_file']['tmp_name'] ) ) {
-			$this->set_notice( __( 'Please choose a JSON file to import.', 'ConjureWP' ), 'error' );
+		$file = isset( $_FILES['connector_import_file'] ) && is_array( $_FILES['connector_import_file'] ) ? $_FILES['connector_import_file'] : array();
+
+		if ( empty( $file['tmp_name'] ) || ! is_string( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {
+			$this->set_notice( __( 'Please choose a JSON file to import.', 'conjurewp' ), 'error' );
 			$this->redirect_to_page();
 		}
 
-		$file_path     = sanitize_text_field( wp_unslash( $_FILES['connector_import_file']['tmp_name'] ) );
-		$file_contents = file_get_contents( $file_path );
+		if ( ! empty( $file['size'] ) && (int) $file['size'] > 5 * MB_IN_BYTES ) {
+			$this->set_notice( __( 'The JSON file is too large to import.', 'conjurewp' ), 'error' );
+			$this->redirect_to_page();
+		}
+
+		$file_contents = file_get_contents( $file['tmp_name'] ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading an uploaded temp file.
 
 		if ( false === $file_contents ) {
-			$this->set_notice( __( 'The selected JSON file could not be read.', 'ConjureWP' ), 'error' );
+			$this->set_notice( __( 'The selected JSON file could not be read.', 'conjurewp' ), 'error' );
 			$this->redirect_to_page();
 		}
 
@@ -1176,7 +1186,7 @@ class Conjure_Step_Connectors_Admin {
 			: json_decode( $file_contents, true );
 
 		if ( ! is_array( $payload ) ) {
-			$this->set_notice( __( 'The imported file is not valid JSON.', 'ConjureWP' ), 'error' );
+			$this->set_notice( __( 'The imported file is not valid JSON.', 'conjurewp' ), 'error' );
 			$this->redirect_to_page();
 		}
 
@@ -1208,7 +1218,7 @@ class Conjure_Step_Connectors_Admin {
 
 		$this->connector_manager->import_settings( $payload );
 
-		$this->set_notice( __( 'Step settings imported.', 'ConjureWP' ) );
+		$this->set_notice( __( 'Step settings imported.', 'conjurewp' ) );
 		$this->redirect_to_page();
 	}
 
@@ -1233,6 +1243,7 @@ class Conjure_Step_Connectors_Admin {
 	/**
 	 * Redirect back to the admin page.
 	 *
+	 * @param string $tab Optional tab ID.
 	 * @return void
 	 */
 	protected function redirect_to_page( $tab = '' ) {
@@ -1343,8 +1354,8 @@ class Conjure_Step_Connectors_Admin {
 		$this->render_activation_button(
 			'connector_enabled[' . $connector['id'] . ']',
 			$enabled,
-			__( 'Activate', 'ConjureWP' ),
-			__( 'Deactivate', 'ConjureWP' )
+			__( 'Activate', 'conjurewp' ),
+			__( 'Deactivate', 'conjurewp' )
 		);
 	}
 
@@ -1502,20 +1513,20 @@ class Conjure_Step_Connectors_Admin {
 		$connector_is_active  = $this->connector_manager->is_connector_step_active( $step_key );
 		$connector_is_planned = $this->connector_manager->is_connector_step_planned( $step_key );
 		$status_badge_class   = 'conjure-admin-badge--muted';
-		$status_label         = __( 'Pending', 'ConjureWP' );
+		$status_label         = __( 'Pending', 'conjurewp' );
 		$item_classes         = array( 'conjure-step-sortable__item', 'js-conjure-step-item' );
 
 		if ( $connector_is_active ) {
 			$status_badge_class = 'conjure-admin-badge--success';
-			$status_label       = __( 'Active', 'ConjureWP' );
+			$status_label       = __( 'Active', 'conjurewp' );
 			$item_classes[]     = 'is-connector-active';
 		} elseif ( $connector_is_planned ) {
 			$status_badge_class = 'conjure-admin-badge--warning';
-			$status_label       = __( 'Planned', 'ConjureWP' );
+			$status_label       = __( 'Planned', 'conjurewp' );
 			$item_classes[]     = 'is-connector-planned';
 		} elseif ( $completed ) {
 			$status_badge_class = 'conjure-admin-badge--success';
-			$status_label       = __( 'Completed', 'ConjureWP' );
+			$status_label       = __( 'Completed', 'conjurewp' );
 		}
 
 		ob_start();

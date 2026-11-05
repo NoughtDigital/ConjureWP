@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'whippet',
-	'name'        => __( 'Whippet Performance Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Whippet Performance setup step to the wizard for asset unloading, script optimisation and disabling unnecessary features.', 'ConjureWP' ),
+	'name'        => __( 'Whippet Performance Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Whippet Performance setup step to the wizard for asset unloading, script optimisation and disabling unnecessary features.', 'conjurewp' ),
 	'step_key'    => 'whippet',
-	'step_name'   => __( 'Whippet', 'ConjureWP' ),
+	'step_name'   => __( 'Whippet', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-whippet.php',
 	'class_name'  => 'Conjure_Step_Connector_Whippet',
 	'plugin'      => array(

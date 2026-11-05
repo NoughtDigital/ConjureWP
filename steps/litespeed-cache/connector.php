@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'litespeed-cache',
-	'name'        => __( 'LiteSpeed Cache Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a LiteSpeed Cache setup step to the wizard for page caching, QUIC.cloud, image optimisation and CDN.', 'ConjureWP' ),
+	'name'        => __( 'LiteSpeed Cache Connector', 'conjurewp' ),
+	'description' => __( 'Adds a LiteSpeed Cache setup step to the wizard for page caching, QUIC.cloud, image optimisation and CDN.', 'conjurewp' ),
 	'step_key'    => 'litespeed-cache',
-	'step_name'   => __( 'LiteSpeed Cache', 'ConjureWP' ),
+	'step_name'   => __( 'LiteSpeed Cache', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-litespeed-cache.php',
 	'class_name'  => 'Conjure_Step_Connector_LiteSpeed_Cache',
 	'plugin'      => array(

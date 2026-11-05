@@ -24,6 +24,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+// Free and premium variants are mutually exclusive class guards.
+// phpcs:disable Generic.Files.OneObjectStructurePerFile
+
 // Prevent fatal redeclarations when this file is included more than once.
 if ( defined( 'CONJUREWP_FREEMIUS_LOADED' ) ) {
 	return;
@@ -41,6 +44,9 @@ define( 'CONJUREWP_FREEMIUS_LOADED', true );
  */
 if ( ! class_exists( 'Conjure_Freemius' ) ) :
 
+	/**
+	 * Freemius integration wrapper.
+	 */
 	class Conjure_Freemius {
 
 		/**
@@ -95,8 +101,8 @@ if ( ! class_exists( 'Conjure_Freemius' ) ) :
 					if ( false !== strpos( $license_upper, strtoupper( $os_license ) ) ) {
 						// Also check if License URI points to WordPress.org or GNU.org.
 						if ( empty( $license_uri ) ||
-						 false !== strpos( $license_uri, 'wordpress.org' ) ||
-						 false !== strpos( $license_uri, 'gnu.org' ) ) {
+						false !== strpos( $license_uri, 'wordpress.org' ) ||
+						false !== strpos( $license_uri, 'gnu.org' ) ) {
 							self::$is_open_source_theme = true;
 							return true;
 						}
@@ -145,7 +151,7 @@ if ( ! class_exists( 'Conjure_Freemius' ) ) :
 
 					// If theme explicitly declares it's from WordPress.org or is GPL.
 					if ( false !== strpos( $stylesheet_content, 'WordPress.org' ) ||
-					 false !== strpos( $stylesheet_content, 'URI: https://wordpress.org/themes' ) ) {
+					false !== strpos( $stylesheet_content, 'URI: https://wordpress.org/themes' ) ) {
 						return true;
 					}
 
@@ -302,7 +308,9 @@ if ( ! class_exists( 'Conjure_Freemius' ) ) :
 	}
 
 endif; // End premium Conjure_Freemius class.
+// phpcs:disable Squiz.Commenting.InlineComment.InvalidEndChar -- Freemius build marker.
 // @freemius:premium-end
+// phpcs:enable Squiz.Commenting.InlineComment.InvalidEndChar
 
 /**
  * FREE VERSION: ConjureWP Freemius Integration Class
@@ -313,6 +321,9 @@ endif; // End premium Conjure_Freemius class.
  */
 if ( ! class_exists( 'Conjure_Freemius' ) ) :
 
+	/**
+	 * Freemius integration wrapper.
+	 */
 	class Conjure_Freemius {
 
 		/**
@@ -487,10 +498,21 @@ if ( $con_fs_instance ) {
 	 * @return string Modified message.
 	 */
 	if ( ! function_exists( 'conjure_fs_custom_connect_message_on_update' ) ) {
+		/**
+		 * Customise the Freemius connect message on update.
+		 *
+		 * @param mixed $message Parameter.
+		 * @param mixed $user_first_name Parameter.
+		 * @param mixed $plugin_title Parameter.
+		 * @param mixed $user_login Parameter.
+		 * @param mixed $site_link Parameter.
+		 * @param mixed $freemius_link Parameter.
+		 * @return mixed
+		 */
 		function conjure_fs_custom_connect_message_on_update( $message, $user_first_name, $plugin_title, $user_login, $site_link, $freemius_link ) {
 			return sprintf(
 				/* translators: %1$s: User's first name, %2$s: Plugin title (ConjureWP) */
-				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation, advanced demo importing, and priority support.', 'ConjureWP' ),
+				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation, advanced demo importing, and priority support.', 'conjurewp' ),
 				$user_first_name,
 				'<strong>' . $plugin_title . '</strong>'
 			);
@@ -510,10 +532,21 @@ if ( $con_fs_instance ) {
 	 * @return string Modified message.
 	 */
 	if ( ! function_exists( 'conjure_fs_custom_connect_message' ) ) {
+		/**
+		 * Customise the Freemius connect message.
+		 *
+		 * @param mixed $message Parameter.
+		 * @param mixed $user_first_name Parameter.
+		 * @param mixed $plugin_title Parameter.
+		 * @param mixed $user_login Parameter.
+		 * @param mixed $site_link Parameter.
+		 * @param mixed $freemius_link Parameter.
+		 * @return mixed
+		 */
 		function conjure_fs_custom_connect_message( $message, $user_first_name, $plugin_title, $user_login, $site_link, $freemius_link ) {
 			return sprintf(
 				/* translators: %1$s: User's first name, %2$s: Plugin title (ConjureWP) */
-				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation and advanced demo importing.', 'ConjureWP' ),
+				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation and advanced demo importing.', 'conjurewp' ),
 				$user_first_name,
 				'<strong>' . $plugin_title . '</strong>'
 			);
@@ -528,8 +561,14 @@ if ( $con_fs_instance ) {
 	 * @return string Modified header text.
 	 */
 	if ( ! function_exists( 'conjure_fs_custom_connect_header' ) ) {
+		/**
+		 * Customise the Freemius opt-in heading.
+		 *
+		 * @param mixed $header Parameter.
+		 * @return mixed
+		 */
 		function conjure_fs_custom_connect_header( $header ) {
-			return __( 'Enter Your ConjureWP Licence Key', 'ConjureWP' );
+			return __( 'Enter Your ConjureWP Licence Key', 'conjurewp' );
 		}
 	}
 	$con_fs_instance->add_filter( 'connect/header_title', 'conjure_fs_custom_connect_header' );
@@ -541,8 +580,14 @@ if ( $con_fs_instance ) {
 	 * @return string Modified button text.
 	 */
 	if ( ! function_exists( 'conjure_fs_custom_skip_button' ) ) {
+		/**
+		 * Customise the Freemius skip button text.
+		 *
+		 * @param mixed $text Parameter.
+		 * @return mixed
+		 */
 		function conjure_fs_custom_skip_button( $text ) {
-			return __( 'Continue with Free Version', 'ConjureWP' );
+			return __( 'Continue with Free Version', 'conjurewp' );
 		}
 	}
 	$con_fs_instance->add_filter( 'skip_connection_message', 'conjure_fs_custom_skip_button' );
@@ -560,6 +605,12 @@ if ( $con_fs_instance ) {
 		 * @return bool True to skip connection screen.
 		 */
 		if ( ! function_exists( 'conjure_fs_skip_connection_for_lifetime_theme' ) ) {
+			/**
+			 * Skip the Freemius connection for lifetime themes.
+			 *
+			 * @param bool $skip Whether to skip the connection.
+			 * @return mixed
+			 */
 			function conjure_fs_skip_connection_for_lifetime_theme( $skip ) {
 				return true;
 			}
@@ -573,6 +624,12 @@ if ( $con_fs_instance ) {
 		 * @return bool False to hide notice.
 		 */
 		if ( ! function_exists( 'conjure_fs_hide_activation_notice_for_lifetime_theme' ) ) {
+			/**
+			 * Hide Freemius activation notices for lifetime themes.
+			 *
+			 * @param bool $show Whether to show the notice.
+			 * @return mixed
+			 */
 			function conjure_fs_hide_activation_notice_for_lifetime_theme( $show ) {
 				return false;
 			}
@@ -587,6 +644,12 @@ if ( $con_fs_instance ) {
 		 * @return bool False to hide prompt.
 		 */
 		if ( ! function_exists( 'conjure_fs_hide_activation_prompt_for_lifetime_theme' ) ) {
+			/**
+			 * Hide Freemius activation prompts for lifetime themes.
+			 *
+			 * @param bool $show Whether to show the prompt.
+			 * @return mixed
+			 */
 			function conjure_fs_hide_activation_prompt_for_lifetime_theme( $show ) {
 				return false;
 			}

@@ -66,7 +66,7 @@ class Conjure_Hooks {
 		$importer = new ConjureWP\Importer\Importer( array( 'fetch_attachments' => true ), new ConjureWP\Importer\WPImporterLogger() );
 		$importer->restore_import_data_transient();
 
-		$importer_mapping = $importer->get_mapping();
+		$importer_mapping      = $importer->get_mapping();
 		$this->cached_term_ids = empty( $importer_mapping['term_id'] ) ? array() : $importer_mapping['term_id'];
 
 		return $this->cached_term_ids;

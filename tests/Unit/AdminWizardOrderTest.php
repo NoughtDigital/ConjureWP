@@ -25,6 +25,7 @@ test('every enabled connector appears in admin wizard order without pro', functi
 			'ready'   => array( 'name' => 'Ready' ),
 		);
 	};
+	$conjure_stub->base_path = conjurewp_test_get_plugin_path();
 
 	$manager = new Conjure_Step_Connector_Manager( $conjure_stub );
 

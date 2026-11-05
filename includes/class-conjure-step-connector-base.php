@@ -310,19 +310,19 @@ abstract class Conjure_Step_Connector_Base {
 		if ( $installed && $active ) {
 			$label = sprintf(
 				/* translators: %s: plugin name */
-				__( '%s active', 'ConjureWP' ),
+				__( '%s active', 'conjurewp' ),
 				$name
 			);
 		} elseif ( $installed ) {
 			$label = sprintf(
 				/* translators: %s: plugin name */
-				__( '%s installed but inactive', 'ConjureWP' ),
+				__( '%s installed but inactive', 'conjurewp' ),
 				$name
 			);
 		} else {
 			$label = sprintf(
 				/* translators: %s: plugin name */
-				__( '%s not installed', 'ConjureWP' ),
+				__( '%s not installed', 'conjurewp' ),
 				$name
 			);
 		}
@@ -550,7 +550,7 @@ abstract class Conjure_Step_Connector_Base {
 					<?php
 					printf(
 						/* translators: 1: plugin name, 2: version number */
-						esc_html__( '%1$s v%2$s installed', 'ConjureWP' ),
+						esc_html__( '%1$s v%2$s installed', 'conjurewp' ),
 						esc_html( $plugin_name ),
 						esc_html( $installed )
 					);
@@ -561,14 +561,14 @@ abstract class Conjure_Step_Connector_Base {
 						<?php
 						printf(
 							/* translators: %s: latest version number */
-							esc_html__( 'v%s available', 'ConjureWP' ),
+							esc_html__( 'v%s available', 'conjurewp' ),
 							esc_html( $latest )
 						);
 						?>
 					</span>
 				<?php else : ?>
 					<span class="conjure__version-badge conjure__version-badge--current">
-						<?php esc_html_e( 'Up to date', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Up to date', 'conjurewp' ); ?>
 					</span>
 				<?php endif; ?>
 			</div>
@@ -585,7 +585,7 @@ abstract class Conjure_Step_Connector_Base {
 						<?php
 						printf(
 							/* translators: 1: plugin name, 2: latest version number */
-							esc_html__( 'Update %1$s to v%2$s during this step', 'ConjureWP' ),
+							esc_html__( 'Update %1$s to v%2$s during this step', 'conjurewp' ),
 							esc_html( $plugin_name ),
 							esc_html( $latest )
 						);
@@ -746,29 +746,29 @@ abstract class Conjure_Step_Connector_Base {
 	 * @return array
 	 */
 	public function get_readiness_status() {
-		$plugin_status     = $this->get_plugin_status();
-		$can_run           = $this->can_run();
-		$requires_pro      = class_exists( 'Conjure_Connector_Catalog' ) && Conjure_Connector_Catalog::connectors_require_pro_plugin();
-		$has_pro_licence   = ! $requires_pro || ( class_exists( 'Conjure_Connector_Catalog' ) && Conjure_Connector_Catalog::has_pro_plugin_access() );
+		$plugin_status   = $this->get_plugin_status();
+		$can_run         = $this->can_run();
+		$requires_pro    = class_exists( 'Conjure_Connector_Catalog' ) && Conjure_Connector_Catalog::connectors_require_pro_plugin();
+		$has_pro_licence = ! $requires_pro || ( class_exists( 'Conjure_Connector_Catalog' ) && Conjure_Connector_Catalog::has_pro_plugin_access() );
 
 		if ( ! $plugin_status['installed'] ) {
 			$code  = 'plugin_missing';
-			$label = __( 'Target plugin not installed', 'ConjureWP' );
+			$label = __( 'Target plugin not installed', 'conjurewp' );
 		} elseif ( ! $plugin_status['active'] ) {
 			$code  = 'plugin_inactive';
-			$label = __( 'Target plugin inactive', 'ConjureWP' );
+			$label = __( 'Target plugin inactive', 'conjurewp' );
 		} elseif ( $requires_pro && ! $has_pro_licence ) {
 			$code  = 'pending_pro';
-			$label = __( 'Configured in admin — needs ConjureWP Pro for the wizard', 'ConjureWP' );
+			$label = __( 'Configured in admin — needs ConjureWP Pro for the wizard', 'conjurewp' );
 		} elseif ( $can_run && $this->has_native_sync() ) {
 			$code  = 'ready';
-			$label = __( 'Ready — syncs to native plugin settings', 'ConjureWP' );
+			$label = __( 'Ready — syncs to native plugin settings', 'conjurewp' );
 		} elseif ( $can_run ) {
 			$code  = 'active';
-			$label = __( 'Plugin active — wizard available', 'ConjureWP' );
+			$label = __( 'Plugin active — wizard available', 'conjurewp' );
 		} else {
 			$code  = 'inactive';
-			$label = __( 'Not ready', 'ConjureWP' );
+			$label = __( 'Not ready', 'conjurewp' );
 		}
 
 		return array(

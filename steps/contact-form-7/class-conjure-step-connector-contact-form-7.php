@@ -31,7 +31,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'setup' => array(
+		'setup'         => array(
 			'label'    => 'Form setup',
 			'features' => array( 'onboarding_flow', 'default_form_creation' ),
 		),
@@ -39,7 +39,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			'label'    => 'Configuration',
 			'features' => array( 'mail_settings', 'spam_protection' ),
 		),
-		'handoff' => array(
+		'handoff'       => array(
 			'label'    => 'Hand-off',
 			'features' => array( 'client_handoff' ),
 		),
@@ -53,28 +53,28 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	public function get_features() {
 		return array(
 			'onboarding_flow'       => array(
-				'label'           => __( 'Quick onboarding flow', 'ConjureWP' ),
-				'description'     => __( 'Provide a quick Contact Form 7 onboarding flow within the wizard.', 'ConjureWP' ),
+				'label'           => __( 'Quick onboarding flow', 'conjurewp' ),
+				'description'     => __( 'Provide a quick Contact Form 7 onboarding flow within the wizard.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'default_form_creation' => array(
-				'label'           => __( 'Default contact form', 'ConjureWP' ),
-				'description'     => __( 'Create a default contact form with sensible field defaults during setup.', 'ConjureWP' ),
+				'label'           => __( 'Default contact form', 'conjurewp' ),
+				'description'     => __( 'Create a default contact form with sensible field defaults during setup.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'mail_settings'         => array(
-				'label'           => __( 'Mail settings and recipients', 'ConjureWP' ),
-				'description'     => __( 'Configure mail settings and recipient addresses for form submissions.', 'ConjureWP' ),
+				'label'           => __( 'Mail settings and recipients', 'conjurewp' ),
+				'description'     => __( 'Configure mail settings and recipient addresses for form submissions.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'spam_protection'       => array(
-				'label'           => __( 'Spam protection', 'ConjureWP' ),
-				'description'     => __( 'Guidance on spam protection setup and recommended plugin pairings.', 'ConjureWP' ),
+				'label'           => __( 'Spam protection', 'conjurewp' ),
+				'description'     => __( 'Guidance on spam protection setup and recommended plugin pairings.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'client_handoff'        => array(
-				'label'           => __( 'Client hand-off', 'ConjureWP' ),
-				'description'     => __( 'Provide a simple hand-off for client form editing and management.', 'ConjureWP' ),
+				'label'           => __( 'Client hand-off', 'conjurewp' ),
+				'description'     => __( 'Provide a simple hand-off for client form editing and management.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Contact Form 7 Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Contact Form 7 defaults and mail settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Contact Form 7 Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Contact Form 7 defaults and mail settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Contact Form 7 is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Contact Form 7 is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Contact Form 7 features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Contact Form 7 features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Contact Form 7 Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Contact Form 7 Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -175,7 +178,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_cf7_recipient" class="conjure__field-label">
-				<?php esc_html_e( 'Form recipient email', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Form recipient email', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="email"
@@ -187,7 +190,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_cf7_from_name" class="conjure__field-label">
-				<?php esc_html_e( 'From name', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'From name', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -199,14 +202,14 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_cf7_subject" class="conjure__field-label">
-				<?php esc_html_e( 'Default email subject', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default email subject', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
 				id="conjure_cf7_subject"
 				name="conjure_cf7_subject"
 				class="conjure__input"
-				value="<?php echo esc_attr( sprintf( __( '%s: New contact form submission', 'ConjureWP' ), $site_name ) ); ?>"
+				value="<?php echo esc_attr( sprintf( /* translators: %s: site name. */ __( '%s: New contact form submission', 'conjurewp' ), $site_name ) ); ?>"
 			/>
 		</div>
 		<?php
@@ -220,7 +223,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	protected function render_form_creation_fields() {
 		$this->render_checkbox_field(
 			'conjure_cf7_create_contact_form',
-			__( 'Create a default contact form', 'ConjureWP' ),
+			__( 'Create a default contact form', 'conjurewp' ),
 			true
 		);
 	}
@@ -233,12 +236,12 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	protected function render_spam_protection_fields() {
 		$this->render_checkbox_field(
 			'conjure_cf7_enable_akismet',
-			__( 'Enable Akismet integration (requires Akismet plugin)', 'ConjureWP' ),
+			__( 'Enable Akismet integration (requires Akismet plugin)', 'conjurewp' ),
 			class_exists( 'Akismet' )
 		);
 		$this->render_checkbox_field(
 			'conjure_cf7_enable_honeypot',
-			__( 'Add honeypot field to forms for basic spam prevention', 'ConjureWP' ),
+			__( 'Add honeypot field to forms for basic spam prevention', 'conjurewp' ),
 			true
 		);
 	}
@@ -251,17 +254,17 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	protected function render_onboarding_fields() {
 		$this->render_checkbox_field(
 			'conjure_cf7_skip_default_form',
-			__( 'Remove the default CF7 sample form created on activation', 'ConjureWP' ),
+			__( 'Remove the default CF7 sample form created on activation', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_cf7_disable_autop',
-			__( 'Disable automatic paragraph insertion in form output', 'ConjureWP' ),
+			__( 'Disable automatic paragraph insertion in form output', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_cf7_enable_html5_fallback',
-			__( 'Enable HTML5 input field fallback', 'ConjureWP' ),
+			__( 'Enable HTML5 input field fallback', 'conjurewp' ),
 			true
 		);
 	}
@@ -274,17 +277,17 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	protected function render_client_handoff_fields() {
 		$this->render_checkbox_field(
 			'conjure_cf7_restrict_form_editing',
-			__( 'Restrict form editing to administrators only', 'ConjureWP' ),
+			__( 'Restrict form editing to administrators only', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_cf7_hide_admin_notices',
-			__( 'Suppress CF7 admin notices for non-admin users', 'ConjureWP' ),
+			__( 'Suppress CF7 admin notices for non-admin users', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_cf7_flush_rewrite',
-			__( 'Flush rewrite rules after setup', 'ConjureWP' ),
+			__( 'Flush rewrite rules after setup', 'conjurewp' ),
 			true
 		);
 	}
@@ -318,7 +321,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 	/**
 	 * Handle the Contact Form 7 step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -340,9 +343,9 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			}
 		}
 
-		$recipient  = '';
-		$from_name  = '';
-		$subject    = '';
+		$recipient = '';
+		$from_name = '';
+		$subject   = '';
 
 		if ( in_array( 'mail_settings', $enabled_keys, true ) ) {
 			$recipient = isset( $_POST['conjure_cf7_recipient'] ) ? sanitize_email( wp_unslash( $_POST['conjure_cf7_recipient'] ) ) : '';
@@ -415,7 +418,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			$from_name = get_option( 'blogname', '' );
 		}
 		if ( ! $subject ) {
-			$subject = sprintf( __( '%s: New contact form submission', 'ConjureWP' ), get_option( 'blogname', '' ) );
+			$subject = sprintf( /* translators: %s: site name. */ __( '%s: New contact form submission', 'conjurewp' ), get_option( 'blogname', '' ) );
 		}
 
 		if ( ! class_exists( 'WPCF7_ContactForm' ) ) {
@@ -425,29 +428,29 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 		$form_template = implode(
 			"\n",
 			array(
-				'<label>' . __( 'Your name', 'ConjureWP' ) . "\n" . '    [text* your-name]</label>',
+				'<label>' . __( 'Your name', 'conjurewp' ) . "\n" . '    [text* your-name]</label>',
 				'',
-				'<label>' . __( 'Your email', 'ConjureWP' ) . "\n" . '    [email* your-email]</label>',
+				'<label>' . __( 'Your email', 'conjurewp' ) . "\n" . '    [email* your-email]</label>',
 				'',
-				'<label>' . __( 'Subject', 'ConjureWP' ) . "\n" . '    [text* your-subject]</label>',
+				'<label>' . __( 'Subject', 'conjurewp' ) . "\n" . '    [text* your-subject]</label>',
 				'',
-				'<label>' . __( 'Your message', 'ConjureWP' ) . "\n" . '    [textarea your-message]</label>',
+				'<label>' . __( 'Your message', 'conjurewp' ) . "\n" . '    [textarea your-message]</label>',
 				'',
-				'[submit "' . __( 'Send', 'ConjureWP' ) . '"]',
+				'[submit "' . __( 'Send', 'conjurewp' ) . '"]',
 			)
 		);
 
 		$mail_body = implode(
 			"\n",
 			array(
-				__( 'From:', 'ConjureWP' ) . ' [your-name] <[your-email]>',
-				__( 'Subject:', 'ConjureWP' ) . ' [your-subject]',
+				__( 'From:', 'conjurewp' ) . ' [your-name] <[your-email]>',
+				__( 'Subject:', 'conjurewp' ) . ' [your-subject]',
 				'',
-				__( 'Message body:', 'ConjureWP' ),
+				__( 'Message body:', 'conjurewp' ),
 				'[your-message]',
 				'',
 				'--',
-				sprintf( __( 'This message was sent from a contact form on %s.', 'ConjureWP' ), get_option( 'blogname', '' ) ),
+				sprintf( /* translators: %s: site name. */ __( 'This message was sent from a contact form on %s.', 'conjurewp' ), get_option( 'blogname', '' ) ),
 			)
 		);
 
@@ -455,7 +458,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			array(
 				'post_type'    => 'wpcf7_contact_form',
 				'post_status'  => 'publish',
-				'post_title'   => __( 'Contact Form', 'ConjureWP' ),
+				'post_title'   => __( 'Contact Form', 'conjurewp' ),
 				'post_content' => '',
 			)
 		);
@@ -480,15 +483,15 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 		update_post_meta( $post_id, '_mail', $mail );
 
 		$messages = array(
-			'mail_sent_ok'             => __( 'Thank you for your message. It has been sent.', 'ConjureWP' ),
-			'mail_sent_ng'             => __( 'There was an error trying to send your message. Please try again later.', 'ConjureWP' ),
-			'validation_error'         => __( 'One or more fields have an error. Please check and try again.', 'ConjureWP' ),
-			'spam'                     => __( 'There was an error trying to send your message. Please try again later.', 'ConjureWP' ),
-			'accept_terms'             => __( 'You must accept the terms and conditions before sending your message.', 'ConjureWP' ),
-			'invalid_required'         => __( 'Please fill out this field.', 'ConjureWP' ),
-			'invalid_too_long'         => __( 'This field has a too long input.', 'ConjureWP' ),
-			'invalid_too_short'        => __( 'This field has a too short input.', 'ConjureWP' ),
-			'invalid_email'            => __( 'Please enter a valid email address.', 'ConjureWP' ),
+			'mail_sent_ok'      => __( 'Thank you for your message. It has been sent.', 'conjurewp' ),
+			'mail_sent_ng'      => __( 'There was an error trying to send your message. Please try again later.', 'conjurewp' ),
+			'validation_error'  => __( 'One or more fields have an error. Please check and try again.', 'conjurewp' ),
+			'spam'              => __( 'There was an error trying to send your message. Please try again later.', 'conjurewp' ),
+			'accept_terms'      => __( 'You must accept the terms and conditions before sending your message.', 'conjurewp' ),
+			'invalid_required'  => __( 'Please fill out this field.', 'conjurewp' ),
+			'invalid_too_long'  => __( 'This field has a too long input.', 'conjurewp' ),
+			'invalid_too_short' => __( 'This field has a too short input.', 'conjurewp' ),
+			'invalid_email'     => __( 'Please enter a valid email address.', 'conjurewp' ),
 		);
 
 		update_post_meta( $post_id, '_messages', $messages );
@@ -534,7 +537,7 @@ class Conjure_Step_Connector_Contact_Form_7 extends Conjure_Step_Connector_Base 
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

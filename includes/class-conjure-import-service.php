@@ -31,10 +31,12 @@ class Conjure_Import_Service {
 	}
 
 	/**
-	 * Set the import file base name (persisted in a transient).
+	 * Set the import file base name (persisted per user and demo).
+	 *
+	 * @param int $selected_import_index Demo index.
 	 */
-	public function set_import_file_base_name() {
-		$existing_name = get_transient( 'conjure_import_file_base_name' );
+	public function set_import_file_base_name( $selected_import_index = 0 ) {
+		$existing_name = conjurewp_get_import_base_name( null, $selected_import_index );
 
 		if ( ! empty( $existing_name ) ) {
 			$this->conjure->import_file_base_name = $existing_name;
@@ -42,7 +44,7 @@ class Conjure_Import_Service {
 			$this->conjure->import_file_base_name = gmdate( 'Y-m-d__H-i-s' );
 		}
 
-		set_transient( 'conjure_import_file_base_name', $this->conjure->import_file_base_name, HOUR_IN_SECONDS );
+		conjurewp_set_import_base_name( $this->conjure->import_file_base_name, null, $selected_import_index );
 	}
 
 	/**
@@ -60,15 +62,15 @@ class Conjure_Import_Service {
 			if ( ! empty( $uploaded_files ) && is_array( $uploaded_files ) ) {
 				$import_files = array_merge(
 					array(
-						'content'   => '',
-						'widgets'   => '',
-						'options'   => '',
-						'redux'     => array(),
-						'sliders'   => '',
-						'images'    => '',
-						'menus'     => '',
-						'acf_json'  => '',
-						'gf_forms'  => '',
+						'content'    => '',
+						'widgets'    => '',
+						'options'    => '',
+						'redux'      => array(),
+						'sliders'    => '',
+						'images'     => '',
+						'menus'      => '',
+						'acf_json'   => '',
+						'gf_forms'   => '',
 						'gf_entries' => '',
 					),
 					class_exists( 'Conjure_Connector_Upload_Registry' ) ? Conjure_Connector_Upload_Registry::get_default_import_paths() : array()
@@ -95,10 +97,10 @@ class Conjure_Import_Service {
 			return array();
 		}
 
-		$this->set_import_file_base_name();
+		$this->set_import_file_base_name( $selected_import_index );
 
 		$base_file_name = $this->conjure->import_file_base_name;
-		$import_files = array_merge(
+		$import_files   = array_merge(
 			array(
 				'content'    => '',
 				'widgets'    => '',
@@ -119,7 +121,7 @@ class Conjure_Import_Service {
 				$import_files['content'] = $selected_import_data['local_import_file'];
 			}
 		} else {
-			$content_filename = 'content-' . $base_file_name . '.xml';
+			$content_filename        = 'content-' . $base_file_name . '.xml';
 			$import_files['content'] = $downloader->fetch_existing_file( $content_filename );
 
 			if ( empty( $import_files['content'] ) ) {
@@ -132,7 +134,7 @@ class Conjure_Import_Service {
 		}
 
 		if ( ! empty( $selected_import_data['import_widget_file_url'] ) ) {
-			$widget_filename = 'widgets-' . $base_file_name . '.json';
+			$widget_filename         = 'widgets-' . $base_file_name . '.json';
 			$import_files['widgets'] = $downloader->fetch_existing_file( $widget_filename );
 
 			if ( empty( $import_files['widgets'] ) ) {
@@ -147,7 +149,7 @@ class Conjure_Import_Service {
 		}
 
 		if ( ! empty( $selected_import_data['import_customizer_file_url'] ) ) {
-			$customizer_filename = 'options-' . $base_file_name . '.dat';
+			$customizer_filename     = 'options-' . $base_file_name . '.dat';
 			$import_files['options'] = $downloader->fetch_existing_file( $customizer_filename );
 
 			if ( empty( $import_files['options'] ) ) {
@@ -162,7 +164,7 @@ class Conjure_Import_Service {
 		}
 
 		if ( ! empty( $selected_import_data['import_rev_slider_file_url'] ) ) {
-			$rev_slider_filename = 'slider-' . $base_file_name . '.zip';
+			$rev_slider_filename     = 'slider-' . $base_file_name . '.zip';
 			$import_files['sliders'] = $downloader->fetch_existing_file( $rev_slider_filename );
 
 			if ( empty( $import_files['sliders'] ) ) {

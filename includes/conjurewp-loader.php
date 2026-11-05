@@ -89,7 +89,7 @@ if ( ! function_exists( 'conjurewp_load_textdomains' ) ) {
 		}
 
 		if ( file_exists( $mofile ) ) {
-			load_textdomain( 'ConjureWP', $mofile );
+			load_textdomain( 'conjurewp', $mofile );
 		}
 	}
 }
@@ -132,7 +132,10 @@ if ( ! function_exists( 'conjurewp_bootstrap' ) ) {
 		require_once conjurewp_get_runtime_path( 'includes/class-conjure-demo-helpers.php' );
 		require_once conjurewp_get_runtime_path( 'includes/class-conjure-theme-plugins.php' );
 		require_once conjurewp_get_runtime_path( 'includes/class-conjure-product-modules.php' );
-		Conjure_Product_Modules::boot();
+
+		if ( ! function_exists( 'conjurewp_should_boot_core' ) || conjurewp_should_boot_core() ) {
+			Conjure_Product_Modules::boot();
+		}
 
 		add_filter( 'conjure_demo_required_plugins', 'conjurewp_merge_theme_bundled_plugins', 5, 3 );
 		add_filter( 'conjure_import_files', 'conjurewp_auto_register_demos', 5 );

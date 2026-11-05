@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Conjure_Agency {
 
-	const BLUEPRINTS_OPTION = 'conjurewp_agency_blueprints';
+	const BLUEPRINTS_OPTION  = 'conjurewp_agency_blueprints';
 	const WHITE_LABEL_OPTION = 'conjurewp_white_label';
 
 	/**
@@ -46,15 +46,15 @@ class Conjure_Agency {
 	 */
 	public static function save_blueprint( $name ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'forbidden', __( 'Permission denied.', 'ConjureWP' ) );
+			return new WP_Error( 'forbidden', __( 'Permission denied.', 'conjurewp' ) );
 		}
 
 		$conjure = function_exists( 'conjurewp_get_conjure' ) ? conjurewp_get_conjure() : null;
 		if ( ! $conjure ) {
-			return new WP_Error( 'no_conjure', __( 'ConjureWP is not bootstrapped.', 'ConjureWP' ) );
+			return new WP_Error( 'no_conjure', __( 'ConjureWP is not bootstrapped.', 'conjurewp' ) );
 		}
 
-		$id = sanitize_title( $name ) . '-' . substr( md5( (string) microtime( true ) ), 0, 6 );
+		$id        = sanitize_title( $name ) . '-' . substr( md5( (string) microtime( true ) ), 0, 6 );
 		$blueprint = array(
 			'id'                 => $id,
 			'name'               => sanitize_text_field( $name ),
@@ -65,8 +65,8 @@ class Conjure_Agency {
 			'scorecard'          => class_exists( 'Conjure_Setup_Scorecard' ) ? Conjure_Setup_Scorecard::evaluate() : array(),
 		);
 
-		$all          = self::get_blueprints();
-		$all[ $id ]   = $blueprint;
+		$all        = self::get_blueprints();
+		$all[ $id ] = $blueprint;
 		update_option( self::BLUEPRINTS_OPTION, $all, false );
 
 		/**
@@ -87,17 +87,17 @@ class Conjure_Agency {
 	 */
 	public static function apply_blueprint( $id ) {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			return new WP_Error( 'forbidden', __( 'Permission denied.', 'ConjureWP' ) );
+			return new WP_Error( 'forbidden', __( 'Permission denied.', 'conjurewp' ) );
 		}
 
 		$all = self::get_blueprints();
 		if ( empty( $all[ $id ] ) ) {
-			return new WP_Error( 'missing', __( 'Blueprint not found.', 'ConjureWP' ) );
+			return new WP_Error( 'missing', __( 'Blueprint not found.', 'conjurewp' ) );
 		}
 
 		$conjure = function_exists( 'conjurewp_get_conjure' ) ? conjurewp_get_conjure() : null;
 		if ( ! $conjure ) {
-			return new WP_Error( 'no_conjure', __( 'ConjureWP is not bootstrapped.', 'ConjureWP' ) );
+			return new WP_Error( 'no_conjure', __( 'ConjureWP is not bootstrapped.', 'conjurewp' ) );
 		}
 
 		$blueprint = $all[ $id ];
@@ -169,20 +169,25 @@ class Conjure_Agency {
 		if ( ! empty( $wl['brand_name'] ) && ! empty( $strings['welcome-header%s'] ) ) {
 			$strings['welcome-header%s'] = sprintf(
 				/* translators: %s: brand name */
-				__( 'Welcome to %s setup', 'ConjureWP' ),
+				__( 'Welcome to %s setup', 'conjurewp' ),
 				$wl['brand_name']
 			);
 		}
 		return $strings;
 	}
 
+	/**
+	 * AJAX handler for saving a blueprint.
+	 *
+	 * @return void
+	 */
 	public static function ajax_save_blueprint() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) || ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'ConjureWP' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'conjurewp' ) ), 403 );
 		}
 		$name = isset( $_POST['name'] ) ? sanitize_text_field( wp_unslash( $_POST['name'] ) ) : '';
 		if ( ! $name ) {
-			wp_send_json_error( array( 'message' => __( 'Name required.', 'ConjureWP' ) ), 400 );
+			wp_send_json_error( array( 'message' => __( 'Name required.', 'conjurewp' ) ), 400 );
 		}
 		$result = self::save_blueprint( $name );
 		if ( is_wp_error( $result ) ) {
@@ -191,15 +196,20 @@ class Conjure_Agency {
 		wp_send_json_success( array( 'blueprint' => $result ) );
 	}
 
+	/**
+	 * AJAX handler for applying a blueprint.
+	 *
+	 * @return void
+	 */
 	public static function ajax_apply_blueprint() {
 		if ( ! check_ajax_referer( 'conjure_nonce', 'wpnonce', false ) || ! current_user_can( 'manage_options' ) ) {
-			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'ConjureWP' ) ), 403 );
+			wp_send_json_error( array( 'message' => __( 'Permission denied.', 'conjurewp' ) ), 403 );
 		}
-		$id = isset( $_POST['blueprint_id'] ) ? sanitize_text_field( wp_unslash( $_POST['blueprint_id'] ) ) : '';
+		$id     = isset( $_POST['blueprint_id'] ) ? sanitize_text_field( wp_unslash( $_POST['blueprint_id'] ) ) : '';
 		$result = self::apply_blueprint( $id );
 		if ( is_wp_error( $result ) ) {
 			wp_send_json_error( array( 'message' => $result->get_error_message() ) );
 		}
-		wp_send_json_success( array( 'message' => __( 'Blueprint applied.', 'ConjureWP' ) ) );
+		wp_send_json_success( array( 'message' => __( 'Blueprint applied.', 'conjurewp' ) ) );
 	}
 }

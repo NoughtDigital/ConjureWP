@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'rank-math',
-	'name'        => __( 'Rank Math Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Rank Math SEO setup step to the wizard for search console, sitemap, schema and SEO title configuration.', 'ConjureWP' ),
+	'name'        => __( 'Rank Math Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Rank Math SEO setup step to the wizard for search console, sitemap, schema and SEO title configuration.', 'conjurewp' ),
 	'step_key'    => 'rank-math',
-	'step_name'   => __( 'Rank Math', 'ConjureWP' ),
+	'step_name'   => __( 'Rank Math', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-rank-math.php',
 	'class_name'  => 'Conjure_Step_Connector_Rank_Math',
 	'plugin'      => array(

@@ -42,19 +42,19 @@ class Conjure_Connector_Catalog {
 	 * @var array<string,array>
 	 */
 	const MARKETING_ONLY = array(
-		'pdf'            => array(
+		'pdf'           => array(
 			'name' => 'PDF Connector',
 		),
-		'code-snippets'  => array(
+		'code-snippets' => array(
 			'name' => 'Code Snippets Connector',
 		),
-		'custom-posts'   => array(
+		'custom-posts'  => array(
 			'name' => 'Custom Posts Connector',
 		),
-		'memberpress'    => array(
+		'memberpress'   => array(
 			'name' => 'MemberPress Connector',
 		),
-		'shortpixel'     => array(
+		'shortpixel'    => array(
 			'name' => 'ShortPixel Connector',
 		),
 	);
@@ -261,11 +261,11 @@ class Conjure_Connector_Catalog {
 	public static function get_tier_label( $tier ) {
 		switch ( $tier ) {
 			case self::TIER_FULL:
-				return __( 'Full native setup', 'ConjureWP' );
+				return __( 'Full native setup', 'conjurewp' );
 			case self::TIER_PARTIAL:
-				return __( 'Partial native setup', 'ConjureWP' );
+				return __( 'Partial native setup', 'conjurewp' );
 			default:
-				return __( 'Preferences + native sync', 'ConjureWP' );
+				return __( 'Preferences + native sync', 'conjurewp' );
 		}
 	}
 
@@ -282,14 +282,14 @@ class Conjure_Connector_Catalog {
 		$extra   = array_diff( $on_disk, $known );
 
 		return array(
-			'on_disk'                 => $on_disk,
-			'catalogue'               => $known,
-			'missing_on_disk'         => array_values( $missing ),
-			'unknown_on_disk'         => array_values( $extra ),
-			'marketing_only'          => array_keys( self::MARKETING_ONLY ),
-			'pro_plugin_price_label'  => self::PRO_PLUGIN_PRICE_LABEL,
-			'has_pro_plugin_access'   => self::has_pro_plugin_access(),
-			'connectors_require_pro'  => self::connectors_require_pro_plugin(),
+			'on_disk'                => $on_disk,
+			'catalogue'              => $known,
+			'missing_on_disk'        => array_values( $missing ),
+			'unknown_on_disk'        => array_values( $extra ),
+			'marketing_only'         => array_keys( self::MARKETING_ONLY ),
+			'pro_plugin_price_label' => self::PRO_PLUGIN_PRICE_LABEL,
+			'has_pro_plugin_access'  => self::has_pro_plugin_access(),
+			'connectors_require_pro' => self::connectors_require_pro_plugin(),
 		);
 	}
 }

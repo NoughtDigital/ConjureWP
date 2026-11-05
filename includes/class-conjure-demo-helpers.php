@@ -142,7 +142,7 @@ class Conjure_Demo_Helpers {
 	 */
 	public static function get_uploads_demo_directory( $theme_slug = '' ) {
 		$upload_dir = wp_upload_dir();
-		$base_path = trailingslashit( $upload_dir['basedir'] ) . 'ConjureWP-demos';
+		$base_path  = trailingslashit( $upload_dir['basedir'] ) . 'ConjureWP-demos';
 
 		if ( ! empty( $theme_slug ) ) {
 			return trailingslashit( $base_path . '/' . $theme_slug );
@@ -179,8 +179,8 @@ class Conjure_Demo_Helpers {
 		$logger->debug(
 			'Checked directory for demo files: ' . basename( $directory ),
 			array(
-				'path' => $directory,
-				'found' => ! empty( $found_files ),
+				'path'        => $directory,
+				'found'       => ! empty( $found_files ),
 				'files_found' => $found_files,
 			)
 		);
@@ -233,7 +233,7 @@ class Conjure_Demo_Helpers {
 		if ( ! wp_mkdir_p( $directory ) ) {
 			return new WP_Error(
 				'directory_creation_failed',
-				__( 'Failed to create demo content directory.', 'ConjureWP' )
+				__( 'Failed to create demo content directory.', 'conjurewp' )
 			);
 		}
 
@@ -279,29 +279,29 @@ class Conjure_Demo_Helpers {
 		$locations = array();
 
 		// Theme directory.
-		$theme_path = self::get_theme_demo_directory( $theme_slug );
+		$theme_path         = self::get_theme_demo_directory( $theme_slug );
 		$locations['theme'] = array(
 			'path'        => $theme_path,
 			'exists'      => is_dir( $theme_path ),
 			'has_demos'   => is_dir( $theme_path ) && self::has_demo_files( $theme_path ),
 			'update_safe' => true,
 			'priority'    => 1,
-			'description' => __( 'Theme directory (survives plugin updates)', 'ConjureWP' ),
+			'description' => __( 'Theme directory (survives plugin updates)', 'conjurewp' ),
 		);
 
 		// Uploads directory.
-		$uploads_path = self::get_uploads_demo_directory( $theme_slug );
+		$uploads_path         = self::get_uploads_demo_directory( $theme_slug );
 		$locations['uploads'] = array(
 			'path'        => $uploads_path,
 			'exists'      => is_dir( $uploads_path ),
 			'has_demos'   => is_dir( $uploads_path ) && self::has_demo_files( $uploads_path ),
 			'update_safe' => true,
 			'priority'    => 2,
-			'description' => __( 'Uploads directory (survives plugin AND theme updates)', 'ConjureWP' ),
+			'description' => __( 'Uploads directory (survives plugin AND theme updates)', 'conjurewp' ),
 		);
 
 		// Runtime package directory.
-		$package_path                  = trailingslashit( conjurewp_get_runtime_path( 'demo' ) );
+		$package_path                 = trailingslashit( conjurewp_get_runtime_path( 'demo' ) );
 		$locations['package_default'] = array(
 			'path'        => $package_path,
 			'exists'      => is_dir( $package_path ),
@@ -309,8 +309,8 @@ class Conjure_Demo_Helpers {
 			'update_safe' => false,
 			'priority'    => 3,
 			'description' => conjurewp_is_plugin_runtime()
-				? __( 'Plugin directory (NOT update-safe, for examples only)', 'ConjureWP' )
-				: __( 'Embedded package directory (NOT update-safe, for examples only)', 'ConjureWP' ),
+				? __( 'Plugin directory (NOT update-safe, for examples only)', 'conjurewp' )
+				: __( 'Embedded package directory (NOT update-safe, for examples only)', 'conjurewp' ),
 		);
 
 		return apply_filters( 'conjurewp_demo_locations_status', $locations, $theme_slug );
@@ -349,12 +349,12 @@ class Conjure_Demo_Helpers {
 		}
 
 		$base_path = trailingslashit( $base_path );
-		$demos = array();
+		$demos     = array();
 
 		$logger->debug(
 			'Auto-discovering demos',
 			array(
-				'base_path' => $base_path,
+				'base_path'        => $base_path,
 				'base_path_exists' => is_dir( $base_path ),
 			)
 		);
@@ -373,7 +373,7 @@ class Conjure_Demo_Helpers {
 				'Scanning subdirectories',
 				array(
 					'subdirs_found' => is_array( $subdirs ) ? count( $subdirs ) : 0,
-					'subdirs' => is_array( $subdirs ) ? array_map( 'basename', $subdirs ) : array(),
+					'subdirs'       => is_array( $subdirs ) ? array_map( 'basename', $subdirs ) : array(),
 				)
 			);
 
@@ -397,7 +397,7 @@ class Conjure_Demo_Helpers {
 				$logger->debug(
 					'Checking theme root for demo files',
 					array(
-						'theme_root' => $theme_root,
+						'theme_root'        => $theme_root,
 						'theme_root_exists' => is_dir( $theme_root ),
 					)
 				);
@@ -500,25 +500,21 @@ class Conjure_Demo_Helpers {
 
 				// Check if path is in uploads directory.
 				if ( strpos( $path, $upload_dir['basedir'] ) === 0 ) {
-					$relative_path = str_replace( $upload_dir['basedir'], '', $path );
+					$relative_path                      = str_replace( $upload_dir['basedir'], '', $path );
 					$config['import_preview_image_url'] = $upload_dir['baseurl'] . $relative_path . 'preview.' . $ext;
-				}
-				// Check if path is in parent theme directory.
-				elseif ( strpos( $path, get_template_directory() ) === 0 ) {
-					$relative_path = str_replace( get_template_directory(), '', $path );
+				} elseif ( strpos( $path, get_template_directory() ) === 0 ) {
+					// Check if path is in parent theme directory.
+					$relative_path                      = str_replace( get_template_directory(), '', $path );
 					$config['import_preview_image_url'] = get_template_directory_uri() . $relative_path . 'preview.' . $ext;
-				}
-				// Check if path is in child theme directory.
-				elseif ( is_child_theme() && strpos( $path, get_stylesheet_directory() ) === 0 ) {
-					$relative_path = str_replace( get_stylesheet_directory(), '', $path );
+				} elseif ( is_child_theme() && strpos( $path, get_stylesheet_directory() ) === 0 ) {
+					// Check if path is in child theme directory.
+					$relative_path                      = str_replace( get_stylesheet_directory(), '', $path );
 					$config['import_preview_image_url'] = get_stylesheet_directory_uri() . $relative_path . 'preview.' . $ext;
-				}
-				// For other paths, try to construct URL from path structure.
-				else {
-					// Try to convert absolute path to relative URL.
+				} else {
+					// For other paths, try to convert the absolute path to a relative URL.
 					$wp_content_dir = WP_CONTENT_DIR;
 					if ( strpos( $path, $wp_content_dir ) === 0 ) {
-						$relative_path = str_replace( $wp_content_dir, '', $path );
+						$relative_path                      = str_replace( $wp_content_dir, '', $path );
 						$config['import_preview_image_url'] = content_url( $relative_path . 'preview.' . $ext );
 					}
 				}

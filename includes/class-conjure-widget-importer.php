@@ -76,7 +76,7 @@ class Conjure_Widget_Importer {
 		if ( ! file_exists( $file ) ) {
 			return new \WP_Error(
 				'widget_import_file_not_found',
-				__( 'Error: Widget import file could not be found.', 'ConjureWP' )
+				__( 'Error: Widget import file could not be found.', 'conjurewp' )
 			);
 		}
 
@@ -87,7 +87,7 @@ class Conjure_Widget_Importer {
 		if ( empty( $data ) ) {
 			return new \WP_Error(
 				'widget_import_file_missing_content',
-				__( 'Error: Widget import file does not have any content in it.', 'ConjureWP' )
+				__( 'Error: Widget import file does not have any content in it.', 'conjurewp' )
 			);
 		}
 
@@ -97,7 +97,7 @@ class Conjure_Widget_Importer {
 			if ( null === $decoded ) {
 				return new \WP_Error(
 					'corrupted_widget_import_data',
-					__( 'Error: Widget import data exceeds maximum nesting depth or is invalid.', 'ConjureWP' )
+					__( 'Error: Widget import data exceeds maximum nesting depth or is invalid.', 'conjurewp' )
 				);
 			}
 
@@ -122,7 +122,7 @@ class Conjure_Widget_Importer {
 		if ( empty( $data ) || ! is_object( $data ) ) {
 			return new \WP_Error(
 				'corrupted_widget_import_data',
-				__( 'Error: Widget import data could not be read. Please try a different file.', 'ConjureWP' )
+				__( 'Error: Widget import data could not be read. Please try a different file.', 'conjurewp' )
 			);
 		}
 
@@ -160,7 +160,7 @@ class Conjure_Widget_Importer {
 				$sidebar_available    = false;
 				$use_sidebar_id       = 'wp_inactive_widgets'; // Add to inactive if sidebar does not exist in theme.
 				$sidebar_message_type = 'error';
-				$sidebar_message      = __( 'Sidebar does not exist in theme (moving widget to Inactive)', 'ConjureWP' );
+				$sidebar_message      = __( 'Sidebar does not exist in theme (moving widget to Inactive)', 'conjurewp' );
 			}
 
 			// Result for sidebar.
@@ -181,7 +181,7 @@ class Conjure_Widget_Importer {
 				if ( ! $fail && ! isset( $available_widgets[ $id_base ] ) ) {
 					$fail                = true;
 					$widget_message_type = 'error';
-					$widget_message      = __( 'Site does not support widget', 'ConjureWP' ); // Explain why widget not imported.
+					$widget_message      = __( 'Site does not support widget', 'conjurewp' ); // Explain why widget not imported.
 				}
 
 				// Filter to modify settings object before conversion to array and import.
@@ -214,7 +214,7 @@ class Conjure_Widget_Importer {
 						if ( in_array( "$id_base-$check_id", $sidebar_widgets, true ) && (array) $widget === $check_widget ) {
 							$fail                = true;
 							$widget_message_type = 'warning';
-							$widget_message      = __( 'Widget already exists', 'ConjureWP' ); // Explain why widget not imported.
+							$widget_message      = __( 'Widget already exists', 'conjurewp' ); // Explain why widget not imported.
 
 							break;
 						}
@@ -272,16 +272,16 @@ class Conjure_Widget_Importer {
 					// Success message.
 					if ( $sidebar_available ) {
 						$widget_message_type = 'success';
-						$widget_message      = __( 'Imported', 'ConjureWP' );
+						$widget_message      = __( 'Imported', 'conjurewp' );
 					} else {
 						$widget_message_type = 'warning';
-						$widget_message      = __( 'Imported to Inactive', 'ConjureWP' );
+						$widget_message      = __( 'Imported to Inactive', 'conjurewp' );
 					}
 				}
 
 				// Result for widget instance.
 				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['name']         = isset( $available_widgets[ $id_base ]['name'] ) ? $available_widgets[ $id_base ]['name'] : $id_base; // Widget name or ID if name not available (not supported by site).
-				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['title']        = ! empty( $widget['title'] ) ? $widget['title'] : __( 'No Title', 'ConjureWP' ); // Show "No Title" if widget instance is untitled.
+				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['title']        = ! empty( $widget['title'] ) ? $widget['title'] : __( 'No Title', 'conjurewp' ); // Show "No Title" if widget instance is untitled.
 				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['message_type'] = $widget_message_type;
 				$results[ $sidebar_id ]['widgets'][ $widget_instance_id ]['message']      = $widget_message;
 
@@ -343,7 +343,7 @@ class Conjure_Widget_Importer {
 	 */
 	private static function format_results_for_log( $results ) {
 		if ( empty( $results ) ) {
-			esc_html_e( 'No results for widget import!', 'ConjureWP' );
+			esc_html_e( 'No results for widget import!', 'conjurewp' );
 		}
 
 		// Loop sidebars.

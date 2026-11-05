@@ -54,7 +54,7 @@ if ( function_exists( 'con_fs' ) ) {
 	 */
 	function conjurewp_add_action_links( $links ) {
 		$setup_link = array(
-			'<a href="' . admin_url( 'admin.php?page=ConjureWP-setup' ) . '">' . __( 'Run Setup Wizard', 'ConjureWP' ) . '</a>',
+			'<a href="' . admin_url( 'admin.php?page=ConjureWP-setup' ) . '">' . __( 'Run Setup Wizard', 'conjurewp' ) . '</a>',
 		);
 
 		// Add license activation link if Freemius is available and theme doesn't have lifetime integration.
@@ -68,9 +68,9 @@ if ( function_exists( 'con_fs' ) ) {
 				$account_url = $fs->get_account_url();
 				if ( $account_url ) {
 					$license_link = array(
-						'<a href="' . esc_url( $account_url ) . '">' . __( 'Activate License', 'ConjureWP' ) . '</a>',
+						'<a href="' . esc_url( $account_url ) . '">' . __( 'Activate License', 'conjurewp' ) . '</a>',
 					);
-					$setup_link = array_merge( $setup_link, $license_link );
+					$setup_link   = array_merge( $setup_link, $license_link );
 				}
 			}
 		}
@@ -112,20 +112,18 @@ if ( function_exists( 'con_fs' ) ) {
 			return;
 		}
 
-		$log_path   = conjurewp_get_log_path();
-		$upload_dir = wp_upload_dir();
-		$log_url    = str_replace( $upload_dir['basedir'], $upload_dir['baseurl'], $log_path );
+		$log_path = conjurewp_get_log_path();
 
 		?>
-	<div class="notice notice-info is-dismissible" style="display:none;" id="ConjureWP-log-notice">
+	<div class="notice notice-info is-dismissible" id="ConjureWP-log-notice">
 		<p>
-			<strong><?php esc_html_e( 'ConjureWP Debug Information:', 'ConjureWP' ); ?></strong><br>
+			<strong><?php esc_html_e( 'ConjureWP Debug Information:', 'conjurewp' ); ?></strong><br>
 			<?php
 			/* translators: %s: file path to the log file */
-			printf( esc_html__( 'Log file location: %s', 'ConjureWP' ), '<code>' . esc_html( $log_path ) . '</code>' );
+			printf( esc_html__( 'Log file location: %s', 'conjurewp' ), '<code>' . esc_html( $log_path ) . '</code>' );
 			?>
 			<br>
-			<small><?php esc_html_e( 'Check this file if you encounter any issues during the import process.', 'ConjureWP' ); ?></small>
+			<small><?php esc_html_e( 'Check this file if you encounter any issues during the import process.', 'conjurewp' ); ?></small>
 		</p>
 	</div>
 		<?php
@@ -159,7 +157,7 @@ if ( function_exists( 'con_fs' ) ) {
 		$wp_admin_bar->add_node(
 			array(
 				'id'    => 'ConjureWP-reset',
-				'title' => __( 'ConjureWP Reset', 'ConjureWP' ),
+				'title' => __( 'ConjureWP Reset', 'conjurewp' ),
 				'href'  => '#',
 			)
 		);
@@ -169,10 +167,10 @@ if ( function_exists( 'con_fs' ) ) {
 			array(
 				'parent' => 'ConjureWP-reset',
 				'id'     => 'ConjureWP-reset-wizard',
-				'title'  => __( 'Reset Setup Wizard', 'ConjureWP' ),
+				'title'  => __( 'Reset Setup Wizard', 'conjurewp' ),
 				'href'   => $reset_url,
 				'meta'   => array(
-					'onclick' => 'return confirm("' . esc_js( __( 'Are you sure you want to reset ConjureWP? This will delete the child theme and allow you to run the setup wizard again.', 'ConjureWP' ) ) . '");',
+					'onclick' => 'return confirm("' . esc_js( __( 'Are you sure you want to reset ConjureWP? This will delete the child theme and allow you to run the setup wizard again.', 'conjurewp' ) ) . '");',
 				),
 			)
 		);
@@ -182,7 +180,7 @@ if ( function_exists( 'con_fs' ) ) {
 			array(
 				'parent' => 'ConjureWP-reset',
 				'id'     => 'ConjureWP-run-wizard',
-				'title'  => __( 'Run Setup Wizard', 'ConjureWP' ),
+				'title'  => __( 'Run Setup Wizard', 'conjurewp' ),
 				'href'   => admin_url( 'admin.php?page=ConjureWP-setup' ),
 			)
 		);
@@ -202,12 +200,12 @@ if ( function_exists( 'con_fs' ) ) {
 		// Verify nonce.
 		$nonce = isset( $_GET['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ) : '';
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'conjurewp_reset_nonce' ) ) {
-			wp_die( esc_html__( 'Security check failed. Please try again.', 'ConjureWP' ) );
+			wp_die( esc_html__( 'Security check failed. Please try again.', 'conjurewp' ) );
 		}
 
 		// Check user capabilities.
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'ConjureWP' ) );
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'conjurewp' ) );
 		}
 
 		// Get the logger.
@@ -236,13 +234,21 @@ if ( function_exists( 'con_fs' ) ) {
 			$child_theme_slug = sanitize_title( $child_theme_name );
 			$child_theme_path = get_theme_root() . '/' . $child_theme_slug;
 
+			if ( '' === $child_theme_slug || realpath( $child_theme_path ) === realpath( get_theme_root() ) ) {
+				$logger->error( 'Refusing to delete an invalid child theme path.' );
+				$child_theme_path = '';
+			}
+
 			$logger->info( sprintf( 'Attempting to delete child theme: %s at path: %s', $child_theme_slug, $child_theme_path ) );
 
 			// If the child theme directory exists, delete it.
-			if ( file_exists( $child_theme_path ) ) {
+			if (
+				file_exists( $child_theme_path )
+				&& ( ! function_exists( 'conjurewp_path_is_inside' ) || conjurewp_path_is_inside( $child_theme_path, get_theme_root() ) )
+			) {
 				// If we're currently using the child theme, switch to parent first.
 				if ( $is_child && $theme->get_stylesheet() === $child_theme_slug ) {
-					$logger->info( __( 'Switching from child theme to parent theme before deletion', 'ConjureWP' ) );
+					$logger->info( __( 'Switching from child theme to parent theme before deletion', 'conjurewp' ) );
 					switch_theme( $parent_template );
 					$logger->info( sprintf( 'Switched to parent theme: %s', $parent_template ) );
 				}
@@ -257,14 +263,14 @@ if ( function_exists( 'con_fs' ) ) {
 
 				if ( $deleted ) {
 					/* translators: %s: Path to the deleted child theme directory. */
-					$logger->info( sprintf( __( 'Child theme deleted successfully: %s', 'ConjureWP' ), $child_theme_path ) );
+					$logger->info( sprintf( __( 'Child theme deleted successfully: %s', 'conjurewp' ), $child_theme_path ) );
 				} else {
 					/* translators: %s: Path to the child theme directory that failed to delete. */
-					$logger->error( sprintf( __( 'Failed to delete child theme directory: %s', 'ConjureWP' ), $child_theme_path ) );
+					$logger->error( sprintf( __( 'Failed to delete child theme directory: %s', 'conjurewp' ), $child_theme_path ) );
 				}
 			} else {
 				/* translators: %s: Path to the missing child theme directory. */
-				$logger->warning( sprintf( __( 'Child theme directory not found: %s', 'ConjureWP' ), $child_theme_path ) );
+				$logger->warning( sprintf( __( 'Child theme directory not found: %s', 'conjurewp' ), $child_theme_path ) );
 			}
 		} else {
 			$logger->info( 'No child theme option found, skipping child theme deletion.' );
@@ -274,10 +280,19 @@ if ( function_exists( 'con_fs' ) ) {
 		delete_option( 'conjure_' . $slug . '_completed' );
 		delete_option( 'conjure_' . $slug . '_child' );
 		delete_transient( $parent_template . '_conjure_redirect' );
-		delete_transient( 'conjure_import_file_base_name' );
+
+		$selected_demo_index = conjurewp_get_selected_demo_index();
+		if ( false !== $selected_demo_index ) {
+			conjurewp_delete_import_base_name( null, $selected_demo_index );
+		}
+
+		// Clear any other per-demo keys left by interrupted imports.
+		for ( $demo_index = 0; $demo_index < 20; $demo_index++ ) {
+			conjurewp_delete_import_base_name( null, $demo_index );
+		}
 
 		// Log the reset action.
-		$logger->info( __( 'ConjureWP was reset via admin bar', 'ConjureWP' ) );
+		$logger->info( __( 'ConjureWP was reset via admin bar', 'conjurewp' ) );
 
 		// Redirect to the setup wizard; use transient so success notice can show without relying on GET.
 		set_transient( 'conjurewp_reset_success', 1, 30 );
@@ -301,8 +316,8 @@ if ( function_exists( 'con_fs' ) ) {
 		?>
 	<div class="notice notice-success is-dismissible">
 		<p>
-			<strong><?php esc_html_e( 'ConjureWP Reset Successful!', 'ConjureWP' ); ?></strong><br>
-			<?php esc_html_e( 'The child theme has been deleted and the setup wizard has been reset. You can now run through the setup process again.', 'ConjureWP' ); ?>
+			<strong><?php esc_html_e( 'ConjureWP Reset Successful!', 'conjurewp' ); ?></strong><br>
+			<?php esc_html_e( 'The child theme has been deleted and the setup wizard has been reset. You can now run through the setup process again.', 'conjurewp' ); ?>
 		</p>
 	</div>
 		<?php

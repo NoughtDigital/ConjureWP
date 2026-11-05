@@ -89,7 +89,7 @@ class Conjure_Step_Connector_Manager {
 		$normalised_settings = array();
 
 		foreach ( $this->get_connectors() as $connector_id => $connector ) {
-			$settings = isset( $submitted_settings[ $connector_id ] ) && is_array( $submitted_settings[ $connector_id ] ) ? $submitted_settings[ $connector_id ] : array();
+			$settings                             = isset( $submitted_settings[ $connector_id ] ) && is_array( $submitted_settings[ $connector_id ] ) ? $submitted_settings[ $connector_id ] : array();
 			$normalised_settings[ $connector_id ] = $this->normalise_connector_settings( $connector, $settings );
 		}
 
@@ -157,6 +157,7 @@ class Conjure_Step_Connector_Manager {
 			return $this->active_preview_state;
 		}
 
+		// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda -- Both sides are dynamic user IDs.
 		if ( empty( $preview_state['user_id'] ) || (int) $preview_state['user_id'] !== get_current_user_id() ) {
 			return $this->active_preview_state;
 		}
@@ -295,12 +296,12 @@ class Conjure_Step_Connector_Manager {
 			return array();
 		}
 
-		$definition['id']       = isset( $definition['id'] ) ? sanitize_key( $definition['id'] ) : sanitize_key( basename( $connector_dir ) );
-		$definition['name']     = isset( $definition['name'] ) ? (string) $definition['name'] : ucfirst( $definition['id'] );
-		$definition['step_key'] = isset( $definition['step_key'] ) ? sanitize_key( $definition['step_key'] ) : $definition['id'];
+		$definition['id']        = isset( $definition['id'] ) ? sanitize_key( $definition['id'] ) : sanitize_key( basename( $connector_dir ) );
+		$definition['name']      = isset( $definition['name'] ) ? (string) $definition['name'] : ucfirst( $definition['id'] );
+		$definition['step_key']  = isset( $definition['step_key'] ) ? sanitize_key( $definition['step_key'] ) : $definition['id'];
 		$definition['step_name'] = isset( $definition['step_name'] ) ? (string) $definition['step_name'] : $definition['name'];
-		$definition['path']     = $connector_dir;
-		$definition['source']   = 'steps_dir';
+		$definition['path']      = $connector_dir;
+		$definition['source']    = 'steps_dir';
 
 		if ( ! empty( $definition['class_file'] ) ) {
 			$definition['class_file'] = trailingslashit( $connector_dir ) . ltrim( $definition['class_file'], '/\\' );
@@ -535,7 +536,7 @@ class Conjure_Step_Connector_Manager {
 				continue;
 			}
 
-			$steps[ $connector->get_step_key() ] = $step_definition;
+			$steps[ $connector->get_step_key() ]                    = $step_definition;
 			$this->step_connector_map[ $connector->get_step_key() ] = $connector_id;
 		}
 
@@ -563,8 +564,8 @@ class Conjure_Step_Connector_Manager {
 			return $this->position_connector_steps_after_license( $steps );
 		}
 
-		$ordered_steps = array();
-		$has_new_steps   = false;
+		$ordered_steps       = array();
+		$has_new_steps       = false;
 		$new_connector_steps = array();
 		$new_other_steps     = array();
 
@@ -789,9 +790,9 @@ class Conjure_Step_Connector_Manager {
 	 */
 	public function get_step_source_label( $step_key ) {
 		$labels = array(
-			'core'      => __( 'Core', 'ConjureWP' ),
-			'steps_dir' => __( 'Connector', 'ConjureWP' ),
-			'custom'    => __( 'Custom', 'ConjureWP' ),
+			'core'      => __( 'Core', 'conjurewp' ),
+			'steps_dir' => __( 'Connector', 'conjurewp' ),
+			'custom'    => __( 'Custom', 'conjurewp' ),
 		);
 
 		$source = $this->get_step_source( $step_key );
@@ -832,23 +833,23 @@ class Conjure_Step_Connector_Manager {
 			$features = $connector->get_resolved_features( $settings );
 
 			$data[ $connector_id ] = array(
-				'id'              => $connector_id,
-				'name'            => $connector->get_name(),
-				'description'     => $connector->get_description(),
-				'step_key'        => $connector->get_step_key(),
-				'step_name'       => $connector->get_step_name(),
-				'source'          => $connector->get_source(),
-				'path'            => $connector->get_path(),
-				'plugin'          => $connector->get_plugin(),
-				'plugin_status'   => $connector->get_plugin_status(),
-				'settings'        => $settings,
-				'features'        => $features,
-				'shows_in_wizard'  => $connector->should_show_in_wizard( $settings ),
+				'id'                   => $connector_id,
+				'name'                 => $connector->get_name(),
+				'description'          => $connector->get_description(),
+				'step_key'             => $connector->get_step_key(),
+				'step_name'            => $connector->get_step_name(),
+				'source'               => $connector->get_source(),
+				'path'                 => $connector->get_path(),
+				'plugin'               => $connector->get_plugin(),
+				'plugin_status'        => $connector->get_plugin_status(),
+				'settings'             => $settings,
+				'features'             => $features,
+				'shows_in_wizard'      => $connector->should_show_in_wizard( $settings ),
 				'shows_in_admin_order' => $connector->should_show_in_admin_wizard_order( $settings ),
-				'integration_tier' => $connector->get_integration_tier(),
-				'readiness'       => $connector->get_readiness_status(),
-				'can_configure'   => class_exists( 'Conjure_Connector_Catalog' ) ? Conjure_Connector_Catalog::can_configure_connector( $connector_id ) : true,
-				'wizard_available' => class_exists( 'Conjure_Connector_Catalog' ) ? Conjure_Connector_Catalog::can_show_connector_in_wizard( $connector_id ) : true,
+				'integration_tier'     => $connector->get_integration_tier(),
+				'readiness'            => $connector->get_readiness_status(),
+				'can_configure'        => class_exists( 'Conjure_Connector_Catalog' ) ? Conjure_Connector_Catalog::can_configure_connector( $connector_id ) : true,
+				'wizard_available'     => class_exists( 'Conjure_Connector_Catalog' ) ? Conjure_Connector_Catalog::can_show_connector_in_wizard( $connector_id ) : true,
 			);
 		}
 

@@ -31,11 +31,11 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'email' => array(
+		'email'      => array(
 			'label'    => 'Email configuration',
 			'features' => array( 'smtp_setup', 'email_notifications' ),
 		),
-		'forms' => array(
+		'forms'      => array(
 			'label'    => 'Form creation',
 			'features' => array( 'create_contact_form', 'anti_spam' ),
 		),
@@ -53,28 +53,28 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'smtp_setup'          => array(
-				'label'           => __( 'SMTP setup', 'ConjureWP' ),
-				'description'     => __( 'Configure SMTP email delivery for reliable form notifications.', 'ConjureWP' ),
+				'label'           => __( 'SMTP setup', 'conjurewp' ),
+				'description'     => __( 'Configure SMTP email delivery for reliable form notifications.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'create_contact_form' => array(
-				'label'           => __( 'Create contact form', 'ConjureWP' ),
-				'description'     => __( 'Create a starter contact form during the onboarding process.', 'ConjureWP' ),
+				'label'           => __( 'Create contact form', 'conjurewp' ),
+				'description'     => __( 'Create a starter contact form during the onboarding process.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'email_notifications' => array(
-				'label'           => __( 'Email notifications', 'ConjureWP' ),
-				'description'     => __( 'Configure default email notification settings for form submissions.', 'ConjureWP' ),
+				'label'           => __( 'Email notifications', 'conjurewp' ),
+				'description'     => __( 'Configure default email notification settings for form submissions.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'anti_spam'           => array(
-				'label'           => __( 'Anti-spam', 'ConjureWP' ),
-				'description'     => __( 'Enable anti-spam protection for all forms.', 'ConjureWP' ),
+				'label'           => __( 'Anti-spam', 'conjurewp' ),
+				'description'     => __( 'Enable anti-spam protection for all forms.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'confirmation_pages'  => array(
-				'label'           => __( 'Confirmation pages', 'ConjureWP' ),
-				'description'     => __( 'Configure default confirmation messages and redirect behaviour after form submission.', 'ConjureWP' ),
+				'label'           => __( 'Confirmation pages', 'conjurewp' ),
+				'description'     => __( 'Configure default confirmation messages and redirect behaviour after form submission.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'WPForms Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your WPForms defaults and email settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'WPForms Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your WPForms defaults and email settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'WPForms is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'WPForms is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No WPForms features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No WPForms features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply WPForms Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply WPForms Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -176,14 +179,14 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		$smtp_username   = get_option( 'conjure_wpforms_smtp_username', '' );
 
 		$encryption_options = array(
-			'none' => __( 'None', 'ConjureWP' ),
-			'ssl'  => __( 'SSL', 'ConjureWP' ),
-			'tls'  => __( 'TLS', 'ConjureWP' ),
+			'none' => __( 'None', 'conjurewp' ),
+			'ssl'  => __( 'SSL', 'conjurewp' ),
+			'tls'  => __( 'TLS', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_smtp_host" class="conjure__field-label">
-				<?php esc_html_e( 'SMTP host', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'SMTP host', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -195,7 +198,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_smtp_port" class="conjure__field-label">
-				<?php esc_html_e( 'SMTP port', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'SMTP port', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -209,7 +212,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_smtp_encryption" class="conjure__field-label">
-				<?php esc_html_e( 'Encryption', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Encryption', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_wpforms_smtp_encryption" name="conjure_wpforms_smtp_encryption" class="conjure__select">
 				<?php foreach ( $encryption_options as $val => $label ) : ?>
@@ -221,7 +224,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_smtp_username" class="conjure__field-label">
-				<?php esc_html_e( 'SMTP username', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'SMTP username', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -234,7 +237,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_wpforms_smtp_auth',
-			__( 'Enable SMTP authentication', 'ConjureWP' ),
+			__( 'Enable SMTP authentication', 'conjurewp' ),
 			true
 		);
 	}
@@ -249,13 +252,13 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 
 		$this->render_checkbox_field(
 			'conjure_wpforms_create_contact_form',
-			__( 'Create a starter contact form', 'ConjureWP' ),
+			__( 'Create a starter contact form', 'conjurewp' ),
 			true
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_contact_form_title" class="conjure__field-label">
-				<?php esc_html_e( 'Contact form title', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Contact form title', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -280,7 +283,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_notification_email" class="conjure__field-label">
-				<?php esc_html_e( 'Notification email address', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Notification email address', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="email"
@@ -292,7 +295,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_notification_from_name" class="conjure__field-label">
-				<?php esc_html_e( 'From name', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'From name', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -304,7 +307,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_notification_subject" class="conjure__field-label">
-				<?php esc_html_e( 'Default notification subject', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default notification subject', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -325,22 +328,22 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 	protected function render_anti_spam_fields() {
 		$this->render_checkbox_field(
 			'conjure_wpforms_enable_honeypot',
-			__( 'Enable honeypot anti-spam', 'ConjureWP' ),
+			__( 'Enable honeypot anti-spam', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wpforms_enable_anti_spam',
-			__( 'Enable built-in anti-spam protection', 'ConjureWP' ),
+			__( 'Enable built-in anti-spam protection', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_wpforms_enable_akismet',
-			__( 'Enable Akismet integration (if Akismet is active)', 'ConjureWP' ),
+			__( 'Enable Akismet integration (if Akismet is active)', 'conjurewp' ),
 			class_exists( 'Akismet' )
 		);
 		$this->render_checkbox_field(
 			'conjure_wpforms_store_spam_entries',
-			__( 'Store spam entries for review', 'ConjureWP' ),
+			__( 'Store spam entries for review', 'conjurewp' ),
 			false
 		);
 	}
@@ -355,14 +358,14 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		$confirmation_message = get_option( 'conjure_wpforms_confirmation_message', 'Thank you for getting in touch. We will respond as soon as possible.' );
 
 		$type_options = array(
-			'message'  => __( 'Display message', 'ConjureWP' ),
-			'page'     => __( 'Redirect to page', 'ConjureWP' ),
-			'redirect' => __( 'Redirect to URL', 'ConjureWP' ),
+			'message'  => __( 'Display message', 'conjurewp' ),
+			'page'     => __( 'Redirect to page', 'conjurewp' ),
+			'redirect' => __( 'Redirect to URL', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_confirmation_type" class="conjure__field-label">
-				<?php esc_html_e( 'Default confirmation type', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default confirmation type', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_wpforms_confirmation_type" name="conjure_wpforms_confirmation_type" class="conjure__select">
 				<?php foreach ( $type_options as $val => $label ) : ?>
@@ -374,7 +377,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 		</div>
 		<div class="conjure__field-group">
 			<label for="conjure_wpforms_confirmation_message" class="conjure__field-label">
-				<?php esc_html_e( 'Default confirmation message', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default confirmation message', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -416,7 +419,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the WPForms step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -538,7 +541,7 @@ class Conjure_Step_Connector_WPForms extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

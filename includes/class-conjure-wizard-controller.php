@@ -15,14 +15,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Conjure_Wizard_Controller {
 
 	/**
+	 * Main Conjure instance.
+	 *
 	 * @var Conjure
 	 */
 	private $conjure;
 
+	/**
+	 * Constructor.
+	 *
+	 * @param Conjure $conjure Main Conjure instance.
+	 */
 	public function __construct( $conjure ) {
 		$this->conjure = $conjure;
 	}
 
+	/**
+	 * Render the wizard admin page.
+	 *
+	 * @return void
+	 */
 	public function admin_page() {
 		// Strings passed in from the config file.
 		$strings = $this->conjure->strings;
@@ -31,6 +43,16 @@ class Conjure_Wizard_Controller {
 		$page = isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : '';
 		if ( empty( $page ) || $this->conjure->conjure_url !== $page ) {
 			return;
+		}
+
+		// admin_init runs before WordPress checks the page capability, so the
+		// wizard must enforce its own access check here.
+		if ( ! $this->conjure->can_access_wizard() ) {
+			wp_die(
+				esc_html__( 'You do not have permission to access the setup wizard.', 'conjurewp' ),
+				esc_html__( 'Forbidden', 'conjurewp' ),
+				array( 'response' => 403 )
+			);
 		}
 
 		// Ensure steps are initialized first (needed for proper step handling).
@@ -60,8 +82,8 @@ class Conjure_Wizard_Controller {
 		}
 
 		// Get the current step, with fallback to first step if empty or invalid.
-		$step_keys = array_keys( $this->conjure->steps );
-		$default_step = ! empty( $step_keys ) ? $step_keys[0] : '';
+		$step_keys           = array_keys( $this->conjure->steps );
+		$default_step        = ! empty( $step_keys ) ? $step_keys[0] : '';
 		$this->conjure->step = isset( $_GET['step'] ) && ! empty( $_GET['step'] ) ? sanitize_key( $_GET['step'] ) : $default_step;
 
 		// Validate step exists in steps array.
@@ -72,8 +94,7 @@ class Conjure_Wizard_Controller {
 
 		// Force license step if gate is active.
 		if ( $this->conjure->license_gate_active && 'license' !== $this->conjure->step ) {
-			$this->conjure->step   = 'license';
-			$_GET['step'] = 'license';
+			$this->conjure->step = 'license';
 		}
 
 		// Prevent deprecated function calls by removing hooks that use them.
@@ -99,17 +120,17 @@ class Conjure_Wizard_Controller {
 
 		// Enqueue styles.
 		$css_file = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css';
-		$version = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
+		$version  = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
 		wp_enqueue_style( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
 
 		// Enqueue javascript.
-		$js_file = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/js/conjure' . $suffix . '.js';
+		$js_file    = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/js/conjure' . $suffix . '.js';
 		$js_version = file_exists( $js_file ) ? filemtime( $js_file ) : CONJURE_VERSION;
 		wp_enqueue_script( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/js/conjure' . $suffix . '.js', array( 'jquery-core', 'jquery-ui-core' ), $js_version, true );
 
 		$texts = array(
-			'something_went_wrong' => esc_html__( 'Something went wrong. Please refresh the page and try again!', 'ConjureWP' ),
-			'import_partial_failure' => esc_html__( 'Some import steps failed. The content step was not marked complete. Review the log and try again.', 'ConjureWP' ),
+			'something_went_wrong'   => esc_html__( 'Something went wrong. Please refresh the page and try again!', 'conjurewp' ),
+			'import_partial_failure' => esc_html__( 'Some import steps failed. The content step was not marked complete. Review the log and try again.', 'conjurewp' ),
 		);
 
 		// Localise the javascript.
@@ -165,6 +186,11 @@ class Conjure_Wizard_Controller {
 		<?php
 		exit;
 	}
+	/**
+	 * Render the upgrade/license notice.
+	 *
+	 * @return void
+	 */
 	public function show_upgrade_notice() {
 		// Strings passed in from the config file.
 		$strings = $this->conjure->strings;
@@ -177,7 +203,7 @@ class Conjure_Wizard_Controller {
 
 		// Enqueue styles.
 		$css_file = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css';
-		$version = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
+		$version  = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
 		wp_enqueue_style( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
 
 		ob_start();
@@ -189,20 +215,20 @@ class Conjure_Wizard_Controller {
 				<div class="conjure__content--transition">
 					<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'license' ) ), $this->conjure->svg_allowed_html() ); ?>
 					
-					<h1><?php esc_html_e( 'ConjureWP License Required', 'ConjureWP' ); ?></h1>
+					<h1><?php esc_html_e( 'ConjureWP License Required', 'conjurewp' ); ?></h1>
 					
 					<p>
 						<?php
 						printf(
 							/* translators: %s: Theme name */
-							esc_html__( 'ConjureWP is free for open-source themes, but requires a license for commercial/premium themes like %s.', 'ConjureWP' ),
+							esc_html__( 'ConjureWP is free for open-source themes, but requires a license for commercial/premium themes like %s.', 'conjurewp' ),
 							esc_html( $theme_name )
 						);
 						?>
 					</p>
 					
 					<p>
-						<?php esc_html_e( 'To use ConjureWP with your premium theme, please purchase a license or switch to an open-source theme.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'To use ConjureWP with your premium theme, please purchase a license or switch to an open-source theme.', 'conjurewp' ); ?>
 					</p>
 
 				<?php if ( function_exists( 'con_fs' ) ) : ?>
@@ -211,19 +237,19 @@ class Conjure_Wizard_Controller {
 							<div class="conjure__upgrade-actions" style="margin-top: 30px;">
 								<?php if ( ! $fs->is_registered() ) : ?>
 									<a href="<?php echo esc_url( $fs->get_activation_url() ); ?>" class="conjure__button conjure__button--next">
-										<?php esc_html_e( 'Get Started', 'ConjureWP' ); ?>
+										<?php esc_html_e( 'Get Started', 'conjurewp' ); ?>
 									</a>
 								<?php elseif ( ! $fs->has_active_valid_license() ) : ?>
 									<a href="<?php echo esc_url( $fs->get_upgrade_url() ); ?>" class="conjure__button conjure__button--next">
-										<?php esc_html_e( 'Upgrade Now', 'ConjureWP' ); ?>
+										<?php esc_html_e( 'Upgrade Now', 'conjurewp' ); ?>
 									</a>
 								<?php endif; ?>
 							</div>
 						<?php endif; ?>
 					<?php else : ?>
 						<p style="margin-top: 20px; color: #d63638;">
-							<strong><?php esc_html_e( 'Note:', 'ConjureWP' ); ?></strong>
-							<?php esc_html_e( 'Freemius SDK is not properly configured. Please contact the plugin developer.', 'ConjureWP' ); ?>
+							<strong><?php esc_html_e( 'Note:', 'conjurewp' ); ?></strong>
+							<?php esc_html_e( 'Freemius SDK is not properly configured. Please contact the plugin developer.', 'conjurewp' ); ?>
 						</p>
 					<?php endif; ?>
 				</div>
@@ -246,14 +272,14 @@ class Conjure_Wizard_Controller {
 
 		$this->conjure->steps = array(
 			'welcome' => array(
-				'name'    => esc_html__( 'Welcome', 'ConjureWP' ),
+				'name'    => esc_html__( 'Welcome', 'conjurewp' ),
 				'view'    => array( $this, 'welcome' ),
 				'handler' => array( $this, 'welcome_handler' ),
 			),
 		);
 
 		$this->conjure->steps['child'] = array(
-			'name' => esc_html__( 'Child', 'ConjureWP' ),
+			'name' => esc_html__( 'Child', 'conjurewp' ),
 			'view' => array( $this, 'child' ),
 		);
 
@@ -262,7 +288,7 @@ class Conjure_Wizard_Controller {
 
 		if ( $this->conjure->license_step_enabled && ! $has_lifetime_integration ) {
 			$this->conjure->steps['license'] = array(
-				'name' => esc_html__( 'License', 'ConjureWP' ),
+				'name' => esc_html__( 'License', 'conjurewp' ),
 				'view' => array( $this->conjure, 'license' ),
 			);
 		}
@@ -272,19 +298,19 @@ class Conjure_Wizard_Controller {
 
 		if ( $can_auto_install ) {
 			$this->conjure->steps['plugins'] = array(
-				'name' => esc_html__( 'Plugins', 'ConjureWP' ),
+				'name' => esc_html__( 'Plugins', 'conjurewp' ),
 				'view' => array( $this, 'plugins' ),
 			);
 		}
 
 		// Content importer step - either with pre-configured files or manual upload.
 		$this->conjure->steps['content'] = array(
-			'name' => esc_html__( 'Content', 'ConjureWP' ),
+			'name' => esc_html__( 'Content', 'conjurewp' ),
 			'view' => array( $this, 'content' ),
 		);
 
 		$this->conjure->steps['ready'] = array(
-			'name' => esc_html__( 'Ready', 'ConjureWP' ),
+			'name' => esc_html__( 'Ready', 'conjurewp' ),
 			'view' => array( $this, 'ready' ),
 		);
 
@@ -296,6 +322,11 @@ class Conjure_Wizard_Controller {
 		$this->conjure->steps = apply_filters( 'conjure_steps', $this->conjure->steps );
 	}
 
+	/**
+	 * Render the welcome step.
+	 *
+	 * @return void
+	 */
 	public function welcome() {
 
 		// Has this theme been setup yet? Compare this to the option set when you get to the last panel.
@@ -331,7 +362,7 @@ class Conjure_Wizard_Controller {
 		</footer>
 
 		<?php
-		$this->conjure->logger->debug( __( 'The welcome step has been displayed', 'ConjureWP' ) );
+		$this->conjure->logger->debug( __( 'The welcome step has been displayed', 'conjurewp' ) );
 	}
 
 	/**
@@ -372,7 +403,7 @@ class Conjure_Wizard_Controller {
 
 			<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'child' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-			<svg class="icon icon--checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+			<svg class="icon icon--checkmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
 				<circle class="icon--checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="icon--checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
 			</svg>
 
@@ -438,11 +469,11 @@ class Conjure_Wizard_Controller {
 		}
 
 		// Check if we have a selected demo for demo-specific plugins.
-		$selected_demo_index = get_transient( 'conjure_selected_demo_index' );
+		$selected_demo_index = conjurewp_get_selected_demo_index();
 
 		// Validate the selected demo index exists.
 		if ( false !== $selected_demo_index && ! isset( $this->conjure->import_files[ $selected_demo_index ] ) ) {
-			delete_transient( 'conjure_selected_demo_index' );
+			conjurewp_delete_selected_demo_index();
 			$selected_demo_index = false;
 		}
 
@@ -483,7 +514,7 @@ class Conjure_Wizard_Controller {
 
 			<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-			<svg class="icon icon--checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+			<svg class="icon icon--checkmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
 				<circle class="icon--checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="icon--checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
 			</svg>
 
@@ -502,14 +533,19 @@ class Conjure_Wizard_Controller {
 			?>
 			<div class="conjure__demo-selector">
 				<h3 style="margin-bottom: 0.5em; font-weight: 600; font-size: 1.1em;">
-					<?php echo esc_html__( 'Select your demo:', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Select your demo:', 'conjurewp' ); ?>
 				</h3>
 				<p class="conjure__demo-grid-description">
-					<?php echo esc_html__( 'Each demo has different plugin requirements. Choose your demo to see required and recommended plugins.', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Each demo has different plugin requirements. Choose your demo to see required and recommended plugins.', 'conjurewp' ); ?>
 				</p>
 				<div class="conjure__demo-grid">
 					<?php foreach ( $this->conjure->import_files as $index => $import_file ) : ?>
-						<div class="conjure__demo-card js-conjure-demo-card-plugins <?php echo ( $selected_demo_index !== false && $selected_demo_index === $index ) ? 'is-selected' : ''; ?>" data-demo-index="<?php echo esc_attr( $index ); ?>">
+						<?php
+						// Both operands are variables; Yoda ordering does not apply.
+						// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda
+						$is_selected_demo = $selected_demo_index !== false && $selected_demo_index === $index;
+						?>
+						<div class="conjure__demo-card js-conjure-demo-card-plugins <?php echo $is_selected_demo ? 'is-selected' : ''; ?>" data-demo-index="<?php echo esc_attr( $index ); ?>" role="button" tabindex="0" aria-pressed="<?php echo $is_selected_demo ? 'true' : 'false'; ?>">
 							<div class="conjure__demo-card-image">
 								<?php if ( ! empty( $import_file['import_preview_image_url'] ) ) : ?>
 									<img src="<?php echo esc_url( $import_file['import_preview_image_url'] ); ?>" alt="<?php echo esc_attr( $import_file['import_file_name'] ); ?>" loading="lazy">
@@ -530,7 +566,7 @@ class Conjure_Wizard_Controller {
 		<?php endif; ?>
 
 		<?php if ( $count ) { ?>
-			<a id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></a>
+			<button type="button" id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout" aria-expanded="false" aria-controls="conjure_plugins_drawer"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></button>
 		<?php } ?>
 
 	</div>
@@ -539,13 +575,13 @@ class Conjure_Wizard_Controller {
 
 			<?php if ( $count ) : ?>
 
-				<ul class="conjure__drawer conjure__drawer--install-plugins">
+				<ul id="conjure_plugins_drawer" class="conjure__drawer conjure__drawer--install-plugins">
 
 				<?php if ( ! empty( $required_plugins ) ) : ?>
 		<li class="plugin-section-header plugin-section-header--required">
-					<?php echo esc_html__( 'Required Plugins', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Required Plugins', 'conjurewp' ); ?>
 			<span class="plugin-section-header__subtitle">
-					<?php echo esc_html__( 'These plugins are essential for the demo to work correctly', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'These plugins are essential for the demo to work correctly', 'conjurewp' ); ?>
 			</span>
 		</li>
 					<?php
@@ -564,7 +600,7 @@ class Conjure_Wizard_Controller {
 
 						<?php if ( $is_active ) : ?>
 					<span class="badge badge--success">
-							<?php esc_html_e( 'Installed', 'ConjureWP' ); ?>
+							<?php esc_html_e( 'Installed', 'conjurewp' ); ?>
 					</span>
 				<?php endif; ?>
 			</li>
@@ -573,9 +609,9 @@ class Conjure_Wizard_Controller {
 
 				<?php if ( ! empty( $recommended_plugins ) ) : ?>
 		<li class="plugin-section-header plugin-section-header--recommended">
-					<?php echo esc_html__( 'Recommended Plugins', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Recommended Plugins', 'conjurewp' ); ?>
 			<span class="plugin-section-header__subtitle">
-					<?php echo esc_html__( 'Optional plugins that enhance the demo (can be unchecked)', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Optional plugins that enhance the demo (can be unchecked)', 'conjurewp' ); ?>
 			</span>
 		</li>
 					<?php
@@ -594,7 +630,7 @@ class Conjure_Wizard_Controller {
 				
 						<?php if ( $is_active ) : ?>
 					<span class="badge badge--success">
-							<?php esc_html_e( 'Installed', 'ConjureWP' ); ?>
+							<?php esc_html_e( 'Installed', 'conjurewp' ); ?>
 					</span>
 				<?php endif; ?>
 			</label>
@@ -622,7 +658,7 @@ class Conjure_Wizard_Controller {
 		</form>
 
 		<?php
-		$this->conjure->logger->debug( __( 'The plugin installation step has been displayed', 'ConjureWP' ) );
+		$this->conjure->logger->debug( __( 'The plugin installation step has been displayed', 'conjurewp' ) );
 	}
 
 	/**
@@ -640,14 +676,14 @@ class Conjure_Wizard_Controller {
 		}
 
 		// Get the selected demo index from transient or default to 0.
-		$selected_demo_index = get_transient( 'conjure_selected_demo_index' );
+		$selected_demo_index = conjurewp_get_selected_demo_index();
 
 		// If no demo is selected or invalid, use the first demo.
 		if ( false === $selected_demo_index || ! isset( $this->conjure->import_files[ $selected_demo_index ] ) ) {
 			$selected_demo_index = 0;
 			// Store it for consistency.
 			if ( ! empty( $this->conjure->import_files ) ) {
-				set_transient( 'conjure_selected_demo_index', $selected_demo_index, HOUR_IN_SECONDS );
+				conjurewp_set_selected_demo_index( $selected_demo_index );
 			}
 		}
 
@@ -655,8 +691,8 @@ class Conjure_Wizard_Controller {
 			'Content step loading',
 			array(
 				'selected_demo_index' => $selected_demo_index,
-				'total_import_files' => count( $this->conjure->import_files ),
-				'import_files_keys' => ! empty( $this->conjure->import_files ) ? array_keys( $this->conjure->import_files[0] ) : array(),
+				'total_import_files'  => count( $this->conjure->import_files ),
+				'import_files_keys'   => ! empty( $this->conjure->import_files ) ? array_keys( $this->conjure->import_files[0] ) : array(),
 			)
 		);
 
@@ -667,9 +703,9 @@ class Conjure_Wizard_Controller {
 			$this->conjure->logger->error(
 				'Failed to load import data info for content step',
 				array(
-					'selected_index' => $selected_demo_index,
-					'import_files_count' => count( $this->conjure->import_files ),
-					'import_files_empty' => empty( $this->conjure->import_files ),
+					'selected_index'        => $selected_demo_index,
+					'import_files_count'    => count( $this->conjure->import_files ),
+					'import_files_empty'    => empty( $this->conjure->import_files ),
 					'is_manual_upload_mode' => $this->conjure->is_manual_upload_mode(),
 				)
 			);
@@ -707,7 +743,7 @@ class Conjure_Wizard_Controller {
 
 			<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'content' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-			<svg class="icon icon--checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+			<svg class="icon icon--checkmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
 				<circle class="icon--checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="icon--checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
 			</svg>
 
@@ -718,10 +754,10 @@ class Conjure_Wizard_Controller {
 		<?php if ( $this->conjure->is_possible_upgrade() ) : ?>
 			<div class="conjure__notice conjure__notice--warning" style="background: #fff8e5; border-left: 4px solid #dba617; padding: 15px; margin: 20px 0; border-radius: 4px; text-align: left;">
 				<p style="margin: 0 0 0.5em; font-weight: 600;">
-					<?php esc_html_e( 'This site already has content', 'ConjureWP' ); ?>
+					<?php esc_html_e( 'This site already has content', 'conjurewp' ); ?>
 				</p>
 				<p style="margin: 0; font-size: 14px; line-height: 1.6;">
-					<?php esc_html_e( 'Importing a demo can add pages, posts, menus, and media. Take a backup first. Import options below default to a more cautious selection so existing content is less likely to be overwritten.', 'ConjureWP' ); ?>
+					<?php esc_html_e( 'Importing a demo can add pages, posts, menus, and media. Take a backup first. Import options below default to a more cautious selection so existing content is less likely to be overwritten.', 'conjurewp' ); ?>
 				</p>
 			</div>
 		<?php endif; ?>
@@ -745,8 +781,8 @@ class Conjure_Wizard_Controller {
 					<?php
 					printf(
 						/* translators: %s: Link to upgrade page */
-						esc_html__( 'Want to save time? %s for automatic plugin installation.', 'ConjureWP' ),
-						'<a href="' . esc_url( con_fs()->get_upgrade_url() ) . '" style="color: #0073aa; font-weight: 600; text-decoration: underline;">' . esc_html__( 'Upgrade to Premium', 'ConjureWP' ) . '</a>'
+						esc_html__( 'Want to save time? %s for automatic plugin installation.', 'conjurewp' ),
+						'<a href="' . esc_url( con_fs()->get_upgrade_url() ) . '" style="color: #0073aa; font-weight: 600; text-decoration: underline;">' . esc_html__( 'Upgrade to Premium', 'conjurewp' ) . '</a>'
 					);
 					?>
 				</p>
@@ -760,7 +796,7 @@ class Conjure_Wizard_Controller {
 		$server_health->render_complete(
 			array(
 				'show_title'       => true,
-				'title'            => __( 'Server Health Check', 'ConjureWP' ),
+				'title'            => __( 'Server Health Check', 'conjurewp' ),
 				'requirements_url' => '',
 				'theme_name'       => $this->conjure->theme->name,
 			)
@@ -771,14 +807,19 @@ class Conjure_Wizard_Controller {
 
 			<div class="conjure__demo-selector">
 				<h3 style="margin-bottom: 0.5em; font-weight: 600; font-size: 1.1em;">
-					<?php echo esc_html__( 'Select your demo:', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Select your demo:', 'conjurewp' ); ?>
 				</h3>
 				<p class="conjure__demo-grid-description">
-					<?php echo esc_html__( 'Choose which demo content to import.', 'ConjureWP' ); ?>
+					<?php echo esc_html__( 'Choose which demo content to import.', 'conjurewp' ); ?>
 				</p>
 				<div class="conjure__demo-grid">
 					<?php foreach ( $this->conjure->import_files as $index => $import_file ) : ?>
-						<div class="conjure__demo-card js-conjure-demo-card-import <?php echo ( $selected_demo_index !== false && $selected_demo_index === $index ) ? 'is-selected' : ''; ?>" data-demo-index="<?php echo esc_attr( $index ); ?>">
+						<?php
+						// Both operands are variables; Yoda ordering does not apply.
+						// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda
+						$is_selected_demo = $selected_demo_index !== false && $selected_demo_index === $index;
+						?>
+						<div class="conjure__demo-card js-conjure-demo-card-import <?php echo $is_selected_demo ? 'is-selected' : ''; ?>" data-demo-index="<?php echo esc_attr( $index ); ?>" role="button" tabindex="0" aria-pressed="<?php echo $is_selected_demo ? 'true' : 'false'; ?>">
 							<div class="conjure__demo-card-image">
 								<?php if ( ! empty( $import_file['import_preview_image_url'] ) ) : ?>
 									<img src="<?php echo esc_url( $import_file['import_preview_image_url'] ); ?>" alt="<?php echo esc_attr( $import_file['import_file_name'] ); ?>" loading="lazy">
@@ -799,7 +840,7 @@ class Conjure_Wizard_Controller {
 			</div>
 		<?php endif; ?>
 
-			<a id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></a>
+			<button type="button" id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout" aria-expanded="false" aria-controls="conjure_content_drawer"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></button>
 
 		</div>
 
@@ -807,7 +848,7 @@ class Conjure_Wizard_Controller {
 
 			<?php if ( $this->conjure->is_manual_upload_mode() ) : ?>
 
-				<ul class="conjure__drawer conjure__drawer--import-content conjure__drawer--upload js-conjure-drawer-import-content">
+				<ul id="conjure_content_drawer" class="conjure__drawer conjure__drawer--import-content conjure__drawer--upload js-conjure-drawer-import-content">
 					<?php
 					/*
 					 * Output developer-generated markup as-is. We don't wrap this in
@@ -822,7 +863,7 @@ class Conjure_Wizard_Controller {
 
 			<?php else : ?>
 
-			<ul class="conjure__drawer conjure__drawer--import-content conjure__drawer--upload js-conjure-drawer-import-content">
+			<ul id="conjure_content_drawer" class="conjure__drawer conjure__drawer--import-content conjure__drawer--upload js-conjure-drawer-import-content">
 				<?php
 				// Add health telemetry at the top of the drawer.
 				// Hook at line 2574 area for extensibility via conjure_health_telemetry_in_drawer filter.
@@ -857,10 +898,10 @@ class Conjure_Wizard_Controller {
 						$this->conjure->logger->error(
 							'Import steps HTML is empty!',
 							array(
-								'import_info' => $import_info,
+								'import_info'         => $import_info,
 								'selected_demo_index' => $selected_demo_index,
-								'import_files_count' => count( $this->conjure->import_files ),
-								'import_files_data' => ! empty( $this->conjure->import_files[ $selected_demo_index ] ) ? array_keys( $this->conjure->import_files[ $selected_demo_index ] ) : 'index not set',
+								'import_files_count'  => count( $this->conjure->import_files ),
+								'import_files_data'   => ! empty( $this->conjure->import_files[ $selected_demo_index ] ) ? array_keys( $this->conjure->import_files[ $selected_demo_index ] ) : 'index not set',
 							)
 						);
 						?>
@@ -876,7 +917,9 @@ class Conjure_Wizard_Controller {
 						</li>
 						<?php
 					} else {
-						echo wp_kses_post( $import_steps_html );
+						// Built from sanitised plugin options; wp_kses_post() would
+						// strip the inputs/buttons the upload UI depends on.
+						echo $import_steps_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 					}
 				}
 				?>
@@ -893,11 +936,11 @@ class Conjure_Wizard_Controller {
 				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--next button-next" data-callback="install_content">
 					<span class="conjure__button--loading__text"><?php echo esc_html( $import ); ?></span>
 
-					<div class="conjure__progress-bar">
+					<div class="conjure__progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="<?php esc_attr_e( 'Import progress', 'conjurewp' ); ?>">
 						<span class="js-conjure-progress-bar"></span>
 					</div>
 
-					<span class="js-conjure-progress-bar-percentage">0%</span>
+					<span class="js-conjure-progress-bar-percentage" aria-live="polite">0%</span>
 				</a>
 
 				<?php wp_nonce_field( 'conjure' ); ?>
@@ -905,7 +948,7 @@ class Conjure_Wizard_Controller {
 		</form>
 
 		<?php
-		$this->conjure->logger->debug( __( 'The content import step has been displayed', 'ConjureWP' ) );
+		$this->conjure->logger->debug( __( 'The content import step has been displayed', 'conjurewp' ) );
 	}
 
 
@@ -959,22 +1002,22 @@ class Conjure_Wizard_Controller {
 			<p><?php echo wp_kses( $paragraph, $allowed_html_array ); ?></p>
 
 			<div class="conjure__ready-next-steps" style="margin-top: 1.5em; text-align: left; max-width: 36em; margin-left: auto; margin-right: auto;">
-				<p style="font-weight: 600; margin-bottom: 0.5em;"><?php esc_html_e( 'Recommended next steps', 'ConjureWP' ); ?></p>
+				<p style="font-weight: 600; margin-bottom: 0.5em;"><?php esc_html_e( 'Recommended next steps', 'conjurewp' ); ?></p>
 				<ul style="margin: 0 0 1em; padding-left: 1.25em; line-height: 1.6;">
 					<li>
 						<a href="<?php echo esc_url( $steps_url ); ?>">
-							<?php esc_html_e( 'Open the Connector Control Centre', 'ConjureWP' ); ?>
+							<?php esc_html_e( 'Open the Connector Control Centre', 'conjurewp' ); ?>
 						</a>
-						— <?php esc_html_e( 'review sync status, reorder steps, and export settings.', 'ConjureWP' ); ?>
+						— <?php esc_html_e( 'review sync status, reorder steps, and export settings.', 'conjurewp' ); ?>
 					</li>
 					<li>
 						<a href="<?php echo esc_url( $logs_url ); ?>">
-							<?php esc_html_e( 'Review setup logs', 'ConjureWP' ); ?>
+							<?php esc_html_e( 'Review setup logs', 'conjurewp' ); ?>
 						</a>
-						— <?php esc_html_e( 'useful if anything failed during import.', 'ConjureWP' ); ?>
+						— <?php esc_html_e( 'useful if anything failed during import.', 'conjurewp' ); ?>
 					</li>
 					<li>
-						<?php esc_html_e( 'Back up your site before making major content changes.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Back up your site before making major content changes.', 'conjurewp' ); ?>
 					</li>
 				</ul>
 			</div>
@@ -986,13 +1029,13 @@ class Conjure_Wizard_Controller {
 			<a href="<?php echo esc_url( $this->conjure->ready_big_button_url ); ?>" class="conjure__button conjure__button--blue conjure__button--fullwidth conjure__button--popin"><?php echo esc_html( $big_btn ); ?></a>
 
 			<a href="<?php echo esc_url( $steps_url ); ?>" class="conjure__button conjure__button--knockout" style="margin-top: 0.75em;">
-				<?php esc_html_e( 'Manage connectors', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Manage connectors', 'conjurewp' ); ?>
 			</a>
 
 			<?php if ( ! empty( $links ) ) : ?>
-				<a id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></a>
+				<button type="button" id="conjure__drawer-trigger" class="conjure__button conjure__button--knockout" aria-expanded="false" aria-controls="conjure_ready_drawer"><span><?php echo esc_html( $action ); ?></span><span class="chevron"></span></button>
 
-				<ul class="conjure__drawer conjure__drawer--extras">
+				<ul id="conjure_ready_drawer" class="conjure__drawer conjure__drawer--extras">
 
 					<?php foreach ( $links as $link ) : ?>
 						<li><?php echo wp_kses( $link, $allowed_html_array ); ?></li>
@@ -1004,7 +1047,7 @@ class Conjure_Wizard_Controller {
 		</footer>
 
 		<?php
-		$this->conjure->logger->debug( __( 'The final step has been displayed', 'ConjureWP' ) );
+		$this->conjure->logger->debug( __( 'The final step has been displayed', 'conjurewp' ) );
 	}
 
 	/**
@@ -1023,6 +1066,8 @@ class Conjure_Wizard_Controller {
 			'update'   => array(),
 			'activate' => array(),
 		);
+
+		$this->conjure->ensure_demo_plugin_manager();
 
 		if ( ! $this->conjure->demo_plugin_manager ) {
 			$this->conjure->logger->debug( 'Demo plugin manager not available' );

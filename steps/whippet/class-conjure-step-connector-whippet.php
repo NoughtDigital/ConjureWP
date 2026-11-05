@@ -53,28 +53,28 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'asset_unloading'        => array(
-				'label'           => __( 'Enable asset unloading', 'ConjureWP' ),
-				'description'     => __( 'Selectively unload CSS and JavaScript assets on a per-page basis.', 'ConjureWP' ),
+				'label'           => __( 'Enable asset unloading', 'conjurewp' ),
+				'description'     => __( 'Selectively unload CSS and JavaScript assets on a per-page basis.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'disable_emoji'          => array(
-				'label'           => __( 'Disable emoji', 'ConjureWP' ),
-				'description'     => __( 'Remove WordPress emoji scripts and styles for cleaner markup.', 'ConjureWP' ),
+				'label'           => __( 'Disable emoji', 'conjurewp' ),
+				'description'     => __( 'Remove WordPress emoji scripts and styles for cleaner markup.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'disable_embeds'         => array(
-				'label'           => __( 'Disable embeds', 'ConjureWP' ),
-				'description'     => __( 'Remove WordPress oEmbed scripts to reduce page weight.', 'ConjureWP' ),
+				'label'           => __( 'Disable embeds', 'conjurewp' ),
+				'description'     => __( 'Remove WordPress oEmbed scripts to reduce page weight.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'disable_rest_endpoints' => array(
-				'label'           => __( 'Disable REST endpoints', 'ConjureWP' ),
-				'description'     => __( 'Restrict unnecessary REST API endpoints to reduce attack surface.', 'ConjureWP' ),
+				'label'           => __( 'Disable REST endpoints', 'conjurewp' ),
+				'description'     => __( 'Restrict unnecessary REST API endpoints to reduce attack surface.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'script_optimisation'    => array(
-				'label'           => __( 'Script optimisation', 'ConjureWP' ),
-				'description'     => __( 'Optimise script loading with deferred and asynchronous execution.', 'ConjureWP' ),
+				'label'           => __( 'Script optimisation', 'conjurewp' ),
+				'description'     => __( 'Optimise script loading with deferred and asynchronous execution.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Whippet Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Whippet Performance asset unloading and script optimisation settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Whippet Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Whippet Performance asset unloading and script optimisation settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Whippet is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Whippet is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Whippet features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Whippet features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Whippet Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Whippet Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,22 +175,22 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	protected function render_asset_unloading_fields() {
 		$this->render_checkbox_field(
 			'conjure_whippet_enable_asset_unloading',
-			__( 'Enable per-page asset unloading', 'ConjureWP' ),
+			__( 'Enable per-page asset unloading', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_unload_dashicons',
-			__( 'Unload Dashicons on the front end', 'ConjureWP' ),
+			__( 'Unload Dashicons on the front end', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_unload_jquery_migrate',
-			__( 'Unload jQuery Migrate', 'ConjureWP' ),
+			__( 'Unload jQuery Migrate', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_unload_gutenberg_css',
-			__( 'Unload Gutenberg block CSS on non-block pages', 'ConjureWP' ),
+			__( 'Unload Gutenberg block CSS on non-block pages', 'conjurewp' ),
 			false
 		);
 	}
@@ -200,17 +203,17 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	protected function render_disable_emoji_fields() {
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_emoji_scripts',
-			__( 'Remove emoji scripts', 'ConjureWP' ),
+			__( 'Remove emoji scripts', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_emoji_dns_prefetch',
-			__( 'Remove emoji DNS prefetch', 'ConjureWP' ),
+			__( 'Remove emoji DNS prefetch', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_emoji_tinymce',
-			__( 'Remove emoji TinyMCE plugin', 'ConjureWP' ),
+			__( 'Remove emoji TinyMCE plugin', 'conjurewp' ),
 			true
 		);
 	}
@@ -223,17 +226,17 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	protected function render_disable_embeds_fields() {
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_embeds',
-			__( 'Disable WordPress oEmbed', 'ConjureWP' ),
+			__( 'Disable WordPress oEmbed', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_embed_discover',
-			__( 'Disable oEmbed auto-discovery', 'ConjureWP' ),
+			__( 'Disable oEmbed auto-discovery', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_remove_embed_rewrite',
-			__( 'Remove embed rewrite rules', 'ConjureWP' ),
+			__( 'Remove embed rewrite rules', 'conjurewp' ),
 			true
 		);
 	}
@@ -246,27 +249,27 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	protected function render_disable_rest_endpoints_fields() {
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_users_endpoint',
-			__( 'Disable users REST endpoint for non-authenticated requests', 'ConjureWP' ),
+			__( 'Disable users REST endpoint for non-authenticated requests', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_xmlrpc',
-			__( 'Disable XML-RPC', 'ConjureWP' ),
+			__( 'Disable XML-RPC', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_remove_rsd_link',
-			__( 'Remove RSD link from head', 'ConjureWP' ),
+			__( 'Remove RSD link from head', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_remove_wlwmanifest',
-			__( 'Remove Windows Live Writer manifest link', 'ConjureWP' ),
+			__( 'Remove Windows Live Writer manifest link', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_remove_shortlink',
-			__( 'Remove shortlink from head', 'ConjureWP' ),
+			__( 'Remove shortlink from head', 'conjurewp' ),
 			true
 		);
 	}
@@ -279,36 +282,36 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	protected function render_script_optimisation_fields() {
 		$this->render_checkbox_field(
 			'conjure_whippet_defer_scripts',
-			__( 'Defer JavaScript loading', 'ConjureWP' ),
+			__( 'Defer JavaScript loading', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_async_scripts',
-			__( 'Load scripts asynchronously where safe', 'ConjureWP' ),
+			__( 'Load scripts asynchronously where safe', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_remove_query_strings',
-			__( 'Remove query strings from static resources', 'ConjureWP' ),
+			__( 'Remove query strings from static resources', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_whippet_disable_heartbeat',
-			__( 'Disable WordPress heartbeat on front end', 'ConjureWP' ),
+			__( 'Disable WordPress heartbeat on front end', 'conjurewp' ),
 			true
 		);
 
 		$current_frequency = get_option( 'conjure_whippet_heartbeat_admin_frequency', '60' );
 		$frequency_options = array(
-			'15'  => __( '15 seconds (default)', 'ConjureWP' ),
-			'30'  => __( '30 seconds', 'ConjureWP' ),
-			'60'  => __( '60 seconds', 'ConjureWP' ),
-			'120' => __( '120 seconds', 'ConjureWP' ),
+			'15'  => __( '15 seconds (default)', 'conjurewp' ),
+			'30'  => __( '30 seconds', 'conjurewp' ),
+			'60'  => __( '60 seconds', 'conjurewp' ),
+			'120' => __( '120 seconds', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_whippet_heartbeat_admin_frequency" class="conjure__field-label">
-				<?php esc_html_e( 'Admin heartbeat frequency', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Admin heartbeat frequency', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_whippet_heartbeat_admin_frequency" name="conjure_whippet_heartbeat_admin_frequency" class="conjure__select">
 				<?php foreach ( $frequency_options as $val => $label ) : ?>
@@ -350,7 +353,7 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Whippet step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -445,7 +448,7 @@ class Conjure_Step_Connector_Whippet extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

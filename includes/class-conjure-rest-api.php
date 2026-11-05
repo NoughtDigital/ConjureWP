@@ -251,7 +251,7 @@ class Conjure_REST_API {
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return new WP_Error(
 				'rest_forbidden',
-				__( 'You do not have permission to perform this action.', 'ConjureWP' ),
+				__( 'You do not have permission to perform this action.', 'conjurewp' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -273,7 +273,7 @@ class Conjure_REST_API {
 				return new WP_REST_Response(
 					array(
 						'demos'   => array(),
-						'message' => __( 'No demo imports are registered. Use the conjure_import_files filter to register demos.', 'ConjureWP' ),
+						'message' => __( 'No demo imports are registered. Use the conjure_import_files filter to register demos.', 'conjurewp' ),
 					),
 					200
 				);
@@ -300,7 +300,7 @@ class Conjure_REST_API {
 
 			return new WP_Error(
 				'rest_list_demos_error',
-				__( 'An error occurred while listing demos.', 'ConjureWP' ),
+				__( 'An error occurred while listing demos.', 'conjurewp' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -319,7 +319,7 @@ class Conjure_REST_API {
 			if ( empty( $demo ) ) {
 				return new WP_Error(
 					'rest_missing_param',
-					__( 'You must specify a demo using the demo parameter.', 'ConjureWP' ),
+					__( 'You must specify a demo using the demo parameter.', 'conjurewp' ),
 					array( 'status' => 400 )
 				);
 			}
@@ -334,7 +334,7 @@ class Conjure_REST_API {
 			if ( ! $force_health && $health && $health->is_enabled() && ! $health->meets_requirements() ) {
 				return new WP_Error(
 					'rest_server_health',
-					__( 'Server resources are below the recommended levels for importing. Pass force_health=1 to override.', 'ConjureWP' ),
+					__( 'Server resources are below the recommended levels for importing. Pass force_health=1 to override.', 'conjurewp' ),
 					array( 'status' => 412 )
 				);
 			}
@@ -344,7 +344,7 @@ class Conjure_REST_API {
 			if ( empty( $import_files ) ) {
 				return new WP_Error(
 					'rest_no_demos',
-					__( 'No demo imports are registered. Use the conjure_import_files filter to register demos.', 'ConjureWP' ),
+					__( 'No demo imports are registered. Use the conjure_import_files filter to register demos.', 'conjurewp' ),
 					array( 'status' => 404 )
 				);
 			}
@@ -354,13 +354,13 @@ class Conjure_REST_API {
 			if ( false === $selected_index ) {
 				return new WP_Error(
 					'rest_demo_not_found',
-					__( 'The requested demo was not found.', 'ConjureWP' ),
+					__( 'The requested demo was not found.', 'conjurewp' ),
 					array( 'status' => 404 )
 				);
 			}
 
 			$selected_import = $import_files[ $selected_index ];
-			$import_options = array(
+			$import_options  = array(
 				'content'    => ! $request->get_param( 'skip_content' ),
 				'widgets'    => ! $request->get_param( 'skip_widgets' ),
 				'options'    => ! $request->get_param( 'skip_options' ),
@@ -373,7 +373,7 @@ class Conjure_REST_API {
 
 			if ( class_exists( 'Conjure_Connector_Upload_Registry' ) ) {
 				foreach ( Conjure_Connector_Upload_Registry::get_definitions() as $slug => $definition ) {
-					$param = $definition['skip_rest_param'];
+					$param                   = $definition['skip_rest_param'];
 					$import_options[ $slug ] = ! $request->get_param( $param );
 				}
 			}
@@ -393,7 +393,7 @@ class Conjure_REST_API {
 						'async'   => true,
 						'job'     => $job_id,
 						'status'  => 'pending',
-						'message' => __( 'Import queued. Poll /import/status with the job ID. Large demos are more reliable via the wizard AJAX importer.', 'ConjureWP' ),
+						'message' => __( 'Import queued. Poll /import/status with the job ID. Large demos are more reliable via the wizard AJAX importer.', 'conjurewp' ),
 					),
 					202
 				);
@@ -420,7 +420,7 @@ class Conjure_REST_API {
 			return new WP_REST_Response(
 				array(
 					'success' => true,
-					'message' => __( 'Import completed successfully.', 'ConjureWP' ),
+					'message' => __( 'Import completed successfully.', 'conjurewp' ),
 					'demo'    => array(
 						'index' => $selected_index,
 						'name'  => $selected_import['import_file_name'],
@@ -428,7 +428,7 @@ class Conjure_REST_API {
 					),
 					'options' => $import_options,
 					'result'  => $import_result,
-					'note'    => __( 'For large demos, prefer the wizard importer or async=1; synchronous REST imports are not time-chunked.', 'ConjureWP' ),
+					'note'    => __( 'For large demos, prefer the wizard importer or async=1; synchronous REST imports are not time-chunked.', 'conjurewp' ),
 				),
 				200
 			);
@@ -443,7 +443,7 @@ class Conjure_REST_API {
 
 			return new WP_Error(
 				'rest_import_error',
-				conjurewp_safe_error_message( $e, __( 'An error occurred during import.', 'ConjureWP' ) ),
+				conjurewp_safe_error_message( $e, __( 'An error occurred during import.', 'conjurewp' ) ),
 				array( 'status' => 500 )
 			);
 		}
@@ -462,15 +462,16 @@ class Conjure_REST_API {
 		if ( ! is_array( $job ) ) {
 			return new WP_Error(
 				'rest_import_job_not_found',
-				__( 'Import job not found or expired.', 'ConjureWP' ),
+				__( 'Import job not found or expired.', 'conjurewp' ),
 				array( 'status' => 404 )
 			);
 		}
 
+		// phpcs:ignore WordPress.PHP.YodaConditions.NotYoda -- Both sides are dynamic user IDs.
 		if ( ! empty( $job['user_id'] ) && (int) $job['user_id'] !== get_current_user_id() ) {
 			return new WP_Error(
 				'rest_forbidden',
-				__( 'You do not have permission to view this import job.', 'ConjureWP' ),
+				__( 'You do not have permission to view this import job.', 'conjurewp' ),
 				array( 'status' => 403 )
 			);
 		}
@@ -525,7 +526,7 @@ class Conjure_REST_API {
 	 */
 	public function purge_batch( $request ) {
 		if ( ! class_exists( 'Conjure_Import_Batch' ) ) {
-			return new WP_Error( 'unavailable', __( 'Batch module unavailable.', 'ConjureWP' ), array( 'status' => 501 ) );
+			return new WP_Error( 'unavailable', __( 'Batch module unavailable.', 'conjurewp' ), array( 'status' => 501 ) );
 		}
 		$result = Conjure_Import_Batch::purge( $request->get_param( 'batch_id' ) );
 		return new WP_REST_Response( $result, 200 );
@@ -582,7 +583,7 @@ class Conjure_REST_API {
 	 */
 	public function save_blueprint( $request ) {
 		if ( ! class_exists( 'Conjure_Agency' ) ) {
-			return new WP_Error( 'unavailable', __( 'Agency module unavailable.', 'ConjureWP' ), array( 'status' => 501 ) );
+			return new WP_Error( 'unavailable', __( 'Agency module unavailable.', 'conjurewp' ), array( 'status' => 501 ) );
 		}
 		$result = Conjure_Agency::save_blueprint( $request->get_param( 'name' ) );
 		if ( is_wp_error( $result ) ) {

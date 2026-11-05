@@ -349,15 +349,15 @@ class Conjure_Demo_Plugin_Manager {
 				$this->logger->debug(
 					'Demo plugin status',
 					array(
-						'slug'       => $slug,
-						'is_active'  => $is_active,
-						'installed'  => $is_installed,
+						'slug'      => $slug,
+						'is_active' => $is_active,
+						'installed' => $is_installed,
 					)
 				);
 			}
 
-			$plugin['is_active']    = $is_active;
-			$plugin['is_installed'] = $is_installed;
+			$plugin['is_active']     = $is_active;
+			$plugin['is_installed']  = $is_installed;
 			$plugins['all'][ $slug ] = $plugin;
 
 			if ( ! $is_active ) {
@@ -411,21 +411,18 @@ class Conjure_Demo_Plugin_Manager {
 		$normalized = array();
 
 		foreach ( $plugins as $key => $value ) {
-			// Format 1: Simple slug string: array( 'contact-form-7', 'woocommerce' )
+			// Format 1: Simple slug string: array( 'contact-form-7', 'woocommerce' ).
 			if ( is_numeric( $key ) && is_string( $value ) ) {
 				$normalized[ $value ] = array();
-			}
-			// Format 2: Full config with 'slug' key: array( array( 'slug' => 'contact-form-7', 'name' => '...', 'required' => true ) )
-			elseif ( is_numeric( $key ) && is_array( $value ) && isset( $value['slug'] ) ) {
-				$slug = $value['slug'];
+			} elseif ( is_numeric( $key ) && is_array( $value ) && isset( $value['slug'] ) ) {
+				// Format 2: Full config with 'slug' key: array( array( 'slug' => 'contact-form-7', 'name' => '...', 'required' => true ) ).
+				$slug                = $value['slug'];
 				$normalized[ $slug ] = $value;
-			}
-			// Format 3: Slug as key: array( 'woocommerce' => array( 'required' => true ) )
-			elseif ( is_string( $key ) && is_array( $value ) ) {
+			} elseif ( is_string( $key ) && is_array( $value ) ) {
+				// Format 3: Slug as key: array( 'woocommerce' => array( 'required' => true ) ).
 				$normalized[ $key ] = $value;
-			}
-			// Format 4: Already normalized slug only
-			elseif ( is_string( $key ) ) {
+			} elseif ( is_string( $key ) ) {
+				// Format 4: Already normalized slug only.
 				$normalized[ $key ] = array();
 			}
 		}
@@ -475,7 +472,7 @@ class Conjure_Demo_Plugin_Manager {
 		if ( ! current_user_can( 'install_plugins' ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'You do not have permission to install plugins.', 'ConjureWP' ),
+					'message' => __( 'You do not have permission to install plugins.', 'conjurewp' ),
 				)
 			);
 		}
@@ -485,13 +482,13 @@ class Conjure_Demo_Plugin_Manager {
 		if ( empty( $demo_index ) ) {
 			wp_send_json_error(
 				array(
-					'message' => __( 'Demo index not provided.', 'ConjureWP' ),
+					'message' => __( 'Demo index not provided.', 'conjurewp' ),
 				)
 			);
 		}
 
 		$import_files = apply_filters( 'conjure_import_files', array() );
-		$plugins = $this->get_demo_plugins_with_status( $demo_index, $import_files );
+		$plugins      = $this->get_demo_plugins_with_status( $demo_index, $import_files );
 
 		wp_send_json_success(
 			array(
@@ -553,7 +550,7 @@ class Conjure_Demo_Plugin_Manager {
 				'required_plugins_inactive',
 				sprintf(
 					/* translators: %s: comma-separated list of plugin names */
-					__( 'The following required plugins must be activated before importing: %s', 'ConjureWP' ),
+					__( 'The following required plugins must be activated before importing: %s', 'conjurewp' ),
 					implode( ', ', $inactive_plugins )
 				)
 			);

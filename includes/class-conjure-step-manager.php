@@ -63,13 +63,13 @@ class Conjure_Step_Manager {
 	 * @param string $step_key The step key to mark as completed.
 	 */
 	public function mark_step_completed( $step_key ) {
-		$step_states = get_option( 'conjure_' . $this->conjure->slug . '_step_completion', array() );
+		$step_states              = get_option( 'conjure_' . $this->conjure->slug . '_step_completion', array() );
 		$step_states[ $step_key ] = time();
 		update_option( 'conjure_' . $this->conjure->slug . '_step_completion', $step_states );
 
 		$this->logger->info(
 			/* translators: %s: Step key identifier. */
-			sprintf( __( 'Step "%s" marked as completed', 'ConjureWP' ), $step_key ),
+			sprintf( __( 'Step "%s" marked as completed', 'conjurewp' ), $step_key ),
 			array( 'step' => $step_key )
 		);
 	}
@@ -88,7 +88,7 @@ class Conjure_Step_Manager {
 
 			$this->logger->info(
 				/* translators: %s: Step key identifier. */
-				sprintf( __( 'Step "%s" reset for rerunning', 'ConjureWP' ), $step_key ),
+				sprintf( __( 'Step "%s" reset for rerunning', 'conjurewp' ), $step_key ),
 				array( 'step' => $step_key )
 			);
 		}
@@ -101,7 +101,7 @@ class Conjure_Step_Manager {
 		delete_option( 'conjure_' . $this->conjure->slug . '_step_completion' );
 		delete_option( 'conjure_' . $this->conjure->slug . '_completed' );
 
-		$this->logger->info( __( 'All Conjure steps have been reset', 'ConjureWP' ) );
+		$this->logger->info( __( 'All Conjure steps have been reset', 'conjurewp' ) );
 	}
 
 	/**
@@ -123,10 +123,10 @@ class Conjure_Step_Manager {
 		$wp_admin_bar->add_node(
 			array(
 				'id'    => 'conjure-rerun',
-				'title' => '<span class="ab-icon dashicons-update"></span><span class="ab-label">' . esc_html__( 'Conjure WP', 'ConjureWP' ) . '</span>',
+				'title' => '<span class="ab-icon dashicons-update"></span><span class="ab-label">' . esc_html__( 'Conjure WP', 'conjurewp' ) . '</span>',
 				'href'  => $this->conjure->get_wizard_url(),
 				'meta'  => array(
-					'title' => esc_html__( 'Rerun Conjure WP steps', 'ConjureWP' ),
+					'title' => esc_html__( 'Rerun Conjure WP steps', 'conjurewp' ),
 				),
 			)
 		);
@@ -158,7 +158,7 @@ class Conjure_Step_Manager {
 			}
 
 			$is_completed = isset( $step_states[ $step_key ] ) && $step_states[ $step_key ];
-			$status_icon = $is_completed ? '✓' : '○';
+			$status_icon  = $is_completed ? '✓' : '○';
 
 			$wp_admin_bar->add_node(
 				array(
@@ -173,7 +173,7 @@ class Conjure_Step_Manager {
 					'meta'   => array(
 						'title' => sprintf(
 							/* translators: %s: step name */
-							esc_html__( 'Reset and rerun: %s', 'ConjureWP' ),
+							esc_html__( 'Reset and rerun: %s', 'conjurewp' ),
 							$step_label
 						),
 					),
@@ -199,14 +199,14 @@ class Conjure_Step_Manager {
 			array(
 				'parent' => 'conjure-rerun',
 				'id'     => 'conjure-reset-all',
-				'title'  => '↻ ' . esc_html__( 'Reset All Steps', 'ConjureWP' ),
+				'title'  => '↻ ' . esc_html__( 'Reset All Steps', 'conjurewp' ),
 				'href'   => wp_nonce_url(
 					admin_url( '?conjure_reset_step=all' ),
 					'conjure_reset_step_all',
 					'_conjure_nonce'
 				),
 				'meta'   => array(
-					'title' => esc_html__( 'Reset all steps and rerun complete onboarding', 'ConjureWP' ),
+					'title' => esc_html__( 'Reset all steps and rerun complete onboarding', 'conjurewp' ),
 				),
 			)
 		);
@@ -216,10 +216,10 @@ class Conjure_Step_Manager {
 			array(
 				'parent' => 'conjure-rerun',
 				'id'     => 'conjure-open-wizard',
-				'title'  => '→ ' . esc_html__( 'Open Wizard', 'ConjureWP' ),
+				'title'  => '→ ' . esc_html__( 'Open Wizard', 'conjurewp' ),
 				'href'   => $this->conjure->get_wizard_url(),
 				'meta'   => array(
-					'title' => esc_html__( 'Open Conjure WP setup wizard', 'ConjureWP' ),
+					'title' => esc_html__( 'Open Conjure WP setup wizard', 'conjurewp' ),
 				),
 			)
 		);
@@ -239,25 +239,25 @@ class Conjure_Step_Manager {
 		// Verify nonce.
 		$nonce = isset( $_GET['_conjure_nonce'] ) ? sanitize_text_field( wp_unslash( $_GET['_conjure_nonce'] ) ) : '';
 		if ( ! $nonce || ! wp_verify_nonce( $nonce, 'conjure_reset_step_' . $step ) ) {
-			wp_die( esc_html__( 'Security check failed.', 'ConjureWP' ) );
+			wp_die( esc_html__( 'Security check failed.', 'conjurewp' ) );
 		}
 
 		// Check permissions.
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You do not have permission to perform this action.', 'ConjureWP' ) );
+			wp_die( esc_html__( 'You do not have permission to perform this action.', 'conjurewp' ) );
 		}
 
 		// Handle reset.
 		if ( 'all' === $step ) {
 			$this->reset_all_steps();
 			$redirect_url = $this->conjure->get_wizard_url();
-			$message = __( 'All steps have been reset. You can now rerun the complete onboarding.', 'ConjureWP' );
+			$message      = __( 'All steps have been reset. You can now rerun the complete onboarding.', 'conjurewp' );
 		} else {
 			$this->reset_step( $step );
 			$redirect_url = $this->conjure->get_wizard_url( array( 'step' => $step ) );
-			$message = sprintf(
+			$message      = sprintf(
 				/* translators: %s: step name */
-				__( 'Step "%s" has been reset. You can now rerun this step.', 'ConjureWP' ),
+				__( 'Step "%s" has been reset. You can now rerun this step.', 'conjurewp' ),
 				ucfirst( str_replace( '_', ' ', $step ) )
 			);
 		}
@@ -280,7 +280,7 @@ class Conjure_Step_Manager {
 			delete_transient( 'conjure_admin_notice' );
 			?>
 			<div class="notice notice-success is-dismissible">
-				<p><strong><?php echo esc_html__( 'Conjure WP:', 'ConjureWP' ); ?></strong> <?php echo esc_html( $message ); ?></p>
+				<p><strong><?php echo esc_html__( 'Conjure WP:', 'conjurewp' ); ?></strong> <?php echo esc_html( $message ); ?></p>
 			</div>
 			<?php
 		}

@@ -50,7 +50,7 @@ class Conjure_Server_Health {
 		$this->enabled = apply_filters( 'conjure_server_health_enabled', true );
 
 		// Allow themes/plugins to override default requirements.
-		$min_memory = apply_filters( 'conjure_server_health_min_memory', $min_memory );
+		$min_memory    = apply_filters( 'conjure_server_health_min_memory', $min_memory );
 		$min_execution = apply_filters( 'conjure_server_health_min_execution', $min_execution );
 
 		// Validate and sanitize inputs.
@@ -104,7 +104,7 @@ class Conjure_Server_Health {
 			return true;
 		}
 
-		$memory_limit = $this->get_memory_limit_value();
+		$memory_limit  = $this->get_memory_limit_value();
 		$max_execution = $this->get_max_execution_value();
 
 		return ( $memory_limit >= $this->min_memory_limit && $max_execution >= $this->min_execution_time );
@@ -174,7 +174,7 @@ class Conjure_Server_Health {
 		$memory_limit = ini_get( 'memory_limit' );
 
 		if ( ! $memory_limit ) {
-			return __( 'N/A', 'ConjureWP' );
+			return __( 'N/A', 'conjurewp' );
 		}
 
 		return $memory_limit;
@@ -205,7 +205,7 @@ class Conjure_Server_Health {
 		$max_execution = ini_get( 'max_execution_time' );
 
 		if ( ! $max_execution ) {
-			return __( 'N/A', 'ConjureWP' );
+			return __( 'N/A', 'conjurewp' );
 		}
 
 		return $max_execution . 's';
@@ -220,7 +220,7 @@ class Conjure_Server_Health {
 		$max_execution = ini_get( 'max_execution_time' );
 
 		if ( ! $max_execution ) {
-			return '<span class="below-req">' . esc_html__( 'N/A', 'ConjureWP' ) . '</span>';
+			return '<span class="below-req">' . esc_html__( 'N/A', 'conjurewp' ) . '</span>';
 		}
 
 		if ( $max_execution < $this->min_execution_time ) {
@@ -241,7 +241,7 @@ class Conjure_Server_Health {
 		$version = $wpdb->db_version();
 
 		// Sanitize output.
-		return $version ? sanitize_text_field( $version ) : __( 'N/A', 'ConjureWP' );
+		return $version ? sanitize_text_field( $version ) : __( 'N/A', 'conjurewp' );
 	}
 
 	/**
@@ -253,24 +253,24 @@ class Conjure_Server_Health {
 	public function format_filesize( $raw_size ) {
 		// Validate input.
 		if ( ! is_numeric( $raw_size ) || $raw_size < 0 ) {
-			return __( 'unknown', 'ConjureWP' );
+			return __( 'unknown', 'conjurewp' );
 		}
 
 		$raw_size = absint( $raw_size );
 
 		if ( $raw_size / 1099511627776 > 1 ) {
-			return number_format_i18n( $raw_size / 1099511627776, 1 ) . ' ' . __( 'TiB', 'ConjureWP' );
+			return number_format_i18n( $raw_size / 1099511627776, 1 ) . ' ' . __( 'TiB', 'conjurewp' );
 		} elseif ( $raw_size / 1073741824 > 1 ) {
-			return number_format_i18n( $raw_size / 1073741824, 1 ) . ' ' . __( 'GiB', 'ConjureWP' );
+			return number_format_i18n( $raw_size / 1073741824, 1 ) . ' ' . __( 'GiB', 'conjurewp' );
 		} elseif ( $raw_size / 1048576 > 1 ) {
-			return number_format_i18n( $raw_size / 1048576, 1 ) . ' ' . __( 'MiB', 'ConjureWP' );
+			return number_format_i18n( $raw_size / 1048576, 1 ) . ' ' . __( 'MiB', 'conjurewp' );
 		} elseif ( $raw_size / 1024 > 1 ) {
-			return number_format_i18n( $raw_size / 1024, 1 ) . ' ' . __( 'KiB', 'ConjureWP' );
+			return number_format_i18n( $raw_size / 1024, 1 ) . ' ' . __( 'KiB', 'conjurewp' );
 		} elseif ( $raw_size > 1 ) {
-			return number_format_i18n( $raw_size, 0 ) . ' ' . __( 'bytes', 'ConjureWP' );
+			return number_format_i18n( $raw_size, 0 ) . ' ' . __( 'bytes', 'conjurewp' );
 		}
 
-		return __( 'unknown', 'ConjureWP' );
+		return __( 'unknown', 'conjurewp' );
 	}
 
 	/**
@@ -280,12 +280,12 @@ class Conjure_Server_Health {
 	 */
 	public function get_health_info() {
 		return array(
-			'meets_requirements' => $this->meets_requirements(),
-			'memory_limit'       => $this->get_memory_limit(),
-			'memory_limit_value' => $this->get_memory_limit_value(),
-			'max_execution'      => $this->get_max_execution_time(),
+			'meets_requirements'  => $this->meets_requirements(),
+			'memory_limit'        => $this->get_memory_limit(),
+			'memory_limit_value'  => $this->get_memory_limit_value(),
+			'max_execution'       => $this->get_max_execution_time(),
 			'max_execution_value' => $this->get_max_execution_value(),
-			'mysql_version'      => $this->get_mysql_version(),
+			'mysql_version'       => $this->get_mysql_version(),
 		);
 	}
 
@@ -303,12 +303,12 @@ class Conjure_Server_Health {
 
 		$defaults = array(
 			'show_title'       => true,
-			'title'            => __( 'Server Health Check', 'ConjureWP' ),
+			'title'            => __( 'Server Health Check', 'conjurewp' ),
 			'requirements_url' => '',
 			'theme_name'       => '',
 		);
 
-		$args = wp_parse_args( $args, $defaults );
+		$args               = wp_parse_args( $args, $defaults );
 		$meets_requirements = $this->meets_requirements();
 
 		ob_start();
@@ -325,22 +325,22 @@ class Conjure_Server_Health {
 			<div class="server-health-content" id="server-health-content">
 				<?php if ( $meets_requirements ) : ?>
 					<p id="check-req">
-						<strong><?php esc_html_e( 'Meets Requirements', 'ConjureWP' ); ?></strong>, 
-						<?php esc_html_e( 'setup & import functions will operate smoothly.', 'ConjureWP' ); ?>
+						<strong><?php esc_html_e( 'Meets Requirements', 'conjurewp' ); ?></strong>,
+						<?php esc_html_e( 'setup & import functions will operate smoothly.', 'conjurewp' ); ?>
 					</p>
 			<?php else : ?>
 				<p id="check-req">
-					<strong><?php esc_html_e( 'Server Resources Low', 'ConjureWP' ); ?></strong><br />
+					<strong><?php esc_html_e( 'Server Resources Low', 'conjurewp' ); ?></strong><br />
 					<?php
 					if ( ! empty( $args['requirements_url'] ) && filter_var( $args['requirements_url'], FILTER_VALIDATE_URL ) ) {
 						echo wp_kses(
 							sprintf(
 								/* translators: %s: link to theme requirements documentation */
-								__( 'Your server may experience timeout issues during import. Please review the %s to ensure a smooth setup.', 'ConjureWP' ),
-								'<a href="' . esc_url( $args['requirements_url'] ) . '" target="_blank" rel="noopener noreferrer"><em>' . esc_html__( 'recommended requirements', 'ConjureWP' ) . '</em></a>'
+								__( 'Your server may experience timeout issues during import. Please review the %s to ensure a smooth setup.', 'conjurewp' ),
+								'<a href="' . esc_url( $args['requirements_url'] ) . '" target="_blank" rel="noopener noreferrer"><em>' . esc_html__( 'recommended requirements', 'conjurewp' ) . '</em></a>'
 							),
 							array(
-								'a' => array(
+								'a'  => array(
 									'href'   => array(),
 									'target' => array(),
 									'rel'    => array(),
@@ -349,32 +349,32 @@ class Conjure_Server_Health {
 							)
 						);
 					} else {
-						esc_html_e( 'Your server may experience timeout issues during import. Consider increasing PHP memory and execution time limits.', 'ConjureWP' );
+						esc_html_e( 'Your server may experience timeout issues during import. Consider increasing PHP memory and execution time limits.', 'conjurewp' );
 					}
 					?>
 				</p>
 			<?php endif; ?>
 
 				<?php
-				$memory_limit = $this->get_memory_limit_value();
+				$memory_limit  = $this->get_memory_limit_value();
 				$max_execution = $this->get_max_execution_value();
 				$mysql_version = $this->get_mysql_version();
 				?>
 				<ul class="server-info">
 					<li>
-						<span class="server-feature"><?php esc_html_e( 'PHP Memory Limit', 'ConjureWP' ); ?></span>
+						<span class="server-feature"><?php esc_html_e( 'PHP Memory Limit', 'conjurewp' ); ?></span>
 						<span class="server-value health-metric-value-memory" data-current="<?php echo esc_attr( $memory_limit ); ?>" data-min="<?php echo esc_attr( $this->min_memory_limit ); ?>">
 							<?php echo wp_kses_post( $this->get_memory_limit_html() ); ?>
 						</span>
 					</li>
 					<li>
-						<span class="server-feature"><?php esc_html_e( 'PHP Max Execution Time', 'ConjureWP' ); ?></span>
+						<span class="server-feature"><?php esc_html_e( 'PHP Max Execution Time', 'conjurewp' ); ?></span>
 						<span class="server-value health-metric-value-execution" data-current="<?php echo esc_attr( $max_execution ); ?>" data-min="<?php echo esc_attr( $this->min_execution_time ); ?>">
 							<?php echo wp_kses_post( $this->get_max_execution_time_html() ); ?>
 						</span>
 					</li>
 					<li>
-						<span class="server-feature"><?php esc_html_e( 'MySQL Version', 'ConjureWP' ); ?></span>
+						<span class="server-feature"><?php esc_html_e( 'MySQL Version', 'conjurewp' ); ?></span>
 						<span class="server-value health-metric-value-mysql">
 							<span class="meets-req"><?php echo esc_html( $mysql_version ); ?></span>
 						</span>
@@ -393,7 +393,7 @@ class Conjure_Server_Health {
 	 * @return string Empty string.
 	 */
 	public function get_health_check_styles() {
-		// Styles are now in assets/scss/modules/_server-health.scss
+		// Styles are now in assets/scss/modules/_server-health.scss.
 		return '';
 	}
 
@@ -419,7 +419,7 @@ class Conjure_Server_Health {
 			return $bottlenecks;
 		}
 
-		$memory_limit = $this->get_memory_limit_value();
+		$memory_limit  = $this->get_memory_limit_value();
 		$max_execution = $this->get_max_execution_value();
 
 		if ( $memory_limit < $this->min_memory_limit ) {
@@ -440,7 +440,7 @@ class Conjure_Server_Health {
 	 */
 	public function get_remediation_links() {
 		$bottlenecks = $this->get_bottlenecks();
-		$links = array();
+		$links       = array();
 
 		if ( empty( $bottlenecks ) ) {
 			return $links;
@@ -450,7 +450,7 @@ class Conjure_Server_Health {
 			switch ( $bottleneck ) {
 				case 'memory':
 					$links[] = array(
-						'title' => __( 'How to increase PHP memory limit', 'ConjureWP' ),
+						'title' => __( 'How to increase PHP memory limit', 'conjurewp' ),
 						'url'   => 'https://wordpress.org/documentation/article/editing-wp-config-php/#increase-memory-allocated-to-php',
 						'type'  => 'memory',
 					);
@@ -458,7 +458,7 @@ class Conjure_Server_Health {
 
 				case 'execution_time':
 					$links[] = array(
-						'title' => __( 'How to increase PHP max execution time', 'ConjureWP' ),
+						'title' => __( 'How to increase PHP max execution time', 'conjurewp' ),
 						'url'   => 'https://wordpress.org/support/article/common-wordpress-errors/#maximum-execution-time-exceeded',
 						'type'  => 'execution_time',
 					);
@@ -481,24 +481,24 @@ class Conjure_Server_Health {
 			);
 		}
 
-		$memory_limit = $this->get_memory_limit_value();
-		$max_execution = $this->get_max_execution_value();
-		$bottlenecks = $this->get_bottlenecks();
+		$memory_limit      = $this->get_memory_limit_value();
+		$max_execution     = $this->get_max_execution_value();
+		$bottlenecks       = $this->get_bottlenecks();
 		$remediation_links = $this->get_remediation_links();
 
 		return array(
 			'enabled'            => true,
 			'meets_requirements' => $this->meets_requirements(),
 			'memory_limit'       => array(
-				'value'      => $memory_limit,
-				'formatted'  => $this->get_memory_limit(),
-				'meets_req'  => $memory_limit >= $this->min_memory_limit,
+				'value'        => $memory_limit,
+				'formatted'    => $this->get_memory_limit(),
+				'meets_req'    => $memory_limit >= $this->min_memory_limit,
 				'min_required' => $this->min_memory_limit,
 			),
 			'max_execution'      => array(
-				'value'      => $max_execution,
-				'formatted'  => $this->get_max_execution_time(),
-				'meets_req'  => $max_execution >= $this->min_execution_time,
+				'value'        => $max_execution,
+				'formatted'    => $this->get_max_execution_time(),
+				'meets_req'    => $max_execution >= $this->min_execution_time,
 				'min_required' => $this->min_execution_time,
 			),
 			'mysql_version'      => $this->get_mysql_version(),

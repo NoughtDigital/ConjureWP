@@ -50,7 +50,7 @@ class Conjure_Theme_Plugins {
 	 */
 	public static function get_theme_plugin_dir() {
 		$plugin_dir_name = apply_filters( 'conjurewp_theme_plugin_dir', self::PLUGIN_DIR );
-		$theme_dirs = array( get_template_directory() );
+		$theme_dirs      = array( get_template_directory() );
 
 		if ( function_exists( 'conjurewp_is_plugin_runtime' ) && ! conjurewp_is_plugin_runtime() && function_exists( 'conjurewp_get_theme_embed_root' ) && function_exists( 'conjurewp_get_theme_embed_roots' ) ) {
 			$resolved_root = conjurewp_get_theme_embed_root();
@@ -167,14 +167,14 @@ class Conjure_Theme_Plugins {
 		if ( ! isset( $config['plugins'] ) ) {
 			return new WP_Error(
 				'missing_plugins_array',
-				__( 'Configuration must contain a "plugins" array.', 'ConjureWP' )
+				__( 'Configuration must contain a "plugins" array.', 'conjurewp' )
 			);
 		}
 
 		if ( ! is_array( $config['plugins'] ) ) {
 			return new WP_Error(
 				'invalid_plugins_type',
-				__( 'The "plugins" key must be an array.', 'ConjureWP' )
+				__( 'The "plugins" key must be an array.', 'conjurewp' )
 			);
 		}
 
@@ -185,7 +185,7 @@ class Conjure_Theme_Plugins {
 					'invalid_plugin_entry',
 					sprintf(
 						/* translators: %d: Plugin index */
-						__( 'Plugin at index %d must be an object/array.', 'ConjureWP' ),
+						__( 'Plugin at index %d must be an object/array.', 'conjurewp' ),
 						$index
 					)
 				);
@@ -199,7 +199,7 @@ class Conjure_Theme_Plugins {
 						'missing_required_field',
 						sprintf(
 							/* translators: 1: field name, 2: plugin index */
-							__( 'Plugin at index %2$d is missing required "%1$s" field.', 'ConjureWP' ),
+							__( 'Plugin at index %2$d is missing required "%1$s" field.', 'conjurewp' ),
 							$field,
 							$index
 						)
@@ -213,7 +213,7 @@ class Conjure_Theme_Plugins {
 					'invalid_field_type',
 					sprintf(
 						/* translators: %d: Plugin index */
-						__( 'Plugin at index %d has invalid "slug" field type (must be string).', 'ConjureWP' ),
+						__( 'Plugin at index %d has invalid "slug" field type (must be string).', 'conjurewp' ),
 						$index
 					)
 				);
@@ -225,7 +225,7 @@ class Conjure_Theme_Plugins {
 					'invalid_field_type',
 					sprintf(
 						/* translators: %d: Plugin index */
-						__( 'Plugin at index %d has invalid "required" field type (must be boolean).', 'ConjureWP' ),
+						__( 'Plugin at index %d has invalid "required" field type (must be boolean).', 'conjurewp' ),
 						$index
 					)
 				);
@@ -236,7 +236,7 @@ class Conjure_Theme_Plugins {
 					'invalid_field_type',
 					sprintf(
 						/* translators: %d: Plugin index */
-						__( 'Plugin at index %d has invalid "url" field type (must be string).', 'ConjureWP' ),
+						__( 'Plugin at index %d has invalid "url" field type (must be string).', 'conjurewp' ),
 						$index
 					)
 				);
@@ -259,7 +259,7 @@ class Conjure_Theme_Plugins {
 		}
 
 		$plugin_dir = self::get_theme_plugin_dir();
-		$plugins = array();
+		$plugins    = array();
 
 		foreach ( $config['plugins'] as $plugin ) {
 			// Validate required fields.
@@ -288,10 +288,11 @@ class Conjure_Theme_Plugins {
 			// Check plugin source: bundled ZIP, external URL, or WordPress.org.
 			if ( ! empty( $plugin['file'] ) ) {
 				// Option 1: Bundled plugin - ZIP file in theme directory.
-				$plugin_file = trailingslashit( $plugin_dir ) . $plugin['file'];
+				// basename() prevents plugins.json from reading outside the bundle.
+				$plugin_file = trailingslashit( $plugin_dir ) . wp_basename( (string) $plugin['file'] );
 
-				if ( file_exists( $plugin_file ) ) {
-					$plugin_config['source'] = $plugin_file;
+				if ( file_exists( $plugin_file ) && ( ! function_exists( 'conjurewp_path_is_inside' ) || conjurewp_path_is_inside( $plugin_file, $plugin_dir ) ) ) {
+					$plugin_config['source']  = $plugin_file;
 					$plugin_config['bundled'] = true;
 				} else {
 					Conjure_Logger::get_instance()->warning(
@@ -332,7 +333,7 @@ class Conjure_Theme_Plugins {
 					continue;
 				}
 
-				$plugin_config['source'] = $url;
+				$plugin_config['source']   = $url;
 				$plugin_config['external'] = true;
 
 				// Store additional URL info if provided.
@@ -439,7 +440,7 @@ class Conjure_Theme_Plugins {
 	 */
 	public static function validate_config( $json_file ) {
 		if ( ! file_exists( $json_file ) ) {
-			return new WP_Error( 'file_not_found', __( 'Configuration file not found.', 'ConjureWP' ) );
+			return new WP_Error( 'file_not_found', __( 'Configuration file not found.', 'conjurewp' ) );
 		}
 
 		$content = file_get_contents( $json_file );
@@ -452,15 +453,15 @@ class Conjure_Theme_Plugins {
 				'invalid_json',
 				sprintf(
 					/* translators: %s: JSON error message */
-					__( 'Invalid JSON: %s', 'ConjureWP' ),
-					function_exists( 'conjurewp_json_decode' ) ? __( 'JSON is invalid or too deeply nested.', 'ConjureWP' ) : json_last_error_msg()
+					__( 'Invalid JSON: %s', 'conjurewp' ),
+					function_exists( 'conjurewp_json_decode' ) ? __( 'JSON is invalid or too deeply nested.', 'conjurewp' ) : json_last_error_msg()
 				)
 			);
 		}
 
 		// Validate structure.
 		if ( empty( $config['plugins'] ) || ! is_array( $config['plugins'] ) ) {
-			return new WP_Error( 'invalid_structure', __( 'Configuration must contain a "plugins" array.', 'ConjureWP' ) );
+			return new WP_Error( 'invalid_structure', __( 'Configuration must contain a "plugins" array.', 'conjurewp' ) );
 		}
 
 		$errors = array();
@@ -469,7 +470,7 @@ class Conjure_Theme_Plugins {
 			if ( empty( $plugin['slug'] ) ) {
 				$errors[] = sprintf(
 					/* translators: %d: Plugin index */
-					__( 'Plugin at index %d is missing required "slug" field.', 'ConjureWP' ),
+					__( 'Plugin at index %d is missing required "slug" field.', 'conjurewp' ),
 					$index
 				);
 			}
@@ -477,7 +478,7 @@ class Conjure_Theme_Plugins {
 			if ( empty( $plugin['name'] ) ) {
 				$errors[] = sprintf(
 					/* translators: %d: Plugin index */
-					__( 'Plugin at index %d is missing required "name" field.', 'ConjureWP' ),
+					__( 'Plugin at index %d is missing required "name" field.', 'conjurewp' ),
 					$index
 				);
 			}
@@ -527,23 +528,23 @@ class Conjure_Theme_Plugins {
 		// Check if plugin directory exists.
 		$plugin_dir = self::get_theme_plugin_dir();
 		if ( ! $plugin_dir ) {
-			$result['valid'] = false;
-			$result['errors'][] = __( 'Theme plugin directory not found. Create a "ConjureWP-plugins" folder in your theme.', 'ConjureWP' );
+			$result['valid']    = false;
+			$result['errors'][] = __( 'Theme plugin directory not found. Create a "ConjureWP-plugins" folder in your theme.', 'conjurewp' );
 			return $result;
 		}
 
 		// Check if config file exists.
 		$config_file = trailingslashit( $plugin_dir ) . self::CONFIG_FILE;
 		if ( ! file_exists( $config_file ) ) {
-			$result['valid'] = false;
-			$result['errors'][] = __( 'Configuration file (plugins.json) not found in plugin directory.', 'ConjureWP' );
+			$result['valid']    = false;
+			$result['errors'][] = __( 'Configuration file (plugins.json) not found in plugin directory.', 'conjurewp' );
 			return $result;
 		}
 
 		// Validate configuration.
 		$validation = self::validate_config( $config_file );
 		if ( is_wp_error( $validation ) ) {
-			$result['valid'] = false;
+			$result['valid']    = false;
 			$result['errors'][] = $validation->get_error_message();
 			return $result;
 		}
@@ -558,7 +559,7 @@ class Conjure_Theme_Plugins {
 				if ( ! file_exists( $plugin['source'] ) ) {
 					$result['warnings'][] = sprintf(
 						/* translators: 1: plugin name, 2: file path */
-						__( 'Plugin "%1$s": Bundled file not found at %2$s', 'ConjureWP' ),
+						__( 'Plugin "%1$s": Bundled file not found at %2$s', 'conjurewp' ),
 						$plugin['name'],
 						$plugin['source']
 					);
@@ -567,18 +568,31 @@ class Conjure_Theme_Plugins {
 
 			// Check external URL accessibility.
 			if ( ! empty( $plugin['external'] ) ) {
-				$response = wp_remote_head( $plugin['source'], array( 'timeout' => 5 ) );
+				if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+					$validated = conjurewp_validate_remote_url( $plugin['source'] );
+					if ( is_wp_error( $validated ) ) {
+						$result['warnings'][] = sprintf(
+							/* translators: 1: plugin name, 2: error message */
+							__( 'Plugin "%1$s": URL rejected - %2$s', 'conjurewp' ),
+							$plugin['name'],
+							$validated->get_error_message()
+						);
+						continue;
+					}
+				}
+
+				$response = conjurewp_safe_remote_head( $plugin['source'], array( 'timeout' => 5 ) );
 				if ( is_wp_error( $response ) ) {
 					$result['warnings'][] = sprintf(
 						/* translators: 1: plugin name, 2: error message */
-						__( 'Plugin "%1$s": URL not accessible - %2$s', 'ConjureWP' ),
+						__( 'Plugin "%1$s": URL not accessible - %2$s', 'conjurewp' ),
 						$plugin['name'],
 						$response->get_error_message()
 					);
 				} elseif ( 200 !== wp_remote_retrieve_response_code( $response ) ) {
 					$result['warnings'][] = sprintf(
 						/* translators: 1: plugin name, 2: HTTP code */
-						__( 'Plugin "%1$s": URL returned HTTP %2$d', 'ConjureWP' ),
+						__( 'Plugin "%1$s": URL returned HTTP %2$d', 'conjurewp' ),
 						$plugin['name'],
 						wp_remote_retrieve_response_code( $response )
 					);

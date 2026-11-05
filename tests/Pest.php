@@ -21,7 +21,7 @@ use Tests\TestCase;
 |
 */
 
-uses(TestCase::class)->in('Feature', 'Unit');
+uses(TestCase::class)->in('Feature', 'Unit', 'Integration');
 
 /*
 |--------------------------------------------------------------------------
@@ -61,6 +61,12 @@ if ( ! function_exists( 'add_action' ) ) {
 }
 if (!function_exists('do_action')) {
     function do_action() {}
+}
+if (!function_exists('did_action')) {
+    function did_action($hook_name) { return 0; }
+}
+if (!function_exists('has_action')) {
+    function has_action($hook_name, $callback = false) { return false; }
 }
 if (!function_exists('add_filter')) {
     function add_filter( $tag, $callback, $priority = 10, $accepted_args = 1 ) {
@@ -226,11 +232,34 @@ if (!function_exists('wp_strip_all_tags')) {
 if (!function_exists('sanitize_text_field')) {
     function sanitize_text_field($str) { return wp_strip_all_tags((string) $str); }
 }
+if (!function_exists('sanitize_textarea_field')) {
+    function sanitize_textarea_field($str) { return wp_strip_all_tags((string) $str); }
+}
+if (!function_exists('sanitize_file_name')) {
+    function sanitize_file_name($name) {
+        $name = basename((string) $name);
+        return preg_replace('/[^A-Za-z0-9._-]/', '-', $name);
+    }
+}
+if (!function_exists('update_post_meta')) {
+    function update_post_meta($post_id, $key, $value) {
+        $GLOBALS['conjurewp_test_post_meta'][ (int) $post_id ][ $key ] = $value;
+        return true;
+    }
+}
+if (!function_exists('update_term_meta')) {
+    function update_term_meta($term_id, $key, $value) {
+        $GLOBALS['conjurewp_test_term_meta'][ (int) $term_id ][ $key ] = $value;
+        return true;
+    }
+}
 if (!function_exists('wp_unslash')) {
     function wp_unslash($value) { return stripslashes($value); }
 }
 if (!function_exists('current_user_can')) {
-    function current_user_can($capability, ...$args) { return true; }
+    function current_user_can($capability, ...$args) {
+        return $GLOBALS['conjurewp_test_current_user_can'] ?? true;
+    }
 }
 if (!function_exists('register_rest_route')) {
     function register_rest_route($namespace, $route, $args = array(), $override = false) { return true; }

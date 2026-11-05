@@ -35,11 +35,11 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 			'label'    => 'Onboarding',
 			'features' => array( 'template_onboarding', 'builder_defaults' ),
 		),
-		'design' => array(
+		'design'     => array(
 			'label'    => 'Design hand-off',
 			'features' => array( 'theme_style_handoff', 'conditional_layouts' ),
 		),
-		'guidance' => array(
+		'guidance'   => array(
 			'label'    => 'Guidance',
 			'features' => array( 'post_launch_guidance' ),
 		),
@@ -52,29 +52,29 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	 */
 	public function get_features() {
 		return array(
-			'template_onboarding'   => array(
-				'label'           => __( 'Template-ready onboarding', 'ConjureWP' ),
-				'description'     => __( 'Provide a Bricks template-ready onboarding flow so new sites launch with pre-built layouts.', 'ConjureWP' ),
+			'template_onboarding'  => array(
+				'label'           => __( 'Template-ready onboarding', 'conjurewp' ),
+				'description'     => __( 'Provide a Bricks template-ready onboarding flow so new sites launch with pre-built layouts.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'builder_defaults'      => array(
-				'label'           => __( 'Builder defaults', 'ConjureWP' ),
-				'description'     => __( 'Apply sensible Bricks builder defaults during setup such as container width and breakpoints.', 'ConjureWP' ),
+			'builder_defaults'     => array(
+				'label'           => __( 'Builder defaults', 'conjurewp' ),
+				'description'     => __( 'Apply sensible Bricks builder defaults during setup such as container width and breakpoints.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'theme_style_handoff'   => array(
-				'label'           => __( 'Theme style and global class hand-off', 'ConjureWP' ),
-				'description'     => __( 'Configure Bricks theme styles, global CSS classes and colour variables for consistent design.', 'ConjureWP' ),
+			'theme_style_handoff'  => array(
+				'label'           => __( 'Theme style and global class hand-off', 'conjurewp' ),
+				'description'     => __( 'Configure Bricks theme styles, global CSS classes and colour variables for consistent design.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'conditional_layouts'   => array(
-				'label'           => __( 'Conditional layout steps', 'ConjureWP' ),
-				'description'     => __( 'Add conditional steps for client-specific layouts based on site type or content structure.', 'ConjureWP' ),
+			'conditional_layouts'  => array(
+				'label'           => __( 'Conditional layout steps', 'conjurewp' ),
+				'description'     => __( 'Add conditional steps for client-specific layouts based on site type or content structure.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
-			'post_launch_guidance'  => array(
-				'label'           => __( 'Post-launch editing guidance', 'ConjureWP' ),
-				'description'     => __( 'Provide guidance for editing Bricks pages after launch, including builder access and template management.', 'ConjureWP' ),
+			'post_launch_guidance' => array(
+				'label'           => __( 'Post-launch editing guidance', 'conjurewp' ),
+				'description'     => __( 'Provide guidance for editing Bricks pages after launch, including builder access and template management.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Bricks Builder Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Bricks Builder settings and onboarding preferences below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Bricks Builder Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Bricks Builder settings and onboarding preferences below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Bricks is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Bricks is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Bricks features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Bricks features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Bricks Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Bricks Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,17 +175,17 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	protected function render_template_onboarding_fields() {
 		$this->render_checkbox_field(
 			'conjure_bricks_import_templates',
-			__( 'Import starter templates during onboarding', 'ConjureWP' ),
+			__( 'Import starter templates during onboarding', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_create_header_footer',
-			__( 'Create default header and footer templates', 'ConjureWP' ),
+			__( 'Create default header and footer templates', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_set_homepage_template',
-			__( 'Assign a homepage template on setup', 'ConjureWP' ),
+			__( 'Assign a homepage template on setup', 'conjurewp' ),
 			true
 		);
 	}
@@ -197,7 +200,7 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_bricks_container_width" class="conjure__field-label">
-				<?php esc_html_e( 'Default container width (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Default container width (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -214,7 +217,7 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_bricks_breakpoint_tablet" class="conjure__field-label">
-				<?php esc_html_e( 'Tablet breakpoint (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Tablet breakpoint (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -231,7 +234,7 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_bricks_breakpoint_mobile" class="conjure__field-label">
-				<?php esc_html_e( 'Mobile breakpoint (px)', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Mobile breakpoint (px)', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -246,27 +249,27 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_gutenberg',
-			__( 'Disable Gutenberg for Bricks post types', 'ConjureWP' ),
+			__( 'Disable Gutenberg for Bricks post types', 'conjurewp' ),
 			$this->get_bricks_option( 'disableGutenberg', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_seo_meta',
-			__( 'Disable default SEO meta output (use an SEO plugin instead)', 'ConjureWP' ),
+			__( 'Disable default SEO meta output (use an SEO plugin instead)', 'conjurewp' ),
 			$this->get_bricks_option( 'disableSeoMetaTags', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_wp_rest_api',
-			__( 'Disable WordPress REST API for non-authenticated users', 'ConjureWP' ),
+			__( 'Disable WordPress REST API for non-authenticated users', 'conjurewp' ),
 			$this->get_bricks_option( 'disableRestApi', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_emojis',
-			__( 'Disable WordPress emoji scripts', 'ConjureWP' ),
+			__( 'Disable WordPress emoji scripts', 'conjurewp' ),
 			$this->get_bricks_option( 'disableEmojis', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_embed',
-			__( 'Disable WordPress oEmbed scripts', 'ConjureWP' ),
+			__( 'Disable WordPress oEmbed scripts', 'conjurewp' ),
 			$this->get_bricks_option( 'disableEmbed', false )
 		);
 	}
@@ -279,22 +282,22 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	protected function render_theme_style_fields() {
 		$this->render_checkbox_field(
 			'conjure_bricks_css_loading',
-			__( 'Enable external CSS file loading for better performance', 'ConjureWP' ),
+			__( 'Enable external CSS file loading for better performance', 'conjurewp' ),
 			$this->get_bricks_option( 'cssLoading', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_class_chaining',
-			__( 'Disable global class chaining', 'ConjureWP' ),
+			__( 'Disable global class chaining', 'conjurewp' ),
 			$this->get_bricks_option( 'disableClassChaining', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_google_fonts',
-			__( 'Disable Google Fonts loading', 'ConjureWP' ),
+			__( 'Disable Google Fonts loading', 'conjurewp' ),
 			$this->get_bricks_option( 'disableGoogleFonts', false )
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_disable_lazy_load',
-			__( 'Disable Bricks lazy loading (use a separate performance plugin)', 'ConjureWP' ),
+			__( 'Disable Bricks lazy loading (use a separate performance plugin)', 'conjurewp' ),
 			$this->get_bricks_option( 'disableLazyLoad', false )
 		);
 	}
@@ -307,15 +310,15 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	protected function render_conditional_layout_fields() {
 		$layout_type = get_option( 'conjure_bricks_layout_type', 'standard' );
 		$options     = array(
-			'standard'  => __( 'Standard (blog + pages)', 'ConjureWP' ),
-			'portfolio' => __( 'Portfolio (project-focused)', 'ConjureWP' ),
-			'ecommerce' => __( 'E-commerce (shop-focused)', 'ConjureWP' ),
-			'landing'   => __( 'Landing page (single-page)', 'ConjureWP' ),
+			'standard'  => __( 'Standard (blog + pages)', 'conjurewp' ),
+			'portfolio' => __( 'Portfolio (project-focused)', 'conjurewp' ),
+			'ecommerce' => __( 'E-commerce (shop-focused)', 'conjurewp' ),
+			'landing'   => __( 'Landing page (single-page)', 'conjurewp' ),
 		);
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_bricks_layout_type" class="conjure__field-label">
-				<?php esc_html_e( 'Site layout type', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Site layout type', 'conjurewp' ); ?>
 			</label>
 			<select id="conjure_bricks_layout_type" name="conjure_bricks_layout_type" class="conjure__select">
 				<?php foreach ( $options as $val => $label ) : ?>
@@ -328,12 +331,12 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_bricks_create_archive_template',
-			__( 'Create a custom archive template for the selected layout', 'ConjureWP' ),
+			__( 'Create a custom archive template for the selected layout', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_create_single_template',
-			__( 'Create a custom single post template', 'ConjureWP' ),
+			__( 'Create a custom single post template', 'conjurewp' ),
 			true
 		);
 	}
@@ -346,17 +349,17 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	protected function render_post_launch_fields() {
 		$this->render_checkbox_field(
 			'conjure_bricks_set_builder_access',
-			__( 'Restrict Bricks builder access to administrators only', 'ConjureWP' ),
+			__( 'Restrict Bricks builder access to administrators only', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_lock_templates',
-			__( 'Lock global templates from editor role changes', 'ConjureWP' ),
+			__( 'Lock global templates from editor role changes', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_bricks_flush_rewrite',
-			__( 'Flush rewrite rules after setup', 'ConjureWP' ),
+			__( 'Flush rewrite rules after setup', 'conjurewp' ),
 			true
 		);
 	}
@@ -390,7 +393,7 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Bricks step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -464,17 +467,17 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 	 * Get a Bricks global setting.
 	 *
 	 * @param string $key     Setting key.
-	 * @param mixed  $default Default value.
+	 * @param mixed  $fallback Default value.
 	 * @return mixed
 	 */
-	protected function get_bricks_option( $key, $default = '' ) {
+	protected function get_bricks_option( $key, $fallback = '' ) {
 		$settings = get_option( 'bricks_global_settings', array() );
 
 		if ( ! is_array( $settings ) ) {
 			$settings = array();
 		}
 
-		return isset( $settings[ $key ] ) ? $settings[ $key ] : $default;
+		return isset( $settings[ $key ] ) ? $settings[ $key ] : $fallback;
 	}
 
 	/**
@@ -534,7 +537,7 @@ class Conjure_Step_Connector_Bricks extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

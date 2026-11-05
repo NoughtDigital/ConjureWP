@@ -42,7 +42,7 @@ class Conjure_Downloader {
 		if ( empty( $url ) ) {
 			$error = new \WP_Error(
 				'missing_url',
-				__( 'Missing URL for downloading a file!', 'ConjureWP' )
+				__( 'Missing URL for downloading a file!', 'conjurewp' )
 			);
 
 			Conjure_Logger::get_instance()->error(
@@ -89,7 +89,7 @@ class Conjure_Downloader {
 			if ( false !== $free && $free < $min ) {
 				$error = new \WP_Error(
 					'insufficient_disk_space',
-					__( 'Not enough free disk space to download demo files.', 'ConjureWP' )
+					__( 'Not enough free disk space to download demo files.', 'conjurewp' )
 				);
 				Conjure_Logger::get_instance()->error( $error->get_error_message() );
 				return $error;
@@ -106,7 +106,7 @@ class Conjure_Downloader {
 					'directory_creation_failed',
 					sprintf(
 						/* translators: %s: directory path */
-						__( 'Could not create directory: %s', 'ConjureWP' ),
+						__( 'Could not create directory: %s', 'conjurewp' ),
 						$this->download_directory_path
 					)
 				);
@@ -151,7 +151,7 @@ class Conjure_Downloader {
 				'download_error',
 				sprintf(
 					/* translators: 1: strong tag start, 2: URL, 3: strong tag end, 4: line break, 5: error code, 6: error message */
-					__( 'Failed to download file from: %1$s%2$s%3$s%4$sHTTP Error: %5$s - %6$s%4$sPlease check the URL and try again.', 'ConjureWP' ),
+					__( 'Failed to download file from: %1$s%2$s%3$s%4$sHTTP Error: %5$s - %6$s%4$sPlease check the URL and try again.', 'conjurewp' ),
 					'<strong>',
 					$url,
 					'</strong>',
@@ -164,8 +164,8 @@ class Conjure_Downloader {
 			Conjure_Logger::get_instance()->error(
 				$error->get_error_message(),
 				array(
-					'url'      => $url,
-					'filename' => $filename,
+					'url'       => $url,
+					'filename'  => $filename,
 					'http_code' => $response_error['error_code'],
 				)
 			);
@@ -179,7 +179,7 @@ class Conjure_Downloader {
 				'file_not_saved',
 				sprintf(
 					/* translators: 1: filename, 2: destination path */
-					__( 'Failed to save file "%1$s" to disk at path: %2$s. Please check directory permissions.', 'ConjureWP' ),
+					__( 'Failed to save file "%1$s" to disk at path: %2$s. Please check directory permissions.', 'conjurewp' ),
 					$filename,
 					$destination_path
 				)
@@ -239,8 +239,8 @@ class Conjure_Downloader {
 	 * @param string $download_directory_path Path, where the files will be saved.
 	 */
 	public function set_download_directory_path( $download_directory_path ) {
-		if ( file_exists( $download_directory_path ) ) {
-			$this->download_directory_path = $download_directory_path;
+		if ( ! empty( $download_directory_path ) && is_dir( $download_directory_path ) ) {
+			$this->download_directory_path = trailingslashit( $download_directory_path );
 		} else {
 			$upload_dir                    = wp_upload_dir();
 			$this->download_directory_path = apply_filters( 'conjure_upload_file_path', trailingslashit( $upload_dir['basedir'] ) . 'ConjureWP/' );
@@ -272,17 +272,17 @@ class Conjure_Downloader {
 	 */
 	private function download_with_retry( $url, $destination_path, $max_attempts = 3 ) {
 		$max_attempts = apply_filters( 'conjurewp_download_max_attempts', $max_attempts );
-		$attempt = 0;
-		$last_error = null;
+		$attempt      = 0;
+		$last_error   = null;
 
 		while ( $attempt < $max_attempts ) {
-			$attempt++;
+			++$attempt;
 
 			if ( $attempt > 1 ) {
 				Conjure_Logger::get_instance()->info(
 					sprintf(
 						/* translators: 1: attempt number, 2: max attempts */
-						__( 'Download attempt %1$d of %2$d', 'ConjureWP' ),
+						__( 'Download attempt %1$d of %2$d', 'conjurewp' ),
 						$attempt,
 						$max_attempts
 					),
@@ -313,7 +313,7 @@ class Conjure_Downloader {
 					wp_delete_file( $destination_path );
 					$last_error = new \WP_Error(
 						'download_too_large',
-						__( 'Remote file exceeds the maximum allowed download size.', 'ConjureWP' )
+						__( 'Remote file exceeds the maximum allowed download size.', 'conjurewp' )
 					);
 					continue;
 				}
@@ -322,7 +322,7 @@ class Conjure_Downloader {
 					Conjure_Logger::get_instance()->info(
 						sprintf(
 							/* translators: %d: attempt number */
-							__( 'Download successful on attempt %d', 'ConjureWP' ),
+							__( 'Download successful on attempt %d', 'conjurewp' ),
 							$attempt
 						),
 						array( 'url' => $url )
@@ -340,7 +340,7 @@ class Conjure_Downloader {
 				'download_failed_after_retries',
 				sprintf(
 					/* translators: 1: number of attempts, 2: error message */
-					__( 'Download failed after %1$d attempts. Last error: %2$s', 'ConjureWP' ),
+					__( 'Download failed after %1$d attempts. Last error: %2$s', 'conjurewp' ),
 					$max_attempts,
 					$last_error->get_error_message()
 				)
@@ -356,7 +356,7 @@ class Conjure_Downloader {
 	 * @return true|WP_Error True if within limits, WP_Error if rate limit exceeded.
 	 */
 	private function check_rate_limit() {
-		$ip = $this->get_client_ip();
+		$ip            = $this->get_client_ip();
 		$transient_key = 'conjurewp_downloads_' . md5( $ip );
 
 		$downloads = get_transient( $transient_key );
@@ -374,7 +374,7 @@ class Conjure_Downloader {
 				'rate_limit_exceeded',
 				sprintf(
 					/* translators: %d: maximum downloads per hour */
-					__( 'Rate limit exceeded. Maximum %d downloads per hour allowed.', 'ConjureWP' ),
+					__( 'Rate limit exceeded. Maximum %d downloads per hour allowed.', 'conjurewp' ),
 					$max_downloads
 				)
 			);

@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'yoast-seo',
-	'name'        => __( 'Yoast SEO Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Yoast SEO setup step to the wizard for search appearance, indexing, sitemaps and social metadata.', 'ConjureWP' ),
+	'name'        => __( 'Yoast SEO Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Yoast SEO setup step to the wizard for search appearance, indexing, sitemaps and social metadata.', 'conjurewp' ),
 	'step_key'    => 'yoast-seo',
-	'step_name'   => __( 'Yoast SEO', 'ConjureWP' ),
+	'step_name'   => __( 'Yoast SEO', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-yoast-seo.php',
 	'class_name'  => 'Conjure_Step_Connector_Yoast_Seo',
 	'plugin'      => array(

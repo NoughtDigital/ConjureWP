@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 return array(
 	'id'          => 'jetpack',
-	'name'        => __( 'Jetpack Connector', 'ConjureWP' ),
-	'description' => __( 'Adds a Jetpack setup step to the wizard for WordPress.com connection, backups, security and analytics.', 'ConjureWP' ),
+	'name'        => __( 'Jetpack Connector', 'conjurewp' ),
+	'description' => __( 'Adds a Jetpack setup step to the wizard for WordPress.com connection, backups, security and analytics.', 'conjurewp' ),
 	'step_key'    => 'jetpack',
-	'step_name'   => __( 'Jetpack', 'ConjureWP' ),
+	'step_name'   => __( 'Jetpack', 'conjurewp' ),
 	'class_file'  => 'class-conjure-step-connector-jetpack.php',
 	'class_name'  => 'Conjure_Step_Connector_Jetpack',
 	'plugin'      => array(

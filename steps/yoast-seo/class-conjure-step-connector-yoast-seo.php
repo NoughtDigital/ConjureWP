@@ -31,15 +31,15 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'appearance'  => array(
+		'appearance' => array(
 			'label'    => 'Search appearance',
 			'features' => array( 'search_appearance', 'indexing_defaults' ),
 		),
-		'content'     => array(
+		'content'    => array(
 			'label'    => 'Content and sitemaps',
 			'features' => array( 'xml_sitemap', 'social_metadata' ),
 		),
-		'navigation'  => array(
+		'navigation' => array(
 			'label'    => 'Navigation',
 			'features' => array( 'breadcrumbs' ),
 		),
@@ -53,28 +53,28 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'search_appearance' => array(
-				'label'           => __( 'Search appearance configuration', 'ConjureWP' ),
-				'description'     => __( 'Configure how your site appears in search results with title templates and meta descriptions.', 'ConjureWP' ),
+				'label'           => __( 'Search appearance configuration', 'conjurewp' ),
+				'description'     => __( 'Configure how your site appears in search results with title templates and meta descriptions.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'indexing_defaults'  => array(
-				'label'           => __( 'Indexing defaults', 'ConjureWP' ),
-				'description'     => __( 'Configure default noindex settings for post types, taxonomies and archives.', 'ConjureWP' ),
+			'indexing_defaults' => array(
+				'label'           => __( 'Indexing defaults', 'conjurewp' ),
+				'description'     => __( 'Configure default noindex settings for post types, taxonomies and archives.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'xml_sitemap'        => array(
-				'label'           => __( 'XML sitemap', 'ConjureWP' ),
-				'description'     => __( 'Enable and configure the Yoast XML sitemap for search engine discovery.', 'ConjureWP' ),
+			'xml_sitemap'       => array(
+				'label'           => __( 'XML sitemap', 'conjurewp' ),
+				'description'     => __( 'Enable and configure the Yoast XML sitemap for search engine discovery.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'social_metadata'    => array(
-				'label'           => __( 'Social sharing metadata', 'ConjureWP' ),
-				'description'     => __( 'Configure Open Graph and Twitter card defaults for social media sharing.', 'ConjureWP' ),
+			'social_metadata'   => array(
+				'label'           => __( 'Social sharing metadata', 'conjurewp' ),
+				'description'     => __( 'Configure Open Graph and Twitter card defaults for social media sharing.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
-			'breadcrumbs'        => array(
-				'label'           => __( 'Breadcrumb setup', 'ConjureWP' ),
-				'description'     => __( 'Enable and configure Yoast breadcrumbs for improved site navigation.', 'ConjureWP' ),
+			'breadcrumbs'       => array(
+				'label'           => __( 'Breadcrumb setup', 'conjurewp' ),
+				'description'     => __( 'Enable and configure Yoast breadcrumbs for improved site navigation.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Yoast SEO Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Yoast SEO defaults and search appearance settings below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Yoast SEO Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Yoast SEO defaults and search appearance settings below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Yoast SEO is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Yoast SEO is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Yoast SEO features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Yoast SEO features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Yoast SEO Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Yoast SEO Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -174,7 +177,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_title_separator" class="conjure__field-label">
-				<?php esc_html_e( 'Title separator', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Title separator', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -189,7 +192,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_post_title_template" class="conjure__field-label">
-				<?php esc_html_e( 'Post title template', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Post title template', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -204,7 +207,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_page_title_template" class="conjure__field-label">
-				<?php esc_html_e( 'Page title template', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Page title template', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -217,7 +220,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_yoast_strip_category_base',
-			__( 'Remove category base from URLs', 'ConjureWP' ),
+			__( 'Remove category base from URLs', 'conjurewp' ),
 			false
 		);
 	}
@@ -230,22 +233,22 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	protected function render_indexing_defaults_fields() {
 		$this->render_checkbox_field(
 			'conjure_yoast_noindex_author_archives',
-			__( 'Set author archives to noindex', 'ConjureWP' ),
+			__( 'Set author archives to noindex', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_yoast_noindex_date_archives',
-			__( 'Set date archives to noindex', 'ConjureWP' ),
+			__( 'Set date archives to noindex', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_yoast_noindex_format_archives',
-			__( 'Set format-based archives to noindex', 'ConjureWP' ),
+			__( 'Set format-based archives to noindex', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_yoast_noindex_tags',
-			__( 'Set tag archives to noindex', 'ConjureWP' ),
+			__( 'Set tag archives to noindex', 'conjurewp' ),
 			false
 		);
 	}
@@ -258,19 +261,19 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	protected function render_xml_sitemap_fields() {
 		$this->render_checkbox_field(
 			'conjure_yoast_enable_sitemap',
-			__( 'Enable XML sitemap', 'ConjureWP' ),
+			__( 'Enable XML sitemap', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_yoast_sitemap_include_images',
-			__( 'Include images in sitemap', 'ConjureWP' ),
+			__( 'Include images in sitemap', 'conjurewp' ),
 			true
 		);
 		$entries_per_page = get_option( 'conjure_yoast_sitemap_entries_per_page', '1000' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_sitemap_entries_per_page" class="conjure__field-label">
-				<?php esc_html_e( 'Max entries per sitemap page', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Max entries per sitemap page', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="number"
@@ -293,19 +296,19 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	protected function render_social_metadata_fields() {
 		$this->render_checkbox_field(
 			'conjure_yoast_enable_opengraph',
-			__( 'Enable Open Graph meta tags', 'ConjureWP' ),
+			__( 'Enable Open Graph meta tags', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_yoast_enable_twitter_cards',
-			__( 'Enable Twitter card meta tags', 'ConjureWP' ),
+			__( 'Enable Twitter card meta tags', 'conjurewp' ),
 			true
 		);
 		$facebook_url = get_option( 'conjure_yoast_facebook_url', '' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_facebook_url" class="conjure__field-label">
-				<?php esc_html_e( 'Facebook page URL', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Facebook page URL', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -320,7 +323,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_twitter_username" class="conjure__field-label">
-				<?php esc_html_e( 'Twitter username', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Twitter username', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -341,14 +344,14 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	protected function render_breadcrumbs_fields() {
 		$this->render_checkbox_field(
 			'conjure_yoast_enable_breadcrumbs',
-			__( 'Enable breadcrumbs', 'ConjureWP' ),
+			__( 'Enable breadcrumbs', 'conjurewp' ),
 			false
 		);
 		$breadcrumb_separator = get_option( 'conjure_yoast_breadcrumb_separator', '>' );
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_yoast_breadcrumb_separator" class="conjure__field-label">
-				<?php esc_html_e( 'Breadcrumb separator', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Breadcrumb separator', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -361,7 +364,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 		<?php
 		$this->render_checkbox_field(
 			'conjure_yoast_breadcrumb_show_home',
-			__( 'Show home page in breadcrumbs', 'ConjureWP' ),
+			__( 'Show home page in breadcrumbs', 'conjurewp' ),
 			true
 		);
 	}
@@ -395,7 +398,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Yoast SEO step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -495,7 +498,7 @@ class Conjure_Step_Connector_Yoast_Seo extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

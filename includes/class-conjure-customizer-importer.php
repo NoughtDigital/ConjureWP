@@ -107,7 +107,53 @@ class Conjure_Customizer_Importer {
 				require_once ABSPATH . 'wp-includes/class-wp-customize-setting.php';
 			}
 
+			if ( ! $wp_customize instanceof \WP_Customize_Manager ) {
+				if ( ! class_exists( '\WP_Customize_Manager' ) ) {
+					require_once ABSPATH . 'wp-includes/class-wp-customize-manager.php';
+				}
+
+				$wp_customize = new \WP_Customize_Manager();
+			}
+
+			$blocked_options = array(
+				'active_plugins',
+				'active_sitewide_plugins',
+				'admin_email',
+				'cron',
+				'default_role',
+				'db_version',
+				'home',
+				'page_for_posts',
+				'page_on_front',
+				'permalink_structure',
+				'rewrite_rules',
+				'show_on_front',
+				'siteurl',
+				'stylesheet',
+				'template',
+				'upload_path',
+				'upload_url_path',
+				'user_roles',
+				'users_can_register',
+				'wp_user_roles',
+			);
+
 			foreach ( $data['options'] as $option_key => $option_value ) {
+				if ( ! is_string( $option_key ) || in_array( $option_key, $blocked_options, true ) ) {
+					continue;
+				}
+
+				/**
+				 * Filter whether a customizer option may be imported.
+				 *
+				 * @param bool   $allowed      Whether to import.
+				 * @param string $option_key   Option name.
+				 * @param mixed  $option_value Option value.
+				 */
+				if ( ! apply_filters( 'conjure_customizer_option_allowed', true, $option_key, $option_value ) ) {
+					continue;
+				}
+
 				$option = new Conjure_Customizer_Option(
 					$wp_customize,
 					$option_key,
@@ -188,17 +234,64 @@ class Conjure_Customizer_Importer {
 		}
 		if ( ! empty( $file ) ) {
 			// Set variables for storage, fix file filename for query strings.
-			preg_match( '/[^\?]+\.(jpe?g|jpe|gif|png)\b/i', $file, $matches );
-			$file_array         = array();
-			$file_array['name'] = basename( $matches[0] );
-
-			// Download file to temp location.
-			$file_array['tmp_name'] = download_url( $file );
-
-			// If error storing temporarily, return the error.
-			if ( is_wp_error( $file_array['tmp_name'] ) ) {
-				return $file_array['tmp_name'];
+			if ( ! preg_match( '/[^\?]+\.(jpe?g|jpe|gif|png)\b/i', $file, $matches ) ) {
+				return new \WP_Error(
+					'customizer_invalid_image_url',
+					esc_html__( 'Error: The customizer image URL is not valid.', 'conjurewp' )
+				);
 			}
+
+			if ( function_exists( 'conjurewp_validate_remote_url' ) ) {
+				$validated = conjurewp_validate_remote_url( $file );
+				if ( is_wp_error( $validated ) ) {
+					return $validated;
+				}
+			}
+
+			$file_array         = array();
+			$file_array['name'] = sanitize_file_name( basename( $matches[0] ) );
+
+			if ( ! function_exists( 'wp_tempnam' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
+
+			$temp_file = wp_tempnam( $file_array['name'] );
+
+			if ( empty( $temp_file ) ) {
+				return new \WP_Error(
+					'customizer_temp_file_failed',
+					esc_html__( 'Error: Could not create a temporary file for the customizer image.', 'conjurewp' )
+				);
+			}
+
+			// Download through the redirect-validating helper instead of
+			// download_url(), which cannot validate redirect hops.
+			$response = conjurewp_safe_remote_get(
+				$file,
+				array(
+					'timeout'             => 300,
+					'stream'              => true,
+					'filename'            => $temp_file,
+					'limit_response_size' => (int) apply_filters( 'conjurewp_customizer_image_max_bytes', 20 * 1024 * 1024 ),
+				)
+			);
+
+			if ( is_wp_error( $response ) ) {
+				wp_delete_file( $temp_file );
+				return $response;
+			}
+
+			$code = (int) wp_remote_retrieve_response_code( $response );
+
+			if ( 200 !== $code || ! file_exists( $temp_file ) || filesize( $temp_file ) < 1 ) {
+				wp_delete_file( $temp_file );
+				return new \WP_Error(
+					'customizer_image_download_failed',
+					esc_html__( 'Error: The customizer image could not be downloaded.', 'conjurewp' )
+				);
+			}
+
+			$file_array['tmp_name'] = $temp_file;
 
 			// Do the validation and storage stuff.
 			$id = media_handle_sideload( $file_array, 0 );

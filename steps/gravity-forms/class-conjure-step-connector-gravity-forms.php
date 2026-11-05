@@ -31,7 +31,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	 * @var array
 	 */
 	protected static $feature_groups = array(
-		'setup' => array(
+		'setup'         => array(
 			'label'    => 'Form setup',
 			'features' => array( 'feed_notification_setup', 'starter_forms' ),
 		),
@@ -39,7 +39,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			'label'    => 'Configuration',
 			'features' => array( 'conditional_logic', 'email_routing' ),
 		),
-		'launch' => array(
+		'launch'        => array(
 			'label'    => 'Launch readiness',
 			'features' => array( 'launch_checklist' ),
 		),
@@ -53,28 +53,28 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	public function get_features() {
 		return array(
 			'feed_notification_setup' => array(
-				'label'           => __( 'Feed and notification setup', 'ConjureWP' ),
-				'description'     => __( 'Configure Gravity Forms feeds and notification defaults during onboarding.', 'ConjureWP' ),
+				'label'           => __( 'Feed and notification setup', 'conjurewp' ),
+				'description'     => __( 'Configure Gravity Forms feeds and notification defaults during onboarding.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'starter_forms'           => array(
-				'label'           => __( 'Starter forms', 'ConjureWP' ),
-				'description'     => __( 'Create starter forms such as a contact form during the onboarding process.', 'ConjureWP' ),
+				'label'           => __( 'Starter forms', 'conjurewp' ),
+				'description'     => __( 'Create starter forms such as a contact form during the onboarding process.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'conditional_logic'       => array(
-				'label'           => __( 'Conditional logic guidance', 'ConjureWP' ),
-				'description'     => __( 'Provide guidance on setting up conditional logic for key forms.', 'ConjureWP' ),
+				'label'           => __( 'Conditional logic guidance', 'conjurewp' ),
+				'description'     => __( 'Provide guidance on setting up conditional logic for key forms.', 'conjurewp' ),
 				'default_enabled' => false,
 			),
 			'email_routing'           => array(
-				'label'           => __( 'Admin email and routing', 'ConjureWP' ),
-				'description'     => __( 'Configure admin email recipients and notification routing for form submissions.', 'ConjureWP' ),
+				'label'           => __( 'Admin email and routing', 'conjurewp' ),
+				'description'     => __( 'Configure admin email recipients and notification routing for form submissions.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 			'launch_checklist'        => array(
-				'label'           => __( 'Launch checklist', 'ConjureWP' ),
-				'description'     => __( 'Display a launch checklist for lead capture readiness and form testing.', 'ConjureWP' ),
+				'label'           => __( 'Launch checklist', 'conjurewp' ),
+				'description'     => __( 'Display a launch checklist for lead capture readiness and form testing.', 'conjurewp' ),
 				'default_enabled' => true,
 			),
 		);
@@ -95,21 +95,24 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			<div class="conjure__content--transition">
 				<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'plugins' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-				<h1><?php esc_html_e( 'Gravity Forms Setup', 'ConjureWP' ); ?></h1>
-				<p><?php esc_html_e( 'Configure your Gravity Forms defaults and create starter forms below.', 'ConjureWP' ); ?></p>
+				<h1><?php esc_html_e( 'Gravity Forms Setup', 'conjurewp' ); ?></h1>
+				<p><?php esc_html_e( 'Configure your Gravity Forms defaults and create starter forms below.', 'conjurewp' ); ?></p>
 
 				<?php $this->render_version_update_toggle(); ?>
 
 				<?php if ( ! $this->can_run() ) : ?>
 					<p class="conjure__notice conjure__notice--warning">
-						<?php esc_html_e( 'Gravity Forms is not currently active. Please activate it first, then return to this step.', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Gravity Forms is not currently active. Please activate it first, then return to this step.', 'conjurewp' ); ?>
 					</p>
 				<?php elseif ( empty( $enabled_features ) ) : ?>
-					<p><?php esc_html_e( 'No Gravity Forms features are currently enabled for this connector.', 'ConjureWP' ); ?></p>
+					<p><?php esc_html_e( 'No Gravity Forms features are currently enabled for this connector.', 'conjurewp' ); ?></p>
 				<?php else : ?>
 					<div class="conjure__feature-groups-scroll">
 						<?php foreach ( $grouped as $group_id => $group ) : ?>
-							<?php if ( empty( $group['features'] ) ) { continue; } ?>
+							<?php
+							if ( empty( $group['features'] ) ) {
+								continue; }
+							?>
 							<div class="conjure__feature-group">
 								<h3 class="conjure__feature-group-title"><?php echo esc_html( $group['label'] ); ?></h3>
 								<?php foreach ( $group['features'] as $fid => $feature ) : ?>
@@ -122,10 +125,10 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			</div>
 
 			<footer class="conjure__content__footer">
-				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'ConjureWP' ); ?></a>
+				<a href="<?php echo esc_url( $this->conjure->step_next_link() ); ?>" class="conjure__button conjure__button--skip"><?php esc_html_e( 'Skip', 'conjurewp' ); ?></a>
 				<?php if ( $this->can_run() && ! empty( $enabled_features ) ) : ?>
 					<button type="submit" name="save_step" value="1" class="conjure__button conjure__button--next conjure__button--colorchange">
-						<?php esc_html_e( 'Apply Gravity Forms Setup', 'ConjureWP' ); ?>
+						<?php esc_html_e( 'Apply Gravity Forms Setup', 'conjurewp' ); ?>
 					</button>
 				<?php endif; ?>
 			</footer>
@@ -172,12 +175,12 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	protected function render_notification_fields() {
 		$this->render_checkbox_field(
 			'conjure_gf_enable_notifications',
-			__( 'Enable admin notifications on all new forms', 'ConjureWP' ),
+			__( 'Enable admin notifications on all new forms', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_confirmations',
-			__( 'Enable default confirmation messages', 'ConjureWP' ),
+			__( 'Enable default confirmation messages', 'conjurewp' ),
 			true
 		);
 	}
@@ -190,12 +193,12 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	protected function render_starter_forms_fields() {
 		$this->render_checkbox_field(
 			'conjure_gf_create_contact_form',
-			__( 'Create a starter contact form', 'ConjureWP' ),
+			__( 'Create a starter contact form', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_create_newsletter_form',
-			__( 'Create a starter newsletter sign-up form', 'ConjureWP' ),
+			__( 'Create a starter newsletter sign-up form', 'conjurewp' ),
 			false
 		);
 	}
@@ -210,7 +213,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gf_admin_email" class="conjure__field-label">
-				<?php esc_html_e( 'Form notification recipient', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Form notification recipient', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="email"
@@ -225,7 +228,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 		?>
 		<div class="conjure__field-group">
 			<label for="conjure_gf_from_name" class="conjure__field-label">
-				<?php esc_html_e( 'Notification from name', 'ConjureWP' ); ?>
+				<?php esc_html_e( 'Notification from name', 'conjurewp' ); ?>
 			</label>
 			<input
 				type="text"
@@ -246,22 +249,22 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	protected function render_conditional_logic_fields() {
 		$this->render_checkbox_field(
 			'conjure_gf_enable_conditional_logic',
-			__( 'Enable conditional logic on starter forms', 'ConjureWP' ),
+			__( 'Enable conditional logic on starter forms', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_save_continue',
-			__( 'Enable save and continue for multi-page forms', 'ConjureWP' ),
+			__( 'Enable save and continue for multi-page forms', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_entry_limits',
-			__( 'Enable entry limit configuration', 'ConjureWP' ),
+			__( 'Enable entry limit configuration', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_scheduling',
-			__( 'Enable form scheduling (open/close dates)', 'ConjureWP' ),
+			__( 'Enable form scheduling (open/close dates)', 'conjurewp' ),
 			false
 		);
 	}
@@ -274,27 +277,27 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	protected function render_launch_checklist_fields() {
 		$this->render_checkbox_field(
 			'conjure_gf_test_notifications',
-			__( 'Send a test notification after setup', 'ConjureWP' ),
+			__( 'Send a test notification after setup', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_honeypot',
-			__( 'Enable honeypot anti-spam on all forms', 'ConjureWP' ),
+			__( 'Enable honeypot anti-spam on all forms', 'conjurewp' ),
 			true
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_akismet',
-			__( 'Enable Akismet integration (if Akismet is active)', 'ConjureWP' ),
+			__( 'Enable Akismet integration (if Akismet is active)', 'conjurewp' ),
 			class_exists( 'Akismet' )
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_disable_ip_collection',
-			__( 'Disable IP address collection for GDPR compliance', 'ConjureWP' ),
+			__( 'Disable IP address collection for GDPR compliance', 'conjurewp' ),
 			false
 		);
 		$this->render_checkbox_field(
 			'conjure_gf_enable_no_conflict',
-			__( 'Enable no-conflict mode (prevent plugin/theme conflicts)', 'ConjureWP' ),
+			__( 'Enable no-conflict mode (prevent plugin/theme conflicts)', 'conjurewp' ),
 			false
 		);
 	}
@@ -328,7 +331,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 	/**
 	 * Handle the Gravity Forms step.
 	 *
-	 * @return bool
+	 * @return void
 	 */
 	public function handle_step() {
 		if ( ! $this->can_run() ) {
@@ -418,24 +421,30 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			$existing = get_option( 'conjure_gf_contact_form_id', 0 );
 			if ( $existing < 1 ) {
 				$form = array(
-					'title'         => __( 'Contact Form', 'ConjureWP' ),
+					'title'         => __( 'Contact Form', 'conjurewp' ),
 					'fields'        => array(
 						new \GF_Field_Name(
 							array(
-								'id'       => 1,
-								'label'    => __( 'Name', 'ConjureWP' ),
-								'type'     => 'name',
+								'id'         => 1,
+								'label'      => __( 'Name', 'conjurewp' ),
+								'type'       => 'name',
 								'isRequired' => true,
-								'inputs'   => array(
-									array( 'id' => '1.3', 'label' => __( 'First', 'ConjureWP' ) ),
-									array( 'id' => '1.6', 'label' => __( 'Last', 'ConjureWP' ) ),
+								'inputs'     => array(
+									array(
+										'id'    => '1.3',
+										'label' => __( 'First', 'conjurewp' ),
+									),
+									array(
+										'id'    => '1.6',
+										'label' => __( 'Last', 'conjurewp' ),
+									),
 								),
 							)
 						),
 						new \GF_Field_Email(
 							array(
 								'id'         => 2,
-								'label'      => __( 'Email', 'ConjureWP' ),
+								'label'      => __( 'Email', 'conjurewp' ),
 								'type'       => 'email',
 								'isRequired' => true,
 							)
@@ -443,7 +452,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 						new \GF_Field_Textarea(
 							array(
 								'id'         => 3,
-								'label'      => __( 'Message', 'ConjureWP' ),
+								'label'      => __( 'Message', 'conjurewp' ),
 								'type'       => 'textarea',
 								'isRequired' => true,
 							)
@@ -452,23 +461,23 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 					'notifications' => array(
 						'admin' => array(
 							'id'       => 'admin',
-							'name'     => __( 'Admin notification', 'ConjureWP' ),
+							'name'     => __( 'Admin notification', 'conjurewp' ),
 							'event'    => 'form_submission',
 							'toType'   => 'email',
 							'to'       => $admin_email,
 							'from'     => $admin_email,
 							'fromName' => $from_name,
-							'subject'  => __( 'New contact form submission', 'ConjureWP' ),
+							'subject'  => __( 'New contact form submission', 'conjurewp' ),
 							'message'  => '{all_fields}',
 							'isActive' => true,
 						),
 					),
 					'confirmations' => array(
 						'default' => array(
-							'id'      => 'default',
-							'name'    => __( 'Default confirmation', 'ConjureWP' ),
-							'type'    => 'message',
-							'message' => __( 'Thank you for getting in touch. We will respond as soon as possible.', 'ConjureWP' ),
+							'id'        => 'default',
+							'name'      => __( 'Default confirmation', 'conjurewp' ),
+							'type'      => 'message',
+							'message'   => __( 'Thank you for getting in touch. We will respond as soon as possible.', 'conjurewp' ),
 							'isDefault' => true,
 						),
 					),
@@ -486,12 +495,12 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			$existing = get_option( 'conjure_gf_newsletter_form_id', 0 );
 			if ( $existing < 1 ) {
 				$form = array(
-					'title'         => __( 'Newsletter Sign-up', 'ConjureWP' ),
+					'title'         => __( 'Newsletter Sign-up', 'conjurewp' ),
 					'fields'        => array(
 						new \GF_Field_Email(
 							array(
 								'id'         => 1,
-								'label'      => __( 'Email address', 'ConjureWP' ),
+								'label'      => __( 'Email address', 'conjurewp' ),
 								'type'       => 'email',
 								'isRequired' => true,
 							)
@@ -500,23 +509,23 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 					'notifications' => array(
 						'admin' => array(
 							'id'       => 'admin',
-							'name'     => __( 'Admin notification', 'ConjureWP' ),
+							'name'     => __( 'Admin notification', 'conjurewp' ),
 							'event'    => 'form_submission',
 							'toType'   => 'email',
 							'to'       => $admin_email,
 							'from'     => $admin_email,
 							'fromName' => $from_name,
-							'subject'  => __( 'New newsletter sign-up', 'ConjureWP' ),
+							'subject'  => __( 'New newsletter sign-up', 'conjurewp' ),
 							'message'  => '{all_fields}',
 							'isActive' => true,
 						),
 					),
 					'confirmations' => array(
 						'default' => array(
-							'id'      => 'default',
-							'name'    => __( 'Default confirmation', 'ConjureWP' ),
-							'type'    => 'message',
-							'message' => __( 'Thank you for subscribing to our newsletter.', 'ConjureWP' ),
+							'id'        => 'default',
+							'name'      => __( 'Default confirmation', 'conjurewp' ),
+							'type'      => 'message',
+							'message'   => __( 'Thank you for subscribing to our newsletter.', 'conjurewp' ),
 							'isDefault' => true,
 						),
 					),
@@ -570,7 +579,7 @@ class Conjure_Step_Connector_Gravity_Forms extends Conjure_Step_Connector_Base {
 			if ( ! $found ) {
 				if ( ! isset( $grouped['other'] ) ) {
 					$grouped['other'] = array(
-						'label'    => __( 'Other', 'ConjureWP' ),
+						'label'    => __( 'Other', 'conjurewp' ),
 						'features' => array(),
 					);
 				}

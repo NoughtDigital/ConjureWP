@@ -4,8 +4,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-use Monolog\Logger as MonologLogger;
-
 // Skip when WordPress test lib is not installed (no wp-admin/includes/file.php).
 $conjurewp_wp_file_available = defined( 'ABSPATH' ) && file_exists( ABSPATH . 'wp-admin/includes/file.php' );
 
@@ -43,7 +41,7 @@ test('logger can be instantiated with configuration', function () {
     
     $config = [
         'enable_rotation' => false,
-        'min_log_level' => MonologLogger::DEBUG,
+        'min_log_level' => Conjure_Logger::DEBUG,
     ];
     
     $logger = Conjure_Logger::get_instance($config);
@@ -54,15 +52,18 @@ test('logger can be instantiated with configuration', function () {
 test('logger writes info messages to log file', function () {
     require_once conjurewp_test_get_plugin_path('includes/class-conjure-logger.php');
     
-    $logger = Conjure_Logger::get_instance();
-    
-    // Use reflection to test internal logging
-    $reflection = new ReflectionClass($logger);
-    $logProperty = $reflection->getProperty('log');
-    $logProperty->setAccessible(true);
-    $log = $logProperty->getValue($logger);
-    
-    expect($log)->toBeInstanceOf('Monolog\Logger');
+    $logger = Conjure_Logger::get_instance( array( 'enable_rotation' => false ) );
+
+    $reflection = new ReflectionClass( $logger );
+    $pathProperty = $reflection->getProperty( 'log_path' );
+    $pathProperty->setAccessible( true );
+    $pathProperty->setValue( $logger, $this->tempLogFile );
+
+    // Logging is lazy; the first write initialises the handler.
+    $logger->info( 'logger functional test' );
+
+    expect( file_exists( $this->tempLogFile ) )->toBeTrue();
+    expect( file_get_contents( $this->tempLogFile ) )->toContain( 'logger functional test' );
 });
 
 test('logger has all required logging methods', function () {
@@ -80,7 +81,7 @@ test('logger respects minimum log level configuration', function () {
     require_once conjurewp_test_get_plugin_path('includes/class-conjure-logger.php');
     
     $config = [
-        'min_log_level' => MonologLogger::ERROR,
+        'min_log_level' => Conjure_Logger::ERROR,
     ];
     
     $logger = Conjure_Logger::get_instance($config);
@@ -90,7 +91,7 @@ test('logger respects minimum log level configuration', function () {
     $configProperty->setAccessible(true);
     $actualConfig = $configProperty->getValue($logger);
     
-    expect($actualConfig['min_log_level'])->toBe(MonologLogger::ERROR);
+    expect($actualConfig['min_log_level'])->toBe(Conjure_Logger::ERROR);
 });
 
 test('logger accepts custom configuration updates', function () {

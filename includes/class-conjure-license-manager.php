@@ -65,7 +65,7 @@ class Conjure_License_Manager {
 			wp_send_json(
 				array(
 					'success' => false,
-					'message' => esc_html__( 'Yikes! The license activation failed. Please try again or contact support.', 'ConjureWP' ),
+					'message' => esc_html__( 'Yikes! The license activation failed. Please try again or contact support.', 'conjurewp' ),
 				)
 			);
 		}
@@ -74,7 +74,7 @@ class Conjure_License_Manager {
 			wp_send_json(
 				array(
 					'success' => false,
-					'message' => esc_html__( 'You do not have permission to activate licences.', 'ConjureWP' ),
+					'message' => esc_html__( 'You do not have permission to activate licences.', 'conjurewp' ),
 				)
 			);
 		}
@@ -83,7 +83,7 @@ class Conjure_License_Manager {
 			wp_send_json(
 				array(
 					'success' => false,
-					'message' => esc_html__( 'Please add your license key before attempting to activate one.', 'ConjureWP' ),
+					'message' => esc_html__( 'Please add your license key before attempting to activate one.', 'conjurewp' ),
 				)
 			);
 		}
@@ -125,12 +125,19 @@ class Conjure_License_Manager {
 			$result = $this->edd_activate_license( $license_key );
 		}
 
-		$log_result = is_array( $result ) ? $result : array();
+		if ( ! is_array( $result ) ) {
+			$result = array(
+				'success' => false,
+				'message' => esc_html__( 'The license activation returned an invalid response.', 'conjurewp' ),
+			);
+		}
+
+		$log_result = $result;
 		if ( isset( $log_result['license_key'] ) ) {
 			$log_result['license_key'] = '***';
 		}
 		unset( $log_result['raw'], $log_result['response'], $log_result['body'] );
-		$this->logger->debug( __( 'The license activation was performed with the following results', 'ConjureWP' ), $log_result );
+		$this->logger->debug( __( 'The license activation was performed with the following results', 'conjurewp' ), $log_result );
 
 		// If activation succeeded, re-evaluate steps and provide the correct next step URL.
 		// This is needed because activating a license may unlock new steps (e.g. 'plugins').
@@ -163,7 +170,7 @@ class Conjure_License_Manager {
 		if ( ! function_exists( 'con_fs' ) ) {
 			return array(
 				'success' => false,
-				'message' => esc_html__( 'Freemius SDK is not available.', 'ConjureWP' ),
+				'message' => esc_html__( 'Freemius SDK is not available.', 'conjurewp' ),
 			);
 		}
 
@@ -171,7 +178,7 @@ class Conjure_License_Manager {
 		if ( ! $fs || ! is_object( $fs ) ) {
 			return array(
 				'success' => false,
-				'message' => esc_html__( 'Freemius SDK is not initialised.', 'ConjureWP' ),
+				'message' => esc_html__( 'Freemius SDK is not initialised.', 'conjurewp' ),
 			);
 		}
 
@@ -182,7 +189,7 @@ class Conjure_License_Manager {
 			$result = $fs->activate_license( $license_key );
 
 			if ( is_object( $result ) && isset( $result->error ) ) {
-				$success = false;
+				$success       = false;
 				$error_message = '';
 				if ( is_string( $result->error ) ) {
 					$error_message = $result->error;
@@ -191,23 +198,23 @@ class Conjure_License_Manager {
 				}
 				$message = ! empty( $error_message )
 					? esc_html( $error_message )
-					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 			} else {
 				// Sync license and verify activation.
 				$this->sync_freemius_license( $fs );
 				$success = $this->freemius_has_active_license( $fs );
 
 				if ( $success ) {
-					$theme = $this->conjure->theme->get( 'Name' );
+					$theme   = $this->conjure->theme->get( 'Name' );
 					$message = sprintf(
 						/* translators: %s: Theme name */
-						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'ConjureWP' ),
+						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'conjurewp' ),
 						$theme
 					);
 					$this->step_manager->mark_step_completed( 'license' );
 				} else {
 					$success = false;
-					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 				}
 			}
 		} elseif ( $fs->is_registered() ) {
@@ -216,7 +223,7 @@ class Conjure_License_Manager {
 			if ( ! $api ) {
 				return array(
 					'success' => false,
-					'message' => esc_html__( 'Unable to connect to Freemius API.', 'ConjureWP' ),
+					'message' => esc_html__( 'Unable to connect to Freemius API.', 'conjurewp' ),
 				);
 			}
 
@@ -236,20 +243,20 @@ class Conjure_License_Manager {
 				$success = $this->freemius_has_active_license( $fs );
 
 				if ( $success ) {
-					$theme = $this->conjure->theme->get( 'Name' );
+					$theme   = $this->conjure->theme->get( 'Name' );
 					$message = sprintf(
 						/* translators: %s: Theme name */
-						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'ConjureWP' ),
+						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'conjurewp' ),
 						$theme
 					);
 					$this->step_manager->mark_step_completed( 'license' );
 				} else {
 					$success = false;
-					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 				}
 			} else {
 				// Handle API errors.
-				$success = false;
+				$success       = false;
 				$error_message = '';
 				if ( is_object( $result ) && isset( $result->error ) ) {
 					if ( is_string( $result->error ) ) {
@@ -261,27 +268,27 @@ class Conjure_License_Manager {
 
 				$message = ! empty( $error_message )
 					? esc_html( $error_message )
-					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 			}
 		} else {
 			// User is not registered - need to register first via opt_in.
 			$next_page = $fs->opt_in(
-				false, // email
-				false, // first
-				false, // last
-				$license_key, // license_key
-				false, // is_uninstall
-				false, // trial_plan_id
-				false, // is_disconnected
-				null, // is_marketing_allowed
-				array(), // sites
-				false, // redirect - set to false for AJAX calls to prevent redirect URLs
-				null // license_owner_id
+				false, // email.
+				false, // first.
+				false, // last.
+				$license_key, // license_key.
+				false, // is_uninstall.
+				false, // trial_plan_id.
+				false, // is_disconnected.
+				null, // is_marketing_allowed.
+				array(), // sites.
+				false, // redirect - set to false for AJAX calls to prevent redirect URLs.
+				null // license_owner_id.
 			);
 
 			// Check for errors in the response.
 			if ( is_object( $next_page ) && isset( $next_page->error ) ) {
-				$success = false;
+				$success       = false;
 				$error_message = '';
 				if ( is_string( $next_page->error ) ) {
 					$error_message = $next_page->error;
@@ -290,7 +297,7 @@ class Conjure_License_Manager {
 				}
 				$message = ! empty( $error_message )
 					? esc_html( $error_message )
-					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					: esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 			} else {
 				// opt_in with redirect=false completed. Now check if license was activated successfully.
 				$this->sync_freemius_license( $fs );
@@ -301,18 +308,18 @@ class Conjure_License_Manager {
 
 				if ( ! $is_registered ) {
 					$success = false;
-					$message = esc_html__( 'Registration failed. Please verify your license key and try again.', 'ConjureWP' );
+					$message = esc_html__( 'Registration failed. Please verify your license key and try again.', 'conjurewp' );
 					$this->logger->warning( 'User not registered after Freemius opt_in' );
 				} elseif ( ! $has_license ) {
 					$success = false;
-					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'ConjureWP' );
+					$message = esc_html__( 'License activation failed. Please verify your license key and try again.', 'conjurewp' );
 					$this->logger->warning( 'License not active after Freemius opt_in' );
 				} else {
 					// Success - user is now registered and license is activated.
-					$theme = $this->conjure->theme->get( 'Name' );
+					$theme   = $this->conjure->theme->get( 'Name' );
 					$message = sprintf(
 						/* translators: %s: Theme name */
-						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'ConjureWP' ),
+						esc_html__( 'Your ConjureWP license has been activated successfully! You can now use premium features with %s.', 'conjurewp' ),
 						$theme
 					);
 					$success = true;
@@ -387,17 +394,17 @@ class Conjure_License_Manager {
 
 			if ( is_wp_error( $response ) ) {
 				$error_message = $response->get_error_message();
-				$error_code = $response->get_error_code();
+				$error_code    = $response->get_error_code();
 				$this->logger->error(
 					'EDD license activation HTTP error',
 					array(
-						'error_code' => $error_code,
+						'error_code'    => $error_code,
 						'error_message' => $error_message,
 					)
 				);
 				$message = sprintf(
 					/* translators: %s: Error message */
-					esc_html__( 'Connection error: %s', 'ConjureWP' ),
+					esc_html__( 'Connection error: %s', 'conjurewp' ),
 					esc_html( $error_message )
 				);
 			} else {
@@ -412,7 +419,7 @@ class Conjure_License_Manager {
 				);
 				$message = sprintf(
 					/* translators: %d: HTTP response code */
-					esc_html__( 'Server returned error code %d. Please check your license key and try again.', 'ConjureWP' ),
+					esc_html__( 'Server returned error code %d. Please check your license key and try again.', 'conjurewp' ),
 					$response_code
 				);
 			}
@@ -423,42 +430,44 @@ class Conjure_License_Manager {
 				? conjurewp_json_decode( $body, false )
 				: json_decode( $body );
 
-			if ( false === $license_data->success ) {
+			if ( ! is_object( $license_data ) ) {
+				$message = esc_html__( 'The license server returned an invalid response. Please try again.', 'conjurewp' );
+			} elseif ( false === $license_data->success ) {
 
 				switch ( $license_data->error ) {
 
 					case 'expired':
 						$message = sprintf(
 						/* translators: Expiration date */
-							esc_html__( 'Your license key expired on %s.', 'ConjureWP' ),
+							esc_html__( 'Your license key expired on %s.', 'conjurewp' ),
 							date_i18n( get_option( 'date_format' ), strtotime( $license_data->expires, time() ) )
 						);
 						break;
 
 					case 'revoked':
-						$message = esc_html__( 'Your license key has been disabled.', 'ConjureWP' );
+						$message = esc_html__( 'Your license key has been disabled.', 'conjurewp' );
 						break;
 
 					case 'missing':
-						$message = esc_html__( 'This appears to be an invalid license key. Please try again or contact support.', 'ConjureWP' );
+						$message = esc_html__( 'This appears to be an invalid license key. Please try again or contact support.', 'conjurewp' );
 						break;
 
 					case 'invalid':
 					case 'site_inactive':
-						$message = esc_html__( 'Your license is not active for this URL.', 'ConjureWP' );
+						$message = esc_html__( 'Your license is not active for this URL.', 'conjurewp' );
 						break;
 
 					case 'item_name_mismatch':
 						/* translators: EDD Item Name */
-						$message = sprintf( esc_html__( 'This appears to be an invalid license key for %s.', 'ConjureWP' ), $this->conjure->edd_item_name );
+						$message = sprintf( esc_html__( 'This appears to be an invalid license key for %s.', 'conjurewp' ), $this->conjure->edd_item_name );
 						break;
 
 					case 'no_activations_left':
-						$message = esc_html__( 'Your license key has reached its activation limit.', 'ConjureWP' );
+						$message = esc_html__( 'Your license key has reached its activation limit.', 'conjurewp' );
 						break;
 
 					default:
-						$message = esc_html__( 'An error occurred, please try again.', 'ConjureWP' );
+						$message = esc_html__( 'An error occurred, please try again.', 'conjurewp' );
 						break;
 				}
 			} else {
@@ -492,7 +501,7 @@ class Conjure_License_Manager {
 	 */
 	private function edd_get_api_response( $api_params ) {
 		// Call the custom API.
-		$response = wp_remote_post(
+		$response = conjurewp_safe_remote_post(
 			$this->conjure->edd_remote_api_url,
 			array(
 				'timeout'   => 15,
@@ -571,7 +580,7 @@ class Conjure_License_Manager {
 	 * Render the license activation step.
 	 */
 	public function render_license_step() {
-		$this->logger->debug( __( 'License step view method called', 'ConjureWP' ) );
+		$this->logger->debug( __( 'License step view method called', 'conjurewp' ) );
 
 		$is_theme_registered       = $this->is_theme_registered();
 		$action_url                = $this->get_license_help_url();
@@ -592,7 +601,7 @@ class Conjure_License_Manager {
 
 			<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'license' ) ), $this->conjure->svg_allowed_html() ); ?>
 
-			<svg class="icon icon--checkmark" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
+			<svg class="icon icon--checkmark" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52">
 				<circle class="icon--checkmark__circle" cx="26" cy="26" r="25" fill="none"/><path class="icon--checkmark__check" fill="none" d="M14.1 27.2l7.1 7.2 16.7-16.8"/>
 			</svg>
 
@@ -604,10 +613,10 @@ class Conjure_License_Manager {
 				<div class="conjure__content--license-key">
 					<label for="license-key"><?php echo esc_html( $label ); ?></label>
 					<div class="conjure__content--license-key-wrapper">
-						<input type="text" id="license-key" class="js-license-key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="<?php echo esc_attr( __( 'Enter your license key', 'ConjureWP' ) ); ?>">
+						<input type="text" id="license-key" class="js-license-key" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="<?php echo esc_attr( __( 'Enter your license key', 'conjurewp' ) ); ?>">
 						<?php if ( ! empty( $action_url ) ) : ?>
-							<a href="<?php echo esc_url( $action_url ); ?>" alt="<?php echo esc_attr( $action ); ?>" target="_blank">
-								<span class="hint--top" aria-label="<?php echo esc_attr( $action ); ?>">
+							<a href="<?php echo esc_url( $action_url ); ?>" target="_blank" rel="noopener noreferrer">
+								<span class="hint--top" tabindex="0" aria-label="<?php echo esc_attr( $action ); ?>">
 									<?php echo wp_kses( $this->conjure->svg( array( 'icon' => 'help' ) ), $this->conjure->svg_allowed_html() ); ?>
 								</span>
 							</a>
@@ -633,6 +642,6 @@ class Conjure_License_Manager {
 			<?php wp_nonce_field( 'conjure' ); ?>
 		</footer>
 		<?php
-		$this->logger->debug( __( 'The license activation step has been displayed', 'ConjureWP' ) );
+		$this->logger->debug( __( 'The license activation step has been displayed', 'conjurewp' ) );
 	}
 }

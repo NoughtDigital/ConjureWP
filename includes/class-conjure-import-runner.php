@@ -117,6 +117,10 @@ class Conjure_Import_Runner {
 	 * @return array
 	 */
 	public function get_import_files_paths( $selected_index ) {
+		if ( method_exists( $this->conjure, 'ensure_import_dependencies' ) ) {
+			$this->conjure->ensure_import_dependencies();
+		}
+
 		if ( ! empty( $this->conjure->import_service ) && $this->conjure->import_service instanceof Conjure_Import_Service ) {
 			return $this->conjure->import_service->get_import_files_paths( $selected_index );
 		}
@@ -196,7 +200,7 @@ class Conjure_Import_Runner {
 
 		do_action( 'import_end' );
 		do_action( 'conjure_after_all_import', $selected_index );
-		delete_transient( 'conjure_import_file_base_name' );
+		conjurewp_delete_import_base_name( null, $selected_index );
 
 		return $results;
 	}
@@ -212,7 +216,7 @@ class Conjure_Import_Runner {
 		if ( ! function_exists( 'wp_generate_uuid4' ) ) {
 			return new WP_Error(
 				'rest_import_async_unavailable',
-				__( 'Background imports require WordPress 4.7 or newer.', 'ConjureWP' ),
+				__( 'Background imports require WordPress 4.7 or newer.', 'conjurewp' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -245,7 +249,7 @@ class Conjure_Import_Runner {
 			conjurewp_release_import_lock( true );
 			return new WP_Error(
 				'rest_import_async_failed',
-				__( 'Unable to schedule background import.', 'ConjureWP' ),
+				__( 'Unable to schedule background import.', 'conjurewp' ),
 				array( 'status' => 500 )
 			);
 		}
@@ -275,7 +279,7 @@ class Conjure_Import_Runner {
 
 		if ( in_array( $job['status'], array( 'pending', 'running' ), true ) && ( time() - $reference ) > $stale_after ) {
 			$job['status'] = 'stale';
-			$job['error']  = __( 'Import job appears stuck. Please start a new import.', 'ConjureWP' );
+			$job['error']  = __( 'Import job appears stuck. Please start a new import.', 'conjurewp' );
 			set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
 			conjurewp_release_import_lock( true );
 		}
@@ -287,6 +291,8 @@ class Conjure_Import_Runner {
 	 * Cron callback for background imports.
 	 *
 	 * @param string $job_id Job ID.
+	 * @throws \Exception When the import paths cannot be resolved.
+	 * @return void
 	 */
 	public static function process_background_job( $job_id ) {
 		$job = get_transient( self::job_transient_key( $job_id ) );
@@ -303,13 +309,19 @@ class Conjure_Import_Runner {
 
 		if ( ! $conjure instanceof \Conjure ) {
 			$job['status'] = 'failed';
-			$job['error']  = __( 'ConjureWP is not available.', 'ConjureWP' );
+			$job['error']  = __( 'ConjureWP is not available.', 'conjurewp' );
 			set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
 			conjurewp_release_import_lock( true );
 			return;
 		}
 
 		$runner = new self( $conjure );
+
+		// Run per-user import keys and capability checks as the requesting user.
+		if ( ! empty( $job['user_id'] ) ) {
+			wp_set_current_user( (int) $job['user_id'] );
+		}
+
 		$job['status']     = 'running';
 		$job['started_at'] = time();
 		set_transient( self::job_transient_key( $job_id ), $job, HOUR_IN_SECONDS );
@@ -391,7 +403,11 @@ class Conjure_Import_Runner {
 	public function import_content( $file_path ) {
 		if ( ! file_exists( $file_path ) ) {
 			$this->logger->error( 'Content import file missing', array( 'path' => $file_path ) );
-			return $this->failure_result( __( 'Content import file was not found.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Content import file was not found.', 'conjurewp' ) );
+		}
+
+		if ( method_exists( $this->conjure, 'ensure_import_dependencies' ) ) {
+			$this->conjure->ensure_import_dependencies();
 		}
 
 		$importer = $this->conjure->importer;
@@ -401,14 +417,14 @@ class Conjure_Import_Runner {
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error( 'Content import failed', array( 'error' => $result->get_error_message() ) );
 			return $this->failure_result(
-				__( 'Content import failed.', 'ConjureWP' ),
+				__( 'Content import failed.', 'conjurewp' ),
 				$result
 			);
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Content imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Content imported successfully.', 'conjurewp' ),
 			'total'   => $total,
 		);
 	}
@@ -422,23 +438,23 @@ class Conjure_Import_Runner {
 	public function import_widgets( $file_path ) {
 		if ( ! file_exists( $file_path ) ) {
 			$this->logger->error( 'Widgets import file missing', array( 'path' => $file_path ) );
-			return $this->failure_result( __( 'Widgets import file was not found.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Widgets import file was not found.', 'conjurewp' ) );
 		}
 
 		$result = Conjure_Widget_Importer::import( $file_path );
 
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error( 'Widget import failed', array( 'error' => $result->get_error_message() ) );
-			return $this->failure_result( __( 'Widget import failed.', 'ConjureWP' ), $result );
+			return $this->failure_result( __( 'Widget import failed.', 'conjurewp' ), $result );
 		}
 
 		if ( false === $result ) {
-			return $this->failure_result( __( 'Widget import failed.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Widget import failed.', 'conjurewp' ) );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Widgets imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Widgets imported successfully.', 'conjurewp' ),
 		);
 	}
 
@@ -451,19 +467,19 @@ class Conjure_Import_Runner {
 	public function import_options( $file_path ) {
 		if ( ! file_exists( $file_path ) ) {
 			$this->logger->error( 'Customizer import file missing', array( 'path' => $file_path ) );
-			return $this->failure_result( __( 'Customizer options file was not found.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Customizer options file was not found.', 'conjurewp' ) );
 		}
 
 		$result = Conjure_Customizer_Importer::import( $file_path );
 
 		if ( is_wp_error( $result ) ) {
 			$this->logger->error( 'Customizer import failed', array( 'error' => $result->get_error_message() ) );
-			return $this->failure_result( __( 'Options import failed.', 'ConjureWP' ), $result );
+			return $this->failure_result( __( 'Options import failed.', 'conjurewp' ), $result );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Customizer options imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Customizer options imported successfully.', 'conjurewp' ),
 		);
 	}
 
@@ -476,13 +492,13 @@ class Conjure_Import_Runner {
 	public function import_sliders( $file_path ) {
 		if ( ! file_exists( $file_path ) ) {
 			$this->logger->error( 'Sliders import file missing', array( 'path' => $file_path ) );
-			return $this->failure_result( __( 'Sliders import file was not found.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Sliders import file was not found.', 'conjurewp' ) );
 		}
 
 		if ( ! class_exists( 'RevSlider', false ) ) {
 			return array(
 				'success' => false,
-				'message' => __( 'Revolution Slider plugin is not active. Skipping slider import.', 'ConjureWP' ),
+				'message' => __( 'Revolution Slider plugin is not active. Skipping slider import.', 'conjurewp' ),
 				'skipped' => true,
 			);
 		}
@@ -490,12 +506,12 @@ class Conjure_Import_Runner {
 		$result = $this->conjure->import_revolution_sliders( $file_path );
 
 		if ( 'failed' === $result ) {
-			return $this->failure_result( __( 'Slider import failed.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'Slider import failed.', 'conjurewp' ) );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Sliders imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Sliders imported successfully.', 'conjurewp' ),
 		);
 	}
 
@@ -507,7 +523,7 @@ class Conjure_Import_Runner {
 	 */
 	public function import_redux( $redux_files ) {
 		if ( empty( $redux_files ) || ! is_array( $redux_files ) ) {
-			return $this->failure_result( __( 'No Redux files provided.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'No Redux files provided.', 'conjurewp' ) );
 		}
 
 		$errors = array();
@@ -515,7 +531,7 @@ class Conjure_Import_Runner {
 		foreach ( $redux_files as $redux_file ) {
 			if ( empty( $redux_file['file_path'] ) || ! file_exists( $redux_file['file_path'] ) ) {
 				$this->logger->error( 'Redux import file missing', array( 'redux' => $redux_file ) );
-				$errors[] = __( 'A Redux import file was not found.', 'ConjureWP' );
+				$errors[] = __( 'A Redux import file was not found.', 'conjurewp' );
 				continue;
 			}
 
@@ -523,9 +539,9 @@ class Conjure_Import_Runner {
 
 			if ( is_wp_error( $result ) ) {
 				$this->logger->error( 'Redux import failed', array( 'error' => $result->get_error_message() ) );
-				$errors[] = conjurewp_safe_import_message( $result, __( 'Redux import failed.', 'ConjureWP' ) );
+				$errors[] = conjurewp_safe_import_message( $result, __( 'Redux import failed.', 'conjurewp' ) );
 			} elseif ( false === $result ) {
-				$errors[] = __( 'Redux import failed.', 'ConjureWP' );
+				$errors[] = __( 'Redux import failed.', 'conjurewp' );
 			}
 		}
 
@@ -538,7 +554,7 @@ class Conjure_Import_Runner {
 
 		return array(
 			'success' => true,
-			'message' => __( 'Redux options imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Redux options imported successfully.', 'conjurewp' ),
 		);
 	}
 
@@ -550,7 +566,7 @@ class Conjure_Import_Runner {
 	 */
 	public function import_acf_json( $file_or_directory ) {
 		if ( empty( $file_or_directory ) ) {
-			return $this->failure_result( __( 'No ACF JSON source provided.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'No ACF JSON source provided.', 'conjurewp' ) );
 		}
 
 		if ( is_dir( $file_or_directory ) ) {
@@ -570,18 +586,18 @@ class Conjure_Import_Runner {
 
 			$this->logger->error( 'ACF JSON import failed', array( 'error' => $result->get_error_message() ) );
 			return $this->failure_result(
-				__( 'ACF JSON import failed.', 'ConjureWP' ),
+				__( 'ACF JSON import failed.', 'conjurewp' ),
 				$result
 			);
 		}
 
 		if ( false === $result ) {
-			return $this->failure_result( __( 'ACF JSON import failed.', 'ConjureWP' ) );
+			return $this->failure_result( __( 'ACF JSON import failed.', 'conjurewp' ) );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'ACF field group JSON files were copied to your theme. Sync them from Custom Fields in the admin when ready.', 'ConjureWP' ),
+			'message' => __( 'ACF field group JSON files were copied to your theme. Sync them from Custom Fields in the admin when ready.', 'conjurewp' ),
 		);
 	}
 
@@ -604,12 +620,12 @@ class Conjure_Import_Runner {
 			}
 
 			$this->logger->error( 'Gravity Forms import failed', array( 'error' => $result->get_error_message() ) );
-			return $this->failure_result( __( 'Gravity Forms import failed.', 'ConjureWP' ), $result );
+			return $this->failure_result( __( 'Gravity Forms import failed.', 'conjurewp' ), $result );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Gravity Forms imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Gravity Forms imported successfully.', 'conjurewp' ),
 		);
 	}
 
@@ -632,19 +648,19 @@ class Conjure_Import_Runner {
 			}
 
 			$this->logger->error( 'Gravity Forms entries import failed', array( 'error' => $result->get_error_message() ) );
-			return $this->failure_result( __( 'Gravity Forms entries import failed.', 'ConjureWP' ), $result );
+			return $this->failure_result( __( 'Gravity Forms entries import failed.', 'conjurewp' ), $result );
 		}
 
 		return array(
 			'success' => true,
-			'message' => __( 'Gravity Forms entries imported successfully.', 'ConjureWP' ),
+			'message' => __( 'Gravity Forms entries imported successfully.', 'conjurewp' ),
 		);
 	}
 
 	/**
 	 * Build a failure result with a client-safe message.
 	 *
-	 * @param string               $fallback User-facing fallback.
+	 * @param string                         $fallback User-facing fallback.
 	 * @param Throwable|WP_Error|string|null $detail Logged detail.
 	 * @return array
 	 */

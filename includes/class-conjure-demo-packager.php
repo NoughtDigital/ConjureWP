@@ -23,12 +23,12 @@ class Conjure_Demo_Packager {
 	 */
 	public static function export( $destination, $args = array() ) {
 		if ( ! current_user_can( 'manage_options' ) && ! ( defined( 'WP_CLI' ) && WP_CLI ) ) {
-			return new WP_Error( 'conjure_packager_forbidden', __( 'Permission denied.', 'ConjureWP' ) );
+			return new WP_Error( 'conjure_packager_forbidden', __( 'Permission denied.', 'conjurewp' ) );
 		}
 
 		$destination = trailingslashit( $destination );
 		if ( ! wp_mkdir_p( $destination ) ) {
-			return new WP_Error( 'conjure_packager_mkdir', __( 'Unable to create destination directory.', 'ConjureWP' ) );
+			return new WP_Error( 'conjure_packager_mkdir', __( 'Unable to create destination directory.', 'conjurewp' ) );
 		}
 
 		$args = wp_parse_args(
@@ -55,27 +55,27 @@ class Conjure_Demo_Packager {
 			return $content;
 		}
 		self::write_file( $content_file, $content );
-		$manifest['files']['content'] = 'content.xml';
+		$manifest['files']['content']  = 'content.xml';
 		$manifest['local_import_file'] = 'content.xml';
 
 		if ( ! empty( $args['include_widgets'] ) ) {
 			$widgets = self::export_widgets();
 			self::write_file( $destination . 'widgets.json', wp_json_encode( $widgets ) );
-			$manifest['files']['widgets'] = 'widgets.json';
+			$manifest['files']['widgets']         = 'widgets.json';
 			$manifest['local_import_widget_file'] = 'widgets.json';
 		}
 
 		if ( ! empty( $args['include_customizer'] ) ) {
 			$mods = get_theme_mods();
 			self::write_file( $destination . 'customizer.dat', maybe_serialize( array( 'mods' => $mods ? $mods : array() ) ) );
-			$manifest['files']['customizer'] = 'customizer.dat';
+			$manifest['files']['customizer']          = 'customizer.dat';
 			$manifest['local_import_customizer_file'] = 'customizer.dat';
 		}
 
 		if ( ! empty( $args['include_connectors'] ) && class_exists( 'Conjure_Step_Connector_Manager' ) ) {
 			$conjure = function_exists( 'conjurewp_get_conjure' ) ? conjurewp_get_conjure() : null;
 			if ( $conjure ) {
-				$slug = $conjure->slug;
+				$slug     = $conjure->slug;
 				$settings = get_option( 'conjure_' . $slug . '_connector_settings', array() );
 				$order    = get_option( 'conjure_' . $slug . '_step_order', array() );
 				$pack     = array(

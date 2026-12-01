@@ -2,7 +2,7 @@
 Contributors: noughtdigital
 Tags: demo import, theme setup, content import, onboarding, setup wizard
 Requires at least: 6.0
-Tested up to: 6.9
+Tested up to: 7.1
 Requires PHP: 7.4
 Stable tag: 1.0.0
 License: GPLv3 or later
@@ -175,7 +175,7 @@ The plugin includes a `Conjure_Premium_Features` helper class for theme develope
 
 Three ways to access logs:
 1. **Admin viewer:** Go to Tools → ConjureWP Logs in WordPress admin
-2. **Direct access:** SSH/FTP to `/wp-content/uploads/conjure-wp/main.log`
+2. **Direct access:** SSH/FTP to `/wp-content/uploads/conjure-wp/` (the current log is `main-<random>.log`)
 3. **Download:** Use the download button in admin viewer
 
 Logs include automatic rotation (keeps 5 files, 10MB each) and are protected from direct web access.

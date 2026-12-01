@@ -1,4 +1,11 @@
-@import "tailwindcss";
+/*
+ * Tailwind theme + utilities only. Preflight (the CSS reset) is deliberately
+ * omitted: this sheet loads inside wp-admin, and the reset would strip margins,
+ * padding and borders from core admin UI and other plugins' notices.
+ */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
 
 @layer components {
 	.conjure-admin-page {
@@ -129,6 +136,11 @@
 		outline: none;
 	}
 
+	.conjure-admin-nav-link:focus-visible {
+		outline: 2px solid #a5b4fc;
+		outline-offset: -2px;
+	}
+
 	.conjure-admin-nav-divider {
 		height: 1px;
 		background: rgba(255, 255, 255, 0.06);
@@ -163,7 +175,7 @@
 
 	.conjure-admin-kicker {
 		@apply mb-1 text-[11px] font-semibold uppercase tracking-[0.2em];
-		color: #94a3b8;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-title {
@@ -174,7 +186,7 @@
 	.conjure-admin-subtitle {
 		@apply mt-1.5 max-w-3xl leading-6;
 		font-size: 0.8125rem;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-stats {
@@ -191,7 +203,7 @@
 
 	.conjure-admin-stat-label {
 		@apply block text-[11px] font-semibold uppercase tracking-[0.15em];
-		color: #94a3b8;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-stat-value {
@@ -201,7 +213,7 @@
 
 	.conjure-admin-stat-copy {
 		@apply mt-1.5 text-sm leading-6;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-section {
@@ -230,7 +242,7 @@
 	.conjure-admin-panel-copy {
 		@apply mt-1 max-w-3xl leading-6;
 		font-size: 0.8125rem;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-form {
@@ -279,7 +291,7 @@
 
 	.conjure-admin-connector-state {
 		@apply m-0 text-[12px] leading-5;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-card-heading-row {
@@ -293,7 +305,7 @@
 
 	.conjure-admin-card-copy {
 		@apply mt-1 text-[13px] leading-5;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-setting-list {
@@ -346,7 +358,10 @@
 		background: #f1f5f9;
 		border: 1px solid #e2e8f0;
 		border-radius: 9999px;
-		color: #94a3b8;
+		color: #5b6b7f;
+		margin: 0;
+		padding: 0;
+		line-height: 1;
 	}
 
 	.conjure-admin-feature-tooltip:hover {
@@ -380,7 +395,7 @@
 		background: #f8fafc;
 		border: 1px dashed #e2e8f0;
 		border-radius: 6px;
-		color: #94a3b8;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-toggle {
@@ -453,7 +468,7 @@
 
 	.conjure-admin-badge--muted {
 		background: #f1f5f9;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-badge--info {
@@ -612,7 +627,7 @@
 
 	.conjure-admin-panel-copy--autosave {
 		@apply min-h-5 text-sm;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-panel-copy--autosave.is-saving {
@@ -662,7 +677,7 @@
 
 	.conjure-step-sortable__key {
 		@apply mt-0.5 text-[13px];
-		color: #94a3b8;
+		color: #5b6b7f;
 	}
 
 	.conjure-step-sortable__meta {
@@ -696,7 +711,7 @@
 
 	.conjure-admin-import-copy {
 		@apply mt-1.5 text-[13px] leading-6;
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	.conjure-admin-import-form {
@@ -719,7 +734,7 @@
 
 	.conjure-admin-file-input input[type="file"] {
 		@apply text-[13px];
-		color: #64748b;
+		color: #5b6b7f;
 	}
 
 	@media (max-width: 1023px) {

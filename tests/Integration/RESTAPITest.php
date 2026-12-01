@@ -13,7 +13,9 @@ test('rest api has correct namespace', function () {
     
     $reflection = new ReflectionClass('Conjure_REST_API');
     $namespaceProperty = $reflection->getProperty('namespaces');
-    $namespaceProperty->setAccessible(true);
+    if ( PHP_VERSION_ID < 80100 ) {
+    	$namespaceProperty->setAccessible(true);
+    }
 
     $mockConjure = new stdClass();
     $mockConjure->logger = new stdClass();

@@ -737,7 +737,8 @@ class Conjure {
 		add_action( 'admin_init', array( $this, 'required_classes' ) );
 		add_action( 'admin_init', array( $this, 'redirect' ), 30 );
 		add_action( 'after_switch_theme', array( $this, 'switch_theme' ) );
-		add_action( 'admin_footer', array( $this->wizard_ui, 'svg_sprite' ) );
+		// The 150 KB icon sprite is printed by the wizard's own footer; it is not
+		// hooked to admin_footer so it is not inlined on every wp-admin screen.
 	}
 
 	/**

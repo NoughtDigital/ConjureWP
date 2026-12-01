@@ -87,7 +87,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( file_exists( $css_file ) ) {
 			wp_enqueue_style(
 				'conjure-admin',
-				trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/css/conjure-admin.min.css',
+				trailingslashit( trailingslashit( $this->conjure->base_url ) . $this->conjure->directory ) . 'assets/css/conjure-admin.min.css',
 				array(),
 				(string) filemtime( $css_file )
 			);
@@ -98,7 +98,7 @@ class Conjure_Step_Connectors_Admin {
 		if ( file_exists( $js_file ) ) {
 			wp_enqueue_script(
 				'conjure-admin',
-				trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/js/conjure-admin.min.js',
+				trailingslashit( trailingslashit( $this->conjure->base_url ) . $this->conjure->directory ) . 'assets/js/conjure-admin.min.js',
 				array( 'jquery', 'jquery-ui-sortable' ),
 				(string) filemtime( $js_file ),
 				true
@@ -533,7 +533,7 @@ class Conjure_Step_Connectors_Admin {
 									printf(
 										esc_html(
 											/* translators: %s: number of active connectors */
-											__( '%s connectors are currently enabled.', 'conjurewp' )
+											_n( '%s connector is currently enabled.', '%s connectors are currently enabled.', (int) $active_connector_count, 'conjurewp' )
 										),
 										esc_html( number_format_i18n( $active_connector_count ) )
 									);
@@ -572,8 +572,8 @@ class Conjure_Step_Connectors_Admin {
 										printf(
 											/* translators: 1: connectors with reports, 2: manual follow-ups */
 											esc_html__( '%1$d connector(s) have sync reports. %2$d item(s) still need manual action (OAuth, SMTP, paid plans, etc.).', 'conjurewp' ),
-											count( $sync_reports ),
-											$manual_total
+											(int) count( $sync_reports ),
+											(int) $manual_total
 										);
 										?>
 									</p>
@@ -724,7 +724,7 @@ class Conjure_Step_Connectors_Admin {
 													printf(
 														/* translators: 1: status, 2: posts, 3: terms */
 														esc_html__( 'Status: %1$s · %2$d posts · %3$d terms', 'conjurewp' ),
-														isset( $batch['status'] ) ? $batch['status'] : '',
+														isset( $batch['status'] ) ? esc_html( $batch['status'] ) : '',
 														isset( $batch['post_count'] ) ? (int) $batch['post_count'] : 0,
 														isset( $batch['term_count'] ) ? (int) $batch['term_count'] : 0
 													);
@@ -832,7 +832,7 @@ class Conjure_Step_Connectors_Admin {
 												<?php
 												printf(
 													/* translators: %s: ConjureWP Pro annual price */
-													esc_html__( 'Connectors are included with ConjureWP Pro (%s per site). You can configure them here anytime; they join the wizard once your Pro licence is active.', 'conjurewp' ),
+													esc_html__( 'Connectors are included with ConjureWP Pro (%s per site). You can configure them here anytime; they join the wizard once your Pro license is active.', 'conjurewp' ),
 													esc_html( $pro_plugin_price_label )
 												);
 												?>
@@ -918,7 +918,7 @@ class Conjure_Step_Connectors_Admin {
 																		<h4 class="conjure-admin-feature-title"><?php echo esc_html( $feature['label'] ); ?></h4>
 																		<?php if ( ! empty( $feature['description'] ) ) : ?>
 																			<span class="conjure-admin-feature-tooltip-wrap">
-																				<button type="button" class="conjure-admin-feature-tooltip" aria-describedby="<?php echo esc_attr( $tooltip_id ); ?>" aria-label="<?php echo esc_attr( $feature['description'] ); ?>" title="<?php echo esc_attr( $feature['description'] ); ?>">i</button>
+																				<button type="button" class="conjure-admin-feature-tooltip" aria-describedby="<?php echo esc_attr( $tooltip_id ); ?>" aria-label="<?php esc_attr_e( 'More information', 'conjurewp' ); ?>" title="<?php echo esc_attr( $feature['description'] ); ?>">i</button>
 																				<span class="conjure-admin-feature-tooltip-panel" id="<?php echo esc_attr( $tooltip_id ); ?>" role="tooltip"><?php echo esc_html( $feature['description'] ); ?></span>
 																			</span>
 																		<?php endif; ?>
@@ -1035,9 +1035,9 @@ class Conjure_Step_Connectors_Admin {
 	 * @return array
 	 */
 	protected function get_submitted_connector_payload() {
-		$enabled_connectors   = isset( $_POST['connector_enabled'] ) && is_array( $_POST['connector_enabled'] ) ? $_POST['connector_enabled'] : array();
-		$submitted_features   = isset( $_POST['connector_features'] ) && is_array( $_POST['connector_features'] ) ? $_POST['connector_features'] : array();
-		$submitted_step_order = isset( $_POST['step_order'] ) && is_array( $_POST['step_order'] ) ? $_POST['step_order'] : array();
+		$enabled_connectors   = isset( $_POST['connector_enabled'] ) && is_array( $_POST['connector_enabled'] ) ? map_deep( wp_unslash( $_POST['connector_enabled'] ), 'sanitize_text_field' ) : array();
+		$submitted_features   = isset( $_POST['connector_features'] ) && is_array( $_POST['connector_features'] ) ? map_deep( wp_unslash( $_POST['connector_features'] ), 'sanitize_text_field' ) : array();
+		$submitted_step_order = isset( $_POST['step_order'] ) && is_array( $_POST['step_order'] ) ? map_deep( wp_unslash( $_POST['step_order'] ), 'sanitize_text_field' ) : array();
 		$submitted_settings   = array();
 
 		foreach ( $this->connector_manager->get_connectors() as $connector_id => $connector ) {
@@ -1152,7 +1152,7 @@ class Conjure_Step_Connectors_Admin {
 		header( 'Content-Disposition: attachment; filename="conjurewp-steps-' . gmdate( 'Ymd-His' ) . '.json"' );
 		header( 'Content-Length: ' . (string) strlen( $json ) );
 
-		echo $json;
+		echo $json; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON file download, not HTML.
 		exit;
 	}
 
@@ -1162,6 +1162,7 @@ class Conjure_Step_Connectors_Admin {
 	 * @return void
 	 */
 	protected function import_json() {
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Raw upload array; tmp_name is checked with is_uploaded_file() and contents are JSON-decoded and normalised below.
 		$file = isset( $_FILES['connector_import_file'] ) && is_array( $_FILES['connector_import_file'] ) ? $_FILES['connector_import_file'] : array();
 
 		if ( empty( $file['tmp_name'] ) || ! is_string( $file['tmp_name'] ) || ! is_uploaded_file( $file['tmp_name'] ) || ! empty( $file['error'] ) ) {

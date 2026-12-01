@@ -315,7 +315,7 @@ class Conjure_Server_Health {
 		?>
 		<div id="server-health-info">
 			<?php if ( $args['show_title'] ) : ?>
-				<div class="server-health-header" id="server-health-header">
+				<div class="server-health-header" id="server-health-header" role="button" tabindex="0" aria-expanded="false" aria-controls="server-health-content">
 					<h3><?php echo esc_html( $args['title'] ); ?></h3>
 					<span id="health-meter" class="<?php echo $meets_requirements ? 'meets-requirements' : 'does-not-meet-requirements'; ?>"></span>
 					<span class="chevron"></span>

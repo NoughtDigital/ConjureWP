@@ -205,7 +205,7 @@
 
 		.conjure__upload-description {
 			font-size: 11px;
-			color: #718096;
+			color: #4a5568;
 			line-height: 1.4;
 			display: block;
 			margin: 0;
@@ -397,8 +397,8 @@
 
 	.conjure__upload-file-type {
 		display: block;
-		font-size: 9px;
-		color: #718096;
+		font-size: 11px;
+		color: #4a5568;
 		line-height: 1.3;
 		margin-top: 2px;
 		font-family: monospace;
@@ -414,7 +414,7 @@
 	border: 1px solid #fc8181;
 	border-radius: 4px;
 	color: #c53030;
-	font-size: 10px;
+	font-size: 11px;
 	line-height: 1.4;
 	margin-top: 8px;
 	padding: 8px 10px;
@@ -447,7 +447,7 @@
 	.conjure__file-name {
 		display: block;
 		font-weight: 500;
-		font-size: 10px;
+		font-size: 11px;
 		color: #2d3748;
 		margin-bottom: 1px;
 		white-space: nowrap;
@@ -457,8 +457,8 @@
 
 	.conjure__file-size {
 		display: block;
-		font-size: 9px;
-		color: #718096;
+		font-size: 11px;
+		color: #4a5568;
 	}
 
 	.conjure__remove-file {
@@ -511,7 +511,7 @@
 	.conjure__upload-status {
 		display: block;
 		font-size: 14px;
-		color: #718096;
+		color: #4a5568;
 	}
 }
 
@@ -686,7 +686,7 @@
 		}
 
 		.conjure__upload-text {
-			font-size: 10px;
+			font-size: 11px;
 		}
 	}
 
@@ -700,11 +700,11 @@
 		}
 
 		.conjure__file-name {
-			font-size: 9px;
+			font-size: 11px;
 		}
 
 		.conjure__file-size {
-			font-size: 8px;
+			font-size: 11px;
 		}
 	}
 }

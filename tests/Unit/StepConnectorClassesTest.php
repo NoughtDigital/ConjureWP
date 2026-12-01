@@ -82,7 +82,9 @@ test('WooCommerce connector has feature groups covering all features', function 
 
     $class = new ReflectionClass('Conjure_Step_Connector_WooCommerce');
     $groups_property = $class->getProperty('feature_groups');
-    $groups_property->setAccessible(true);
+    if ( PHP_VERSION_ID < 80100 ) {
+    	$groups_property->setAccessible(true);
+    }
     $groups = $groups_property->getValue();
 
     $features_method = $class->getMethod('get_features');

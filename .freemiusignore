@@ -60,3 +60,13 @@ conjure-config-sample.php
 
 
 
+# Editor / tooling and local artefacts
+.cursor/
+.cursorignore
+.claude/
+*.zip
+*.log
+phpunit.xml
+conjurewp.jpg
+build/
+tests/

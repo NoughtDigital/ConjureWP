@@ -44,37 +44,50 @@ rm -rf "$DIST_DIR"
 mkdir -p "$BUILD_DIR"
 mkdir -p "$DIST_DIR"
 
-# Copy plugin files
+# Build assets first so the packaged assets/ folder contains fresh output.
+echo -e "${YELLOW}Building assets...${NC}"
+if [ -f "package.json" ]; then
+    npm ci
+    npm run build
+fi
+
+# Copy plugin files (runtime files only).
 echo -e "${YELLOW}Copying plugin files...${NC}"
-rsync -a --progress ./ "$BUILD_DIR/$PLUGIN_SLUG/" \
+rsync -a ./ "$BUILD_DIR/$PLUGIN_SLUG/" \
     --exclude='node_modules' \
+    --exclude='vendor' \
     --exclude='.git' \
     --exclude='.github' \
+    --exclude='.cursor' \
+    --exclude='.cursorignore' \
+    --exclude='.claude' \
+    --exclude='.editorconfig' \
+    --exclude='.gitignore' \
+    --exclude='.gitattributes' \
+    --exclude='.distignore' \
+    --exclude='.freemiusignore' \
+    --exclude='.nvmrc' \
     --exclude='tests' \
     --exclude='examples' \
+    --exclude='docs' \
+    --exclude='build' \
     --exclude='build-release' \
     --exclude='dist' \
+    --exclude='scripts' \
+    --exclude='assets/scss' \
     --exclude='.DS_Store' \
     --exclude='*.md' \
+    --exclude='*.zip' \
+    --exclude='*.sh' \
+    --exclude='*.log' \
+    --exclude='conjurewp.jpg' \
     --exclude='composer.json' \
     --exclude='composer.lock' \
     --exclude='package.json' \
     --exclude='package-lock.json' \
     --exclude='phpcs.xml' \
-    --exclude='vite.config.js' \
-    --exclude='scripts'
-
-# Build assets
-echo -e "${YELLOW}Building assets...${NC}"
-if [ -f "package.json" ]; then
-    npm install
-    npm run build
-    
-    # Copy built assets
-    if [ -d "build" ]; then
-        cp -r build/* "$BUILD_DIR/$PLUGIN_SLUG/build/"
-    fi
-fi
+    --exclude='phpunit.xml' \
+    --exclude='vite.config.js'
 
 # Install production dependencies
 echo -e "${YELLOW}Installing production Composer dependencies...${NC}"

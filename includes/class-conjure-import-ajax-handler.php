@@ -64,7 +64,7 @@ class Conjure_Import_Ajax_Handler {
 		if ( class_exists( 'Conjure_Freemius' ) && ! Conjure_Freemius::can_auto_install_plugins() ) {
 			wp_send_json_error(
 				array(
-					'message' => esc_html__( 'Automatic plugin installation requires a valid ConjureWP licence.', 'conjurewp' ),
+					'message' => esc_html__( 'Automatic plugin installation requires a valid ConjureWP license.', 'conjurewp' ),
 				)
 			);
 		}

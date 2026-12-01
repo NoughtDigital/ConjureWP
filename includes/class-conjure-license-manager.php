@@ -74,7 +74,7 @@ class Conjure_License_Manager {
 			wp_send_json(
 				array(
 					'success' => false,
-					'message' => esc_html__( 'You do not have permission to activate licences.', 'conjurewp' ),
+					'message' => esc_html__( 'You do not have permission to activate licenses.', 'conjurewp' ),
 				)
 			);
 		}

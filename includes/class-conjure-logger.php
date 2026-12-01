@@ -175,7 +175,21 @@ class Conjure_Logger {
 				}
 			}
 
-			$this->log_path = $logger_dir . '/main.log';
+			// .htaccess rules are ignored by Nginx and some LiteSpeed setups, so the
+			// filename carries a site-specific secret to stop the log (which records
+			// server paths) being fetched from a predictable public URL.
+			// Salts are read directly because wp_hash() is pluggable and may not be
+			// loaded yet when the logger first runs during plugin bootstrap.
+			$secret         = ( defined( 'AUTH_SALT' ) ? AUTH_SALT : '' ) . ( defined( 'SECURE_AUTH_KEY' ) ? SECURE_AUTH_KEY : '' ) . ABSPATH;
+			$this->log_path = $logger_dir . '/main-' . substr( hash( 'sha256', 'conjurewp_log_file|' . $secret ), 0, 20 ) . '.log';
+
+			$legacy_log = $logger_dir . '/main.log';
+			if ( file_exists( $legacy_log ) && ! file_exists( $this->log_path ) ) {
+				$filesystem = $this->get_filesystem();
+				if ( $filesystem ) {
+					$filesystem->move( $legacy_log, $this->log_path, false );
+				}
+			}
 		}
 
 		$this->initialize_logger();

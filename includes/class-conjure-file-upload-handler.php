@@ -151,6 +151,7 @@ class Conjure_File_Upload_Handler {
 		if ( empty( $_FILES['file'] ) || ! is_array( $_FILES['file'] ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'No file uploaded.', 'conjurewp' ) ) );
 		}
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- tmp_name is a server-generated path, verified by is_uploaded_file().
 		if ( ! isset( $_FILES['file']['tmp_name'] ) || ! is_uploaded_file( $_FILES['file']['tmp_name'] ) ) {
 			wp_send_json_error( array( 'message' => esc_html__( 'Invalid file upload.', 'conjurewp' ) ) );
 		}
@@ -158,7 +159,7 @@ class Conjure_File_Upload_Handler {
 		$file      = array(
 			'name'     => isset( $_FILES['file']['name'] ) ? sanitize_file_name( wp_unslash( $_FILES['file']['name'] ) ) : '',
 			'type'     => isset( $_FILES['file']['type'] ) ? sanitize_text_field( wp_unslash( $_FILES['file']['type'] ) ) : '',
-			'tmp_name' => $_FILES['file']['tmp_name'],
+			'tmp_name' => $_FILES['file']['tmp_name'], // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Verified by is_uploaded_file() above.
 			'error'    => isset( $_FILES['file']['error'] ) ? absint( $_FILES['file']['error'] ) : 0,
 			'size'     => isset( $_FILES['file']['size'] ) ? absint( $_FILES['file']['size'] ) : 0,
 		);

@@ -32,7 +32,9 @@ afterEach(function () {
     // Reset singleton
     $reflection = new ReflectionClass('Conjure_Logger');
     $instance = $reflection->getProperty('instance');
-    $instance->setAccessible(true);
+    if ( PHP_VERSION_ID < 80100 ) {
+    	$instance->setAccessible(true);
+    }
     $instance->setValue(null, null);
 });
 
@@ -56,7 +58,9 @@ test('logger writes info messages to log file', function () {
 
     $reflection = new ReflectionClass( $logger );
     $pathProperty = $reflection->getProperty( 'log_path' );
-    $pathProperty->setAccessible( true );
+    if ( PHP_VERSION_ID < 80100 ) {
+    	$pathProperty->setAccessible( true );
+    }
     $pathProperty->setValue( $logger, $this->tempLogFile );
 
     // Logging is lazy; the first write initialises the handler.
@@ -88,7 +92,9 @@ test('logger respects minimum log level configuration', function () {
     
     $reflection = new ReflectionClass($logger);
     $configProperty = $reflection->getProperty('config');
-    $configProperty->setAccessible(true);
+    if ( PHP_VERSION_ID < 80100 ) {
+    	$configProperty->setAccessible(true);
+    }
     $actualConfig = $configProperty->getValue($logger);
     
     expect($actualConfig['min_log_level'])->toBe(Conjure_Logger::ERROR);

@@ -512,7 +512,7 @@ if ( $con_fs_instance ) {
 		function conjure_fs_custom_connect_message_on_update( $message, $user_first_name, $plugin_title, $user_login, $site_link, $freemius_link ) {
 			return sprintf(
 				/* translators: %1$s: User's first name, %2$s: Plugin title (ConjureWP) */
-				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation, advanced demo importing, and priority support.', 'conjurewp' ),
+				__( 'Hey %1$s, activate your %2$s license to unlock premium features like automatic plugin installation, advanced demo importing, and priority support.', 'conjurewp' ),
 				$user_first_name,
 				'<strong>' . $plugin_title . '</strong>'
 			);
@@ -546,7 +546,7 @@ if ( $con_fs_instance ) {
 		function conjure_fs_custom_connect_message( $message, $user_first_name, $plugin_title, $user_login, $site_link, $freemius_link ) {
 			return sprintf(
 				/* translators: %1$s: User's first name, %2$s: Plugin title (ConjureWP) */
-				__( 'Hey %1$s, activate your %2$s licence to unlock premium features like automatic plugin installation and advanced demo importing.', 'conjurewp' ),
+				__( 'Hey %1$s, activate your %2$s license to unlock premium features like automatic plugin installation and advanced demo importing.', 'conjurewp' ),
 				$user_first_name,
 				'<strong>' . $plugin_title . '</strong>'
 			);
@@ -568,7 +568,7 @@ if ( $con_fs_instance ) {
 		 * @return mixed
 		 */
 		function conjure_fs_custom_connect_header( $header ) {
-			return __( 'Enter Your ConjureWP Licence Key', 'conjurewp' );
+			return __( 'Enter Your ConjureWP License Key', 'conjurewp' );
 		}
 	}
 	$con_fs_instance->add_filter( 'connect/header_title', 'conjure_fs_custom_connect_header' );

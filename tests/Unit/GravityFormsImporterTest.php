@@ -10,7 +10,9 @@ test('conjure gravity forms importer detects entry shaped arrays', function () {
 
 	$reflection = new ReflectionClass( 'Conjure_Gravity_Forms_Importer' );
 	$method     = $reflection->getMethod( 'looks_like_entry' );
-	$method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$method->setAccessible( true );
+	}
 
 	expect( $method->invoke( null, array( 'form_id' => 3, '1' => 'Jane' ) ) )->toBeTrue();
 	expect( $method->invoke( null, array( 'title' => 'Not an entry' ) ) )->toBeFalse();

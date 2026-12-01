@@ -2,7 +2,21 @@
 <ruleset name="WordPress Coding Standards for Plugins">
 	<description>Generally-applicable sniffs for WordPress plugins</description>
 
+	<arg name="extensions" value="php"/>
+
 	<rule ref="WordPress-Core" />
+
+	<!--
+	Security sniffs from WordPress-Extra. NonceVerification is not enabled because
+	wizard step handlers read $_POST after the dispatcher in
+	Conjure_Wizard_Controller::admin_page() has already run check_admin_referer(),
+	which the sniff cannot follow across methods.
+	-->
+	<rule ref="WordPress.Security.EscapeOutput" />
+	<rule ref="WordPress.Security.ValidatedSanitizedInput" />
+	<rule ref="WordPress.Security.SafeRedirect" />
+	<rule ref="WordPress.DB.PreparedSQL" />
+	<rule ref="WordPress.DB.PreparedSQLPlaceholders" />
 	<rule ref="WordPress-Docs" />
 	<rule ref="WordPress.NamingConventions.PrefixAllGlobals">
 		<exclude-pattern>*/tests/*</exclude-pattern>

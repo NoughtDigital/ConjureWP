@@ -535,7 +535,7 @@ See `examples/server-health-usage.php` for more examples.
 
 ### Log Files
 
-Logs are stored in: `wp-content/uploads/conjure-wp/main.log`
+Logs are stored in: `wp-content/uploads/conjure-wp/main-<random>.log` (the random suffix keeps the file from being fetched by URL; view it under Tools → ConjureWP Logs)
 
 Features:
 

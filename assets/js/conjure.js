@@ -1054,10 +1054,25 @@ var Conjure = (function ($) {
 			// Ensure dropdown is closed on wizard entry
 			serverHealthInfo.classList.remove( "open" );
 
+			var toggleServerHealth = function () {
+				var isOpen = serverHealthInfo.classList.toggle( "open" );
+				serverHealthHeader.setAttribute( "aria-expanded", isOpen ? "true" : "false" );
+			};
+
+			serverHealthHeader.addEventListener(
+				"keydown",
+				function (event) {
+					if (event.key === "Enter" || event.key === " ") {
+						event.preventDefault();
+						toggleServerHealth();
+					}
+				}
+			);
+
 			serverHealthHeader.addEventListener(
 				"click",
 				function () {
-					serverHealthInfo.classList.toggle( "open" );
+					toggleServerHealth();
 				}
 			);
 		}

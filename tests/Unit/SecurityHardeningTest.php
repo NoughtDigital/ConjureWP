@@ -123,7 +123,9 @@ test( 'wizard access respects the configured capability', function () {
 	$reflection = new ReflectionClass( 'Conjure' );
 	$conjure    = $reflection->newInstanceWithoutConstructor();
 	$capability = $reflection->getProperty( 'capability' );
-	$capability->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$capability->setAccessible( true );
+	}
 	$capability->setValue( $conjure, 'manage_options' );
 
 	$GLOBALS['conjurewp_test_current_user_can'] = false;

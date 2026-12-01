@@ -30,7 +30,7 @@
 	right: 0;
 	bottom: 0;
 	line-height: 38px;
-	color: $green;
+	color: #2e7d32; // Darker green: 4.6:1 on #f2f2f2 ($green is 2.4:1).
 	display: none !important;
 
 	.conjure__button--loading & {

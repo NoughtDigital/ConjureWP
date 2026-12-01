@@ -111,12 +111,12 @@ $strings = array(
 	'btn-license-skip'         => esc_html__( 'Free Version', 'conjurewp' ),
 
 	/* translators: Theme Name (kept for backwards compatibility, but consider removing %s) */
-	'license-header%s'         => esc_html__( 'Enter Your ConjureWP Licence Key', 'conjurewp' ),
+	'license-header%s'         => esc_html__( 'Enter Your ConjureWP License Key', 'conjurewp' ),
 	/* translators: Theme Name (kept for backwards compatibility, but consider removing %s) */
 	'license-header-success%s' => esc_html__( 'ConjureWP Premium Activated', 'conjurewp' ),
 	/* translators: Theme Name */
-	'license%s'                => esc_html__( 'Enter your ConjureWP licence key to unlock premium features like automatic plugin installation and advanced importing. Theme licences are separate.', 'conjurewp' ),
-	'license-label'            => esc_html__( 'ConjureWP licence key', 'conjurewp' ),
+	'license%s'                => esc_html__( 'Enter your ConjureWP license key to unlock premium features like automatic plugin installation and advanced importing. Theme licenses are separate.', 'conjurewp' ),
+	'license-label'            => esc_html__( 'ConjureWP license key', 'conjurewp' ),
 	'license-success%s'        => esc_html__( 'ConjureWP is already registered, so you can go to the next step!', 'conjurewp' ),
 	'license-json-success%s'   => esc_html__( 'ConjureWP is activated! Premium features are now enabled.', 'conjurewp' ),
 	'license-tooltip'          => esc_html__( 'Need help?', 'conjurewp' ),

@@ -31,7 +31,9 @@ test('every enabled connector appears in admin wizard order without pro', functi
 
 	$manager_reflection = new ReflectionClass( $manager );
 	$connectors_property = $manager_reflection->getProperty( 'connectors' );
-	$connectors_property->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$connectors_property->setAccessible( true );
+	}
 	$connectors_property->setValue(
 		$manager,
 		array(

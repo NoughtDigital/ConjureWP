@@ -120,7 +120,7 @@ class Conjure_Admin_Tools {
 				header( 'Content-Type: text/plain' );
 				header( 'Content-Disposition: attachment; filename="ConjureWP-' . esc_attr( basename( $log_path ) ) . '"' );
 				header( 'Content-Length: ' . (string) strlen( $safe_contents ) );
-				echo $safe_contents;
+				echo $safe_contents; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain-text file download, not HTML.
 				exit;
 			}
 		}

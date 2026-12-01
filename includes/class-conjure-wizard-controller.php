@@ -121,12 +121,12 @@ class Conjure_Wizard_Controller {
 		// Enqueue styles.
 		$css_file = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css';
 		$version  = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
-		wp_enqueue_style( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
+		wp_enqueue_style( 'conjure', trailingslashit( trailingslashit( $this->conjure->base_url ) . $this->conjure->directory ) . 'assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
 
 		// Enqueue javascript.
 		$js_file    = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/js/conjure' . $suffix . '.js';
 		$js_version = file_exists( $js_file ) ? filemtime( $js_file ) : CONJURE_VERSION;
-		wp_enqueue_script( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/js/conjure' . $suffix . '.js', array( 'jquery-core', 'jquery-ui-core' ), $js_version, true );
+		wp_enqueue_script( 'conjure', trailingslashit( trailingslashit( $this->conjure->base_url ) . $this->conjure->directory ) . 'assets/js/conjure' . $suffix . '.js', array( 'jquery-core', 'jquery-ui-core' ), $js_version, true );
 
 		$texts = array(
 			'something_went_wrong'   => esc_html__( 'Something went wrong. Please refresh the page and try again!', 'conjurewp' ),
@@ -204,7 +204,7 @@ class Conjure_Wizard_Controller {
 		// Enqueue styles.
 		$css_file = trailingslashit( $this->conjure->base_path ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css';
 		$version  = file_exists( $css_file ) ? filemtime( $css_file ) : CONJURE_VERSION;
-		wp_enqueue_style( 'conjure', trailingslashit( $this->conjure->base_url ) . $this->conjure->directory . '/assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
+		wp_enqueue_style( 'conjure', trailingslashit( trailingslashit( $this->conjure->base_url ) . $this->conjure->directory ) . 'assets/css/conjure' . $suffix . '.css', array( 'wp-admin' ), $version );
 
 		ob_start();
 		$this->conjure->header();
@@ -836,7 +836,7 @@ class Conjure_Wizard_Controller {
 						</div>
 					<?php endforeach; ?>
 				</div>
-				<span class="js-conjure-select-spinner" style="display:none;">Loading...</span>
+				<span class="js-conjure-select-spinner" style="display:none;" role="status"><?php esc_html_e( 'Loading…', 'conjurewp' ); ?></span>
 			</div>
 		<?php endif; ?>
 
@@ -880,14 +880,28 @@ class Conjure_Wizard_Controller {
 				if ( empty( $this->conjure->import_files ) && ! $this->conjure->is_manual_upload_mode() ) {
 					?>
 					<li class="conjure__drawer--import-content__list-item" style="color: #d63638; padding: 20px;">
-						<strong>⚠️ No Demo Files Registered</strong><br><br>
-						No demo import files have been registered. To use ConjureWP, you need to:<br><br>
+						<strong><?php esc_html_e( 'No demo files registered', 'conjurewp' ); ?></strong><br><br>
+						<?php esc_html_e( 'No demo import files have been registered. To use ConjureWP, you need to:', 'conjurewp' ); ?><br><br>
 						<ol style="margin-left: 20px;">
-							<li>Add demo files to your theme (content.xml, widgets.json, etc.)</li>
-							<li>Register them using the <code>conjure_import_files</code> filter</li>
+							<li><?php esc_html_e( 'Add demo files to your theme (content.xml, widgets.json, etc.)', 'conjurewp' ); ?></li>
+							<li>
+								<?php
+								printf(
+									/* translators: %s: filter name. */
+									esc_html__( 'Register them using the %s filter', 'conjurewp' ),
+									'<code>conjure_import_files</code>'
+								);
+								?>
+							</li>
 						</ol>
 						<br>
-						See: <code>ConjureWP-config.php</code> or <code>examples/</code> directory for examples.
+						<?php
+						printf(
+							/* translators: %s: config file name. */
+							esc_html__( 'See %s for an example configuration.', 'conjurewp' ),
+							'<code>conjurewp-config.php</code>'
+						);
+						?>
 					</li>
 					<?php
 				} else {
@@ -906,13 +920,13 @@ class Conjure_Wizard_Controller {
 						);
 						?>
 						<li class="conjure__drawer--import-content__list-item" style="color: #d63638; padding: 20px;">
-							<strong>⚠️ No Import Options Found</strong><br><br>
-							The selected demo has no import data configured.<br><br>
-							<strong>Check:</strong>
+							<strong><?php esc_html_e( 'No import options found', 'conjurewp' ); ?></strong><br><br>
+							<?php esc_html_e( 'The selected demo has no import data configured.', 'conjurewp' ); ?><br><br>
+							<strong><?php esc_html_e( 'Check:', 'conjurewp' ); ?></strong>
 							<ul style="margin-left: 20px;">
-								<li>Demo files exist (content.xml, widgets.json, etc.)</li>
-								<li>File paths are correct in your config</li>
-								<li>Check logs at: <code>wp-content/uploads/conjure-logs/</code></li>
+								<li><?php esc_html_e( 'Demo files exist (content.xml, widgets.json, etc.)', 'conjurewp' ); ?></li>
+								<li><?php esc_html_e( 'File paths are correct in your config', 'conjurewp' ); ?></li>
+								<li><?php esc_html_e( 'The log under Tools → ConjureWP Logs', 'conjurewp' ); ?></li>
 							</ul>
 						</li>
 						<?php

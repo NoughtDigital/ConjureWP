@@ -10,7 +10,9 @@ test('conjure acf json importer validates field group structure', function () {
 
 	$reflection = new ReflectionClass( 'Conjure_ACF_JSON_Importer' );
 	$method     = $reflection->getMethod( 'is_valid_field_group_json' );
-	$method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$method->setAccessible( true );
+	}
 
 	expect( $method->invoke( null, array( 'key' => 'group_test', 'title' => 'Test', 'fields' => array() ) ) )->toBeTrue();
 	expect( $method->invoke( null, array( 'title' => 'Missing key' ) ) )->toBeFalse();
@@ -21,7 +23,9 @@ test('conjure acf json importer builds filename from field group key', function 
 
 	$reflection = new ReflectionClass( 'Conjure_ACF_JSON_Importer' );
 	$method     = $reflection->getMethod( 'build_filename' );
-	$method->setAccessible( true );
+	if ( PHP_VERSION_ID < 80100 ) {
+		$method->setAccessible( true );
+	}
 
 	$filename = $method->invoke( null, array( 'key' => 'group_abc123' ), 'upload.json' );
 
